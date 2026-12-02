@@ -155,6 +155,9 @@
 <script>
 const ROWS = [
   ["Journey Management Plan", "Light vehicle journey and fatigue management plan generator. Saves PDF for Drive.", "https://aora73.github.io/journey-management-plan/"],
+  ["Offroad Attitude & Speed", "Live pitch, roll, yaw, speed and distance with maxima.", "https://aora73.github.io/AORA-Apps/attitude/"],
+  ["AORA Radar", "GPS-centred weather radar. Location matches Rainline (manual Use my location). RainViewer + Open-Meteo.", "https://aora73.github.io/aora-radar/"],
+  ["Rainline", "Hour-by-hour rain from five models, scored against the nearest gauge.", "https://rain-forecast.grok.me/"],
   ["Drive Straya partners", "Membership fact sheet, plus the ambassadors listed by state.", "https://aora73.github.io/AORA-Apps/drive-straya/"],
   ["9 caravan experiences", "Queensland Country van guide, with a trip sketch that stays on the phone.", "https://aora73.github.io/AORA-Apps/queensland-country/"],
   ["Incident report", "Blank workplace incident report. It saves on the phone and can make a PDF.", "https://aora73.github.io/AORA-Apps/incident/"],
@@ -163,8 +166,6 @@ const ROWS = [
   ["AORA Tides", "Saturday tides for K’gari, 75 Mile Beach, 2027.", "https://aora73.github.io/AORA-Apps/tides/"],
   ["Fieldstay", "Ledger of hotels, resorts, camps and tourist parks.", "https://aora-fieldstay.grok.me/"],
   ["Airlie Parks", "Caravan parks around Airlie Beach, timed from the lagoon.", "https://airlie-parks.grok.me/"],
-  ["AORA Radar", "GPS-centred weather radar. Location matches Rainline (manual Use my location). RainViewer + Open-Meteo.", "https://aora73.github.io/aora-radar/"],
-  ["Rainline", "Hour-by-hour rain from five models, scored against the nearest gauge.", "https://rain-forecast.grok.me/"],
   ["Visitor Guides", "Index for the Paronella, Byfield and Edges pieces.", "https://aora73.github.io/aora-visitor-guides/"],
   ["Edges of the Mainland", "North, south, east, west, plus the high, the low and the centre.", "https://aora73.github.io/aora-visitor-guides/edges/"],
   ["Paronella Park fact sheet", "Gardens, night tour and van-park notes for the Cassowary Coast.", "https://aora73.github.io/aora-visitor-guides/Paronella_Park_AORA_DingoDave_Fact_Sheet.pdf"],
@@ -185,7 +186,7 @@ function esc(s) {
 function draw() {
   const needle = q.value.trim().toLowerCase();
   const shown = ROWS.filter((row) => !needle || (row[0] + " " + row[1]).toLowerCase().includes(needle));
-    body.innerHTML = shown.map((row) => `<tr>\n    <td class="name">${esc(row[0])}</td>\n    <td class="about">${esc(row[1])}</td>\n    <td class="act"><a class="open" href="${esc(row[2])}">Open</a></td>\n  </tr>`).join("");
+    body.innerHTML = shown.map((row) => `<tr>\n    <td class=\"name\">${esc(row[0])}</td>\n    <td class=\"about\">${esc(row[1])}</td>\n    <td class=\"act\"><a class=\"open\" href=\"${esc(row[2])}\">Open</a></td>\n  </tr>`).join("");
   document.getElementById("count").textContent = shown.length === ROWS.length
     ? ROWS.length + " pieces"
     : shown.length + " of " + ROWS.length;
