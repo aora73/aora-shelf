@@ -85,7 +85,8 @@
   }
   td.about { color: var(--muted); }
   td.qr img { width: 72px; height: 72px; display: block; }
-  a.open {
+  .actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  a.open, button.share {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -95,8 +96,12 @@
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 600;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
   }
-  a.open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button.share { background: transparent; color: var(--gold-deep); border: 1px solid var(--line); }
+  a.open:focus-visible, button.share:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   #empty { display: none; margin-top: 1.5rem; color: var(--muted); }
   .install {
     margin-top: 1.75rem;
@@ -106,6 +111,22 @@
     font-size: 0.9rem;
   }
   .install strong { color: var(--ink); }
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: #f6f3ec;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; }
   @media (max-width: 700px) {
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     tr { display: block; padding: 1rem 0; border-bottom: 1px solid var(--line); }
@@ -121,9 +142,9 @@
   @media (min-width: 701px) {
     td { padding: 0.95rem 0.75rem 0.95rem 0; border-bottom: 1px solid var(--line); }
     td.qr { width: 5rem; }
-    td.act { width: 5.5rem; text-align: right; padding-right: 0; }
-    a.open { background: transparent; color: var(--gold-deep); padding: 0; min-height: 2.75rem; }
-    a.open:hover { text-decoration: underline; }
+    td.act { width: auto; text-align: right; padding-right: 0; }
+    a.open, button.share { background: transparent; color: var(--gold-deep); padding: 0 0.6rem; min-height: 2.75rem; border: 0; }
+    a.open:hover, button.share:hover { text-decoration: underline; }
   }
   @media (display-mode: standalone) {
     .install { display: none; }
@@ -143,7 +164,7 @@
 </header>
 <main>
   <h1>Everything in one place</h1>
-  <p class="dek">The live copies. Tap a row to open it. Scan the QR to open on another device.</p>
+  <p class="dek">The live copies. Tap a row to open it. Scan the QR or share the link.</p>
   <label class="search">
     <span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search</span>
     <input id="q" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search">
@@ -158,6 +179,7 @@
   <p id="empty">Nothing matches that.</p>
   <p class="install" id="install">To put <strong>AORA</strong> on your home screen, open this page in Safari, tap Share, then <strong>Add to Home Screen</strong>.</p>
 </main>
+<div class="toast" id="toast"></div>
 <script>
 const ROWS = [
   ["Journey Management Plan", "Light vehicle journey and fatigue management plan generator. Saves PDF for Drive.", "https://aora73.github.io/journey-management-plan/"],
@@ -181,16 +203,40 @@ const ROWS = [
 ];
 const q = document.getElementById("q");
 const body = document.getElementById("rows");
+const toast = document.getElementById("toast");
 function esc(s) {
   return String(s)
-    .replace(/&/g, "&" + "amp;")
-    .replace(/</g, "&" + "lt;")
-    .replace(/>/g, "&" + "gt;")
-    .replace(/"/g, "&" + "quot;")
-    .replace(/'/g, "&" + "#39;");
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 function qrUrl(url) {
   return "https://api.qrserver.com/v1/create-qr-code/?size=72x72&margin=1&data=" + encodeURIComponent(url);
+}
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 1800);
+}
+async function shareApp(name, url) {
+  const shareData = { title: name + " · AORA", text: name, url: url };
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (e) {
+      if (e.name !== "AbortError") showToast("Share cancelled");
+      return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast("Link copied");
+  } catch (e) {
+    showToast("Copy failed");
+  }
 }
 function draw() {
   const needle = q.value.trim().toLowerCase();
@@ -199,12 +245,22 @@ function draw() {
     <td class="name">${esc(row[0])}</td>
     <td class="about">${esc(row[1])}</td>
     <td class="qr"><img alt="QR code for ${esc(row[0])}" src="${qrUrl(row[2])}" width="72" height="72"></td>
-    <td class="act"><a class="open" href="${esc(row[2])}">Open</a></td>
+    <td class="act">
+      <div class="actions">
+        <a class="open" href="${esc(row[2])}">Open</a>
+        <button class="share" type="button" data-name="${esc(row[0])}" data-url="${esc(row[2])}">Share</button>
+      </div>
+    </td>
   </tr>`).join("");
   document.getElementById("count").textContent = shown.length === ROWS.length
     ? ROWS.length + " pieces"
     : shown.length + " of " + ROWS.length;
   document.getElementById("empty").style.display = shown.length ? "none" : "block";
+  document.querySelectorAll("button.share").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      shareApp(btn.dataset.name, btn.dataset.url);
+    });
+  });
 }
 q.addEventListener("input", draw);
 draw();
