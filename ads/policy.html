@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad placement — Australian Offroad Academy</title>
+<meta name="description" content="Where an Academy ad may sit inside an app or fact sheet. One per page, below the first screen, linking to the Academy website.">
+<style>
+  :root { --paper: #f3efe6; --ink: #1c1915; --muted: #5e574c; --line: #ddd4c4; --ochre: #8f5e24; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
+  header { border-bottom: 1px solid var(--line); }
+  .bar { height: 4px; background: var(--ochre); }
+  .wrap { width: min(40rem, calc(100% - 2rem)); margin: 0 auto; padding: 1.25rem 0 3rem; }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; }
+  .brand a { color: inherit; font-weight: 600; }
+  h1 { font-family: Georgia, "Iowan Old Style", serif; font-size: 2.1rem; line-height: 1.15; font-weight: 600; margin: 0.3rem 0 0; }
+  .lede { font-size: 1.125rem; }
+  .code { color: var(--muted); font-weight: 600; font-size: 0.9rem; margin: 0; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 1rem; border: 1px solid var(--line); background: #faf7f2; padding: 0.9rem 1rem; font-size: 0.95rem; }
+  .meta span { display: block; color: var(--muted); }
+  ol { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+  li { border-top: 1px solid var(--line); padding: 1.1rem 0; }
+  h2 { font-family: Georgia, "Iowan Old Style", serif; font-size: 1.45rem; font-weight: 600; margin: 0; }
+  h2 b { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 0.95rem; color: var(--muted); margin-right: 0.4rem; }
+  a { color: inherit; }
+  @media print { header .brand a[href^="http"] { text-decoration: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <a href="https://www.australianoffroadacademy.com.au/">Australian Offroad Academy</a>
+    <a href="https://aora73.github.io/aora-shelf/">App shelf</a>
+  </div>
+  <div class="bar"></div>
+</header>
+<main class="wrap">
+  <p class="code">AORA-POL-ADS-001</p>
+  <h1>Ad placement</h1>
+  <p class="lede">This is where an ad may sit inside an Academy app or fact sheet. Follow it on every page. Do not add a second ad, pin one over the content, or send an ad anywhere except the Academy website.</p>
+  <div class="meta">
+    <p><span>Applies to</span><strong>Apps and HTML fact sheets</strong></p>
+    <p><span>Effective</span><strong>5 December 2026</strong></p>
+  </div>
+  <ol>
+    <li><h2><b>1</b>One ad on a page</h2><p>A page carries one ad. Never two. If the ad script is included twice, the second copy does nothing.</p></li>
+    <li><h2><b>2</b>Chosen at random</h2><p>Each time a page opens, one of the five ads is chosen at random. Dingo Dave, bush, beach, side-by-side, or corporate and government. The page does not keep a fixed ad.</p></li>
+    <li><h2><b>3</b>Every ad opens the Academy site</h2><p>The ad links only to <a href="https://www.australianoffroadacademy.com.au/">australianoffroadacademy.com.au</a> and it opens in a new tab. That includes the Dingo Dave ad. No ad links anywhere else.</p></li>
+    <li><h2><b>4</b>It scrolls with the page</h2><p>The ad sits in the page, after the content. It moves when the person scrolls. It is not pinned, stuck, or floating over the page.</p></li>
+    <li><h2><b>5</b>Not on the first screen</h2><p>The ad must not occupy the opening screen. If the page is short, the ad is pushed down so it starts below that screen. The person scrolls to reach it.</p></li>
+    <li><h2><b>6</b>It does not print</h2><p>The ad is hidden when the page is printed or saved as a PDF from the browser.</p></li>
+    <li><h2><b>7</b>Not inside a PDF fact sheet</h2><p>Do not stamp an ad onto a PDF fact sheet. The HTML page that links the PDF carries the one ad. The PDF stays clean.</p></li>
+    <li><h2><b>8</b>Not on a redirect</h2><p>A page whose only job is to send the person somewhere else does not carry an ad. The page they land on does, if it is an app or an HTML fact sheet.</p></li>
+  </ol>
+  <section>
+    <h2>The five ads</h2>
+    <ul>
+      <li>Dingo Dave. Learn it with me. Then go.</li>
+      <li>Bush. Learn how to cross a creek.</li>
+      <li>Beach. Learn how to drive on sand.</li>
+      <li>Side-by-side. Meet your team’s WHS requirements.</li>
+      <li>Corporate and government. Train the crew before they go.</li>
+    </ul>
+  </section>
+</main>
+<script src="https://aora73.github.io/aora-shelf/ads/aora-ad.js" defer></script>
+</body>
+</html>

@@ -204,7 +204,8 @@ const ROWS = [
   ["Paronella Park fact sheet", "Gardens, night tour and van-park notes for the Cassowary Coast.", "https://aora73.github.io/aora-visitor-guides/Paronella_Park_AORA_DingoDave_Fact_Sheet.pdf"],
   ["Byfield National Park fact sheet", "Dunes, remote camping and creeks on the Capricorn Coast.", "https://aora73.github.io/aora-visitor-guides/Byfield_National_Park_AORA_DingoDave_Fact_Sheet.pdf"],
   ["Byfield field-stay review", "The stay review that sits beside the Byfield fact sheet.", "https://aora73.github.io/aora-visitor-guides/Byfield_Field_Stay_Review_AORA_DingoDave.pdf"],
-  ["Dingo’s Diary", "You don’t have to conquer it. How Dingo Dave teaches.", "https://aora73.github.io/AORA-Apps/dingos-diary/"]
+  ["Dingo’s Diary", "You don’t have to conquer it. How Dingo Dave teaches.", "https://aora73.github.io/AORA-Apps/dingos-diary/"],
+  ["Ad placement", "One ad on a page. It scrolls with the page, stays off the first screen, and opens the Academy website.", "https://aora73.github.io/aora-shelf/ads/policy.html"]
 ];
 const q = document.getElementById("q");
 const body = document.getElementById("rows");
@@ -301,5 +302,6 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
+<script src="https://aora73.github.io/aora-shelf/ads/aora-ad.js" defer></script>
 </body>
 </html>
