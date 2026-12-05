@@ -210,9 +210,9 @@ const body = document.getElementById("rows");
 const toast = document.getElementById("toast");
 function esc(s) {
   return String(s)
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
     .replace(/"/g, """)
     .replace(/'/g, "&#39;");
 }
