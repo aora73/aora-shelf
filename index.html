@@ -83,8 +83,11 @@
     font-weight: 600;
     font-size: 1.15rem;
   }
+  td.name a { color: inherit; text-decoration: none; }
+  td.name a:hover { text-decoration: underline; }
   td.about { color: var(--muted); }
   td.qr img { width: 72px; height: 72px; display: block; }
+  td.qr .fallback { font-size: 0.75rem; color: var(--muted); }
   .actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   a.open, button.share {
     display: inline-flex;
@@ -164,7 +167,7 @@
 </header>
 <main>
   <h1>Everything in one place</h1>
-  <p class="dek">The live copies. Tap a row to open it. Scan the QR or share the link.</p>
+  <p class="dek">The live copies. Tap a name or Open to go there. Scan the QR or share the link.</p>
   <label class="search">
     <span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search</span>
     <input id="q" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search">
@@ -207,10 +210,10 @@ const body = document.getElementById("rows");
 const toast = document.getElementById("toast");
 function esc(s) {
   return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
     .replace(/'/g, "&#39;");
 }
 function qrUrl(url) {
@@ -243,9 +246,9 @@ function draw() {
   const needle = q.value.trim().toLowerCase();
   const shown = ROWS.filter((row) => !needle || (row[0] + " " + row[1]).toLowerCase().includes(needle));
   body.innerHTML = shown.map((row) => `<tr>
-    <td class="name">${esc(row[0])}</td>
+    <td class="name"><a href="${esc(row[2])}">${esc(row[0])}</a></td>
     <td class="about">${esc(row[1])}</td>
-    <td class="qr"><img alt="QR code for ${esc(row[0])}" src="${qrUrl(row[2])}" width="72" height="72"></td>
+    <td class="qr"><img alt="QR code for ${esc(row[0])}" src="${qrUrl(row[2])}" width="72" height="72" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"><span class="fallback" style="display:none">QR unavailable</span></td>
     <td class="act">
       <div class="actions">
         <a class="open" href="${esc(row[2])}">Open</a>
