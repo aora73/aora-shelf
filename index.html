@@ -208,14 +208,6 @@ const ROWS = [
 const q = document.getElementById("q");
 const body = document.getElementById("rows");
 const toast = document.getElementById("toast");
-function esc(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, """)
-    .replace(/'/g, "&#39;");
-}
 function qrUrl(url) {
   return "https://api.qrserver.com/v1/create-qr-code/?size=72x72&margin=1&data=" + encodeURIComponent(url);
 }
@@ -245,26 +237,61 @@ async function shareApp(name, url) {
 function draw() {
   const needle = q.value.trim().toLowerCase();
   const shown = ROWS.filter((row) => !needle || (row[0] + " " + row[1]).toLowerCase().includes(needle));
-  body.innerHTML = shown.map((row) => `<tr>
-    <td class="name"><a href="${esc(row[2])}">${esc(row[0])}</a></td>
-    <td class="about">${esc(row[1])}</td>
-    <td class="qr"><img alt="QR code for ${esc(row[0])}" src="${qrUrl(row[2])}" width="72" height="72" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"><span class="fallback" style="display:none">QR unavailable</span></td>
-    <td class="act">
-      <div class="actions">
-        <a class="open" href="${esc(row[2])}">Open</a>
-        <button class="share" type="button" data-name="${esc(row[0])}" data-url="${esc(row[2])}">Share</button>
-      </div>
-    </td>
-  </tr>`).join("");
+  body.innerHTML = "";
+  shown.forEach((row) => {
+    const tr = document.createElement("tr");
+    const nameTd = document.createElement("td");
+    nameTd.className = "name";
+    const nameA = document.createElement("a");
+    nameA.href = row[2];
+    nameA.textContent = row[0];
+    nameTd.appendChild(nameA);
+    const aboutTd = document.createElement("td");
+    aboutTd.className = "about";
+    aboutTd.textContent = row[1];
+    const qrTd = document.createElement("td");
+    qrTd.className = "qr";
+    const img = document.createElement("img");
+    img.alt = "QR code for " + row[0];
+    img.src = qrUrl(row[2]);
+    img.width = 72;
+    img.height = 72;
+    img.onerror = function() {
+      this.style.display = "none";
+      fallback.style.display = "block";
+    };
+    const fallback = document.createElement("span");
+    fallback.className = "fallback";
+    fallback.style.display = "none";
+    fallback.textContent = "QR unavailable";
+    qrTd.appendChild(img);
+    qrTd.appendChild(fallback);
+    const actTd = document.createElement("td");
+    actTd.className = "act";
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const openA = document.createElement("a");
+    openA.className = "open";
+    openA.href = row[2];
+    openA.textContent = "Open";
+    const shareBtn = document.createElement("button");
+    shareBtn.className = "share";
+    shareBtn.type = "button";
+    shareBtn.textContent = "Share";
+    shareBtn.addEventListener("click", () => shareApp(row[0], row[2]));
+    actions.appendChild(openA);
+    actions.appendChild(shareBtn);
+    actTd.appendChild(actions);
+    tr.appendChild(nameTd);
+    tr.appendChild(aboutTd);
+    tr.appendChild(qrTd);
+    tr.appendChild(actTd);
+    body.appendChild(tr);
+  });
   document.getElementById("count").textContent = shown.length === ROWS.length
     ? ROWS.length + " pieces"
     : shown.length + " of " + ROWS.length;
   document.getElementById("empty").style.display = shown.length ? "none" : "block";
-  document.querySelectorAll("button.share").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      shareApp(btn.dataset.name, btn.dataset.url);
-    });
-  });
 }
 q.addEventListener("input", draw);
 draw();
