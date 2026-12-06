@@ -1,1 +1,306 @@
-See full content - entry added for Port Douglas
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AORA · Apps and Guides</title>
+<meta name="description" content="Apps, guides and fact sheets from the Australian Offroad Academy.">
+<meta name="theme-color" content="#001e3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AORA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --paper: #f6f3ec;
+    --ink: #1c1a17;
+    --muted: #5c564e;
+    --line: #ddd6c8;
+    --navy: #001e3c;
+    --orange: #d24628;
+    --orange-deep: #b83a20;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--navy); }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--navy);
+    color: #f6f3ec;
+    padding: calc(0.85rem + env(safe-area-inset-top)) 1.1rem 0.9rem;
+  }
+  .brand { display: flex; align-items: center; gap: 0.75rem; }
+  .brand img { height: 2.6rem; width: auto; background: #fff; border-radius: 4px; }
+  .brand strong { display: block; font-size: 1.15rem; letter-spacing: 0.01em; }
+  .brand span { display: block; font-size: 0.8rem; opacity: 0.75; }
+  .bars { margin-top: 0.85rem; }
+  .bars i { display: block; height: 4px; background: var(--orange); }
+  .bars b { display: block; height: 6px; background: #f6f3ec; }
+  main { width: min(56rem, calc(100% - 2rem)); margin: 0 auto; padding: 1.25rem 0 3rem; }
+  h1 {
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0.2rem 0 0.35rem;
+    color: var(--navy);
+  }
+  .dek { margin: 0 0 1.2rem; color: var(--muted); }
+  label.search { display: block; margin-bottom: 0.5rem; }
+  input {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+  }
+  input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+  .count { margin: 0.4rem 0 1.5rem; font-size: 0.85rem; color: var(--muted); }
+  .category { margin: 2rem 0 0.5rem; }
+  .category h2 {
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin: 0 0 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 2px solid var(--orange);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem 1rem;
+    align-items: start;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .item .name {
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--navy);
+    margin: 0 0 0.2rem;
+  }
+  .item .about { color: var(--muted); margin: 0; font-size: 0.92rem; }
+  .actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  a.open, button.share {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.4rem;
+    padding: 0 0.85rem;
+    background: var(--navy);
+    color: #f6f3ec;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.share { background: transparent; color: var(--orange-deep); border: 1px solid var(--line); }
+  a.open:hover { background: #002a55; }
+  button.share:hover { background: #f0ebe3; }
+  .qr { width: 64px; height: 64px; }
+  .qr img { width: 64px; height: 64px; display: block; border-radius: 4px; }
+  #empty { display: none; margin-top: 1.5rem; color: var(--muted); text-align: center; }
+  .install {
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .install strong { color: var(--ink); }
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: #f6f3ec;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 640px) {
+    .item { grid-template-columns: 1fr; }
+    .actions { justify-content: flex-start; margin-top: 0.5rem; }
+    .qr { margin-top: 0.4rem; }
+  }
+  @media (display-mode: standalone) {
+    .install { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a href="https://www.australianoffroadacademy.com.au/"><img src="aora-logo.png" alt="AORA"></a>
+    <div>
+      <strong>Australian Offroad Academy</strong>
+      <span>Apps, guides and fact sheets</span>
+    </div>
+  </div>
+  <div class="bars" aria-hidden="true"><i></i><b></b></div>
+</header>
+<main>
+  <h1>Everything in one place</h1>
+  <p class="dek">Live apps, guides and fact sheets. Search, open, or share.</p>
+  <label class="search">
+    <span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search</span>
+    <input id="q" type="search" placeholder="Search apps, guides, fact sheets…" autocomplete="off" enterkeyhint="search">
+  </label>
+  <p class="count" id="count"></p>
+  <div id="content"></div>
+  <p id="empty">Nothing matches that.</p>
+  <p class="install" id="install">To put <strong>AORA</strong> on your home screen, open this page in Safari, tap Share, then <strong>Add to Home Screen</strong>.</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const CATEGORIES = [
+  {
+    id: "safety",
+    title: "Safety Apps",
+    items: [
+      ["Offroad Attitude & Speed", "Live pitch, roll, yaw, speed and distance with maxima.", "https://aora73.github.io/AORA-Apps/attitude/"],
+      ["Journey Management Plan", "Light vehicle journey and fatigue management plan generator. Saves PDF for Drive.", "https://aora73.github.io/journey-management-plan/"],
+      ["Incident report", "Blank workplace incident report. It saves on the phone and can make a PDF.", "https://aora73.github.io/AORA-Apps/incident/"],
+      ["SWM / JSA", "Safe work method and job safety analysis for a training day.", "https://aora73.github.io/AORA-Apps/swm/"],
+      ["AORA Tides", "Saturday tides for K’gari, 75 Mile Beach, 2027.", "https://aora73.github.io/AORA-Apps/tides/"]
+    ]
+  },
+  {
+    id: "weather",
+    title: "Weather Apps",
+    items: [
+      ["AORA Radar", "GPS-centred weather radar. Location matches Rainline. RainViewer + Open-Meteo.", "https://aora73.github.io/aora-radar/"],
+      ["Rainline", "Hour-by-hour rain from five models, scored against the nearest gauge.", "https://rain-forecast.grok.me/"]
+    ]
+  },
+  {
+    id: "travel",
+    title: "Travel Apps",
+    items: [
+      ["Fieldstay", "Ledger of hotels, resorts, camps and tourist parks.", "https://aora73.github.io/fieldstay/"],
+      ["Airlie Parks", "Caravan parks around Airlie Beach, timed from the lagoon.", "https://airlie-parks.grok.me/"],
+      ["Outback Music Trail 2027", "Self-drive musical road trip, Charleville to Mount Isa, 8–22 May 2027.", "https://aora73.github.io/AORA-Apps/music-trail/"],
+      ["9 caravan experiences", "Queensland Country van guide, with a trip sketch that stays on the phone.", "https://aora73.github.io/AORA-Apps/queensland-country/"],
+      ["Drive Straya partners", "Membership fact sheet, plus the ambassadors listed by state.", "https://aora73.github.io/AORA-Apps/drive-straya/"],
+      ["Sleep before K’gari", "Mainland places to stay the night before K’gari.", "https://aora73.github.io/AORA-Apps/sleep-before-kgari/"]
+    ]
+  },
+  {
+    id: "factsheets",
+    title: "Fact Sheets",
+    items: [
+      ["Port Douglas & Captain Cook Highway", "Field notes from the AORA & Dingo Dave visit — towns, stops, attractions and partners.", "https://aora73.github.io/aora-visitor-guides/port-douglas/"],
+      ["Visitor Guides", "Index for the Paronella, Byfield and Edges pieces.", "https://aora73.github.io/aora-visitor-guides/"],
+      ["Edges of the Mainland", "North, south, east, west, plus the high, the low and the centre.", "https://aora73.github.io/aora-visitor-guides/edges/"],
+      ["Paronella Park fact sheet", "Gardens, night tour and van-park notes for the Cassowary Coast.", "https://aora73.github.io/aora-visitor-guides/Paronella_Park_AORA_DingoDave_Fact_Sheet.pdf"],
+      ["Byfield National Park fact sheet", "Dunes, remote camping and creeks on the Capricorn Coast.", "https://aora73.github.io/aora-visitor-guides/Byfield_National_Park_AORA_DingoDave_Fact_Sheet.pdf"],
+      ["Byfield field-stay review", "The stay review that sits beside the Byfield fact sheet.", "https://aora73.github.io/aora-visitor-guides/Byfield_Field_Stay_Review_AORA_DingoDave.pdf"]
+    ]
+  },
+  {
+    id: "other",
+    title: "Other",
+    items: [
+      ["Dingo’s Diary", "You don’t have to conquer it. How Dingo Dave teaches.", "https://aora73.github.io/AORA-Apps/dingos-diary/"]
+    ]
+  }
+];
+
+const q = document.getElementById("q");
+const content = document.getElementById("content");
+const toast = document.getElementById("toast");
+const empty = document.getElementById("empty");
+const countEl = document.getElementById("count");
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
+    .replace(/'/g, "&#39;");
+}
+function qrUrl(url) {
+  return "https://api.qrserver.com/v1/create-qr-code/?size=64x64&margin=1&data=" + encodeURIComponent(url);
+}
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 1800);
+}
+async function shareApp(name, url) {
+  const shareData = { title: name + " · AORA", text: name, url: url };
+  if (navigator.share) {
+    try { await navigator.share(shareData); return; }
+    catch (e) { if (e.name !== "AbortError") showToast("Share cancelled"); return; }
+  }
+  try { await navigator.clipboard.writeText(url); showToast("Link copied"); }
+  catch (e) { showToast("Copy failed"); }
+}
+
+function draw() {
+  const needle = q.value.trim().toLowerCase();
+  let totalShown = 0;
+  let html = "";
+  CATEGORIES.forEach(cat => {
+    const shown = cat.items.filter(row => !needle || (row[0] + " " + row[1]).toLowerCase().includes(needle));
+    if (!shown.length) return;
+    totalShown += shown.length;
+    html += `<section class="category" data-cat="${cat.id}">
+      <h2>${esc(cat.title)}</h2>
+      ${shown.map(row => `<div class="item">
+        <div>
+          <div class="name">${esc(row[0])}</div>
+          <p class="about">${esc(row[1])}</p>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;">
+          <div class="qr"><img alt="QR for ${esc(row[0])}" src="${qrUrl(row[2])}" width="64" height="64"></div>
+          <div class="actions">
+            <a class="open" href="${esc(row[2])}">Open</a>
+            <button class="share" type="button" data-name="${esc(row[0])}" data-url="${esc(row[2])}">Share</button>
+          </div>
+        </div>
+      </div>`).join("")}
+    </section>`;
+  });
+  content.innerHTML = html;
+  const total = CATEGORIES.reduce((n, c) => n + c.items.length, 0);
+  countEl.textContent = totalShown === total ? total + " pieces" : totalShown + " of " + total;
+  empty.style.display = totalShown ? "none" : "block";
+  document.querySelectorAll("button.share").forEach(btn => {
+    btn.addEventListener("click", () => shareApp(btn.dataset.name, btn.dataset.url));
+  });
+}
+q.addEventListener("input", draw);
+draw();
+if (window.navigator.standalone) document.getElementById("install").hidden = true;
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+<script src="https://aora73.github.io/aora-shelf/ads/aora-ad.js" defer></script>
+</body>
+</html>
