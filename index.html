@@ -238,12 +238,9 @@ const empty = document.getElementById("empty");
 const countEl = document.getElementById("count");
 
 function esc(s) {
-  return String(s)
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """)
-    .replace(/'/g, "&#39;");
+  const div = document.createElement("div");
+  div.textContent = s;
+  return div.innerHTML;
 }
 function qrUrl(url) {
   return "https://api.qrserver.com/v1/create-qr-code/?size=64x64&margin=1&data=" + encodeURIComponent(url);
