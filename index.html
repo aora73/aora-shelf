@@ -83,7 +83,7 @@
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.75rem 1rem;
-    align-items: start;
+    align-items: center;
     padding: 0.9rem 0;
     border-bottom: 1px solid var(--line);
   }
@@ -95,7 +95,13 @@
     margin: 0 0 0.2rem;
   }
   .item .about { color: var(--muted); margin: 0; font-size: 0.92rem; }
-  .actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+  }
+  .actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: nowrap; }
   a.open, button.share {
     display: inline-flex;
     align-items: center;
@@ -110,12 +116,13 @@
     border-radius: 6px;
     cursor: pointer;
     font-family: inherit;
+    white-space: nowrap;
   }
   button.share { background: transparent; color: var(--orange-deep); border: 1px solid var(--line); }
   a.open:hover { background: #002a55; }
   button.share:hover { background: #f0ebe3; }
-  .qr { width: 64px; height: 64px; }
-  .qr img { width: 64px; height: 64px; display: block; border-radius: 4px; }
+  .qr { width: 48px; height: 48px; flex-shrink: 0; }
+  .qr img { width: 48px; height: 48px; display: block; border-radius: 4px; }
   #empty { display: none; margin-top: 1.5rem; color: var(--muted); text-align: center; }
   .install {
     margin-top: 2rem;
@@ -142,9 +149,10 @@
   }
   .toast.show { opacity: 1; }
   @media (max-width: 640px) {
-    .item { grid-template-columns: 1fr; }
-    .actions { justify-content: flex-start; margin-top: 0.5rem; }
-    .qr { margin-top: 0.4rem; }
+    .item { grid-template-columns: 1fr; align-items: start; }
+    .controls { justify-content: flex-start; margin-top: 0.6rem; flex-wrap: wrap; }
+    .qr { width: 40px; height: 40px; }
+    .qr img { width: 40px; height: 40px; }
   }
   @media (display-mode: standalone) {
     .install { display: none; }
@@ -275,8 +283,8 @@ function draw() {
           <div class="name">${esc(row[0])}</div>
           <p class="about">${esc(row[1])}</p>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;">
-          <div class="qr"><img alt="QR for ${esc(row[0])}" src="${qrUrl(row[2])}" width="64" height="64"></div>
+        <div class="controls">
+          <div class="qr"><img alt="QR for ${esc(row[0])}" src="${qrUrl(row[2])}" width="48" height="48"></div>
           <div class="actions">
             <a class="open" href="${esc(row[2])}">Open</a>
             <button class="share" type="button" data-name="${esc(row[0])}" data-url="${esc(row[2])}">Share</button>
