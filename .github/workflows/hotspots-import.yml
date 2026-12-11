@@ -24,10 +24,11 @@ jobs:
           cp -r src/site/. main/hotspots/
           rm -f main/hotspots/_go
           cd main/hotspots
+          find . -name '*.b64.part0' | while read p; do b="${p%.part0}"; cat "$b".part* > "$b"; rm -f "$b".part*; done
           find . -name '*.b64' | while read f; do base64 -d "$f" > "${f%.b64}"; rm "$f"; done
           cd ..
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add hotspots
-          git commit -m "Add Dingo's Hot Spots (hotspots/)"
+          git commit -m "Hot Spots: add Wildbrumby Distillery photos"
           git push origin main
