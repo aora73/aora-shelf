@@ -70,6 +70,7 @@ figcaption .cr { display:block; font-size:11px; }
 @page { size:A4; margin:12mm 13mm 14mm; }
 figure.fig { max-width:680px; margin:14px auto; }
 @media print {
+  .rightnow, .pdflink { display:none !important; }
   body { font-size:10.9px; line-height:1.45; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   main { max-width:none; padding:10px 0 0; }
   .topbar { padding:9px 5mm; }
@@ -97,7 +98,6 @@ figure.fig { max-width:680px; margin:14px auto; }
   .alert, .tip { font-size:10.5px; }
   .ack { font-size:10.4px; }
 }
-  @media print { .pdflink { display:none !important; } }
 </style>
 </head>
 <body>
@@ -126,8 +126,9 @@ figure.fig { max-width:680px; margin:14px auto; }
 <h2>The drive in one breath</h2>
 <p>This is one of the great sand drives in the country, and you get the lot in one hit. You cross the Noosa River on a little cable ferry, drop onto Teewah Beach at the Third Cutting and run north along the open sand to Double Island Point. From there you pop over the short Leisha Track, roll into Rainbow Beach, and head out to Inskip Point for the barge across to K’gari. Then it’s the big eastern beach, a cut through the middle of the island, and a finish at Kingfisher Bay for the ferry back to River Heads.</p>
 <p>Doing it from start to finish takes planning. Doing it <i>well</i> takes a tide chart. We’ve kept this sheet conversational on purpose, like talking it through over a map on the bonnet. We’ve left prices out on purpose because they change, so every barge, ferry and permit has a link to the people who set them.</p>
-<h2>Right now: what the rangers are flagging</h2>
-<div class="alert"><h3>Heads-up as at 1–4 December 2026</h3>
+<!-- RIGHT_NOW_START -->
+<h2 class="rightnow">Right now: what the rangers are flagging</h2>
+<div class="alert rightnow"><h3>Heads-up as at 1–4 December 2026</h3>
 <p>These come straight from the Queensland Parks and Wildlife Service (QPWS) conditions reports and park alerts. They change, so re-check before you leave.</p>
 <ul>
 <li><b>Cornwells Road on K’gari is closed</b> between the Northern Road and Pile Valley Road intersections, so there’s no through access between the Eastern Beach and Kingfisher Bay that way. QPWS recommends going from Eurong resort along Eurong–Wanggoolba Road to Pile Valley Road instead. That’s the route we use below.</li>
@@ -137,6 +138,7 @@ figure.fig { max-width:680px; margin:14px auto; }
 <li><b>Dingo dispersal season</b> runs 1 December 2026 to 28 February 2027. Young dingoes are testing people, especially kids. More on that below.</li>
 <li><b>Turtle nesting season</b> (November to May): avoid driving the beach at night, travel near low tide and stay off the dunes.</li>
 </ul></div>
+<!-- RIGHT_NOW_END -->
 <h2>The route at a glance</h2>
 <div class="tablewrap"><table><thead><tr><th>Leg</th><th>From → To</th><th>What it’s like</th><th>Numbers worth knowing</th></tr></thead><tbody>
 <tr><td>1</td><td>Tewantin → Noosa North Shore</td><td>Short cable-ferry hop over the Noosa River from the end of Moorindil Street.</td><td>Runs every day of the year, about every 10 minutes. Sunday–Thursday 5:30 am–10:20 pm, Friday and Saturday 5:30 am–12:20 am.</td></tr>
