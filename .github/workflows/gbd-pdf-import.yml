@@ -22,10 +22,10 @@ jobs:
           set -e
           cat src/gbd/great-beach-drive.pdf.b64.part* > /tmp/gbd.b64
           base64 -d /tmp/gbd.b64 > main/great-beach-drive.pdf
-          echo "c69a6a3355867550660e3209f33daafe173f83eaa2ffc97c76a7832c09026a02  main/great-beach-drive.pdf" | sha256sum -c -
+          echo "21f2c7457e28877badd052a85a32c1759bbeace3fab04a3e030429269807646d  main/great-beach-drive.pdf" | sha256sum -c -
           cd main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add great-beach-drive.pdf
-          git commit -m "Update The Great Beach Drive fact sheet PDF (Right now section hidden)"
+          git commit -m "Update The Great Beach Drive fact sheet PDF (Teewah seven camp zones link)"
           git push origin main
