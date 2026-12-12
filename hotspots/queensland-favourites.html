@@ -62,8 +62,22 @@ h2.place{font-family:"Alfa Slab One",serif;font-weight:400;color:#D24628;text-tr
 .nav a.n{text-align:right}
 .home{display:block;text-align:center;padding:15px;border-radius:14px;background:#D24628;color:#fff;text-decoration:none;font:800 15px Montserrat,sans-serif;letter-spacing:1px;text-transform:uppercase;box-shadow:0 6px 16px rgba(210,70,40,.3)}
 .home:hover{background:#B83A1F}
+
+.top .tr{display:flex;align-items:center;gap:8px;flex:none}
+.share-top{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1.5px solid rgba(245,243,224,.55);background:transparent;color:#F5F3E0;font:700 12px Montserrat,sans-serif;letter-spacing:.3px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.share-top:hover,.share-top:focus-visible{background:#D24628;border-color:#D24628}
+.share-top svg{width:14px;height:14px}
+.share-top.done{background:#F5F3E0;border-color:#F5F3E0;color:#1D3557}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:16px}
+.acts .soc{margin-top:0}
+.acts .socs{margin-top:0}
+.share-btn{display:inline-flex;align-items:center;gap:8px;padding:9.5px 16px;border-radius:999px;border:1.5px solid #1D3557;background:transparent;color:#1D3557;font:700 14px Montserrat,sans-serif;letter-spacing:.3px;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.share-btn:hover,.share-btn:focus-visible{background:#D24628;border-color:#D24628;color:#F5F3E0;transform:translateY(-2px)}
+.share-btn svg{width:16px;height:16px}
+.share-btn.done{background:#1D3557;color:#F5F3E0}
+@media (max-width:560px){.top{gap:8px;padding:9px 10px}.top .t{white-space:normal;font-size:12px;line-height:1.2;letter-spacing:.3px}.share-top{padding:8px}.share-top .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.share-top{position:relative}.share-top svg{width:16px;height:16px}.share-top.done .lbl{position:static;width:auto;height:auto;clip:auto;overflow:visible;margin-left:4px}.share-top.done svg{width:14px;height:14px}}
 </style></head><body>
-<header class="top"><a class="back" href="index.html">&larr; All Hot Spots</a><div class="t">Queensland Favourites</div><a href="index.html" aria-label="Hot Spots directory"><img class="mark" src="assets/aora-logo.png" alt="AORA"></a></header>
+<header class="top"><a class="back" href="index.html">&larr; All Hot Spots</a><div class="t">Queensland Favourites</div><div class="tr"><button type="button" class="share-top" data-share="page" data-title="Queensland Favourites | Dingo's Hot Spots" aria-label="Share this Hot Spot page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lbl">Share</span></button><a href="index.html" aria-label="Hot Spots directory"><img class="mark" src="assets/aora-logo.png" alt="AORA"></a></div></header>
 <main>
 <section class="card cover"><img class="hero" src="assets/photos/dingo-dave-briefing.jpg" alt="Dingo Dave giving a briefing"><div class="shade"></div>
   <div class="logos lockup"><img class="a" src="assets/aora-logo.png" alt="Australian Offroad Academy"><img class="d" src="assets/dingo-dave-logo.png" alt="Dingo Dave"></div>
@@ -74,7 +88,7 @@ h2.place{font-family:"Alfa Slab One",serif;font-weight:400;color:#D24628;text-tr
     <div class="lk lockup"><img class="a" src="assets/aora-logo.png" alt="AORA"><img class="d" src="assets/dingo-dave-logo.png" alt="Dingo Dave"></div>
     <div class="credit"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H8l1.5-2h5L16 7h3.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg><span>AORA</span></div>
   </div>
-  <div class="txt"><div class="cat">STAY</div><div class="divider"><span class="dt"></span><span class="ln"></span><span class="dm"></span><span class="ln"></span><span class="dt"></span></div><h2 class="place">Diamondvale Estate</h2><div class="region">Stanthorpe, QLD</div><p class="blurb">Diamondvale Estate is four self-contained cottages on 30 acres of bushland beside Quart Pot Creek, just out of Stanthorpe. We stayed in Forget Me Not Cottage and loved it. There&rsquo;s a wood fire inside, a platter on the timber table looking out over the creek, and the mountain bikes came along on the back of the 4WD.</p><a class="soc" href="https://www.instagram.com/diamondvaleestate/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Follow on Instagram &#8599;</span></a></div>
+  <div class="txt"><div class="cat">STAY</div><div class="divider"><span class="dt"></span><span class="ln"></span><span class="dm"></span><span class="ln"></span><span class="dt"></span></div><h2 class="place">Diamondvale Estate</h2><div class="region">Stanthorpe, QLD</div><p class="blurb">Diamondvale Estate is four self-contained cottages on 30 acres of bushland beside Quart Pot Creek, just out of Stanthorpe. We stayed in Forget Me Not Cottage and loved it. There&rsquo;s a wood fire inside, a platter on the timber table looking out over the creek, and the mountain bikes came along on the back of the 4WD.</p><div class="acts"><a class="soc" href="https://www.instagram.com/diamondvaleestate/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Follow on Instagram &#8599;</span></a><button type="button" class="share-btn" data-share="venue" data-title="Diamondvale Estate | Dingo&rsquo;s Hot Spots" aria-label="Share Diamondvale Estate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lbl">Share</span></button></div></div>
 </article>
 <div><div class="adlabel">Australian Offroad Academy</div><a class="ad" href="https://australianoffroadacademy.com.au" target="_blank" rel="noopener noreferrer"><img src="assets/01-sand-driving.png" alt="AORA: Sand driving courses with Dingo Dave" width="1080" height="300" loading="lazy"></a></div>
 <article class="card" id="mon-repos">
@@ -82,18 +96,54 @@ h2.place{font-family:"Alfa Slab One",serif;font-weight:400;color:#D24628;text-tr
     <div class="lk lockup"><img class="a" src="assets/aora-logo.png" alt="AORA"><img class="d" src="assets/dingo-dave-logo.png" alt="Dingo Dave"></div>
     <div class="credit"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H8l1.5-2h5L16 7h3.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg><span>AORA</span></div>
   </div>
-  <div class="txt"><div class="cat">CAMP</div><div class="divider"><span class="dt"></span><span class="ln"></span><span class="dm"></span><span class="ln"></span><span class="dt"></span></div><h2 class="place">Mon Repos</h2><div class="region">Turtle Sands, Bundaberg QLD</div><p class="blurb">Turtle Sands sits behind the dunes at Mon Repos, right beside the turtle centre, so a night tour is a short walk rather than a drive. On our October 2026 stop we set up on a grass site by the dune, with the annex out and the surf showing through the she-oaks. Lights go down after about 7:30pm in season, and there are no dogs or fires.</p><a class="soc" href="https://www.instagram.com/turtlesands/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Follow on Instagram &#8599;<small>@turtlesands</small></span></a></div>
+  <div class="txt"><div class="cat">CAMP</div><div class="divider"><span class="dt"></span><span class="ln"></span><span class="dm"></span><span class="ln"></span><span class="dt"></span></div><h2 class="place">Mon Repos</h2><div class="region">Turtle Sands, Bundaberg QLD</div><p class="blurb">Turtle Sands sits behind the dunes at Mon Repos, right beside the turtle centre, so a night tour is a short walk rather than a drive. On our October 2026 stop we set up on a grass site by the dune, with the annex out and the surf showing through the she-oaks. Lights go down after about 7:30pm in season, and there are no dogs or fires.</p><div class="acts"><a class="soc" href="https://www.instagram.com/turtlesands/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Follow on Instagram &#8599;<small>@turtlesands</small></span></a><button type="button" class="share-btn" data-share="venue" data-title="Mon Repos | Dingo&rsquo;s Hot Spots" aria-label="Share Mon Repos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lbl">Share</span></button></div></div>
 </article>
 <article class="card" id="rainbow-beach-township">
   <div class="photos"><img src="assets/photos/rainbow-beach-township-1.jpg" alt="Rainbow Beach Township, Rainbow Beach, QLD" style="object-position:50% 50%" loading="lazy" width="600" height="848"><img src="assets/photos/rainbow-beach-township-2.jpg" alt="Rainbow Beach Township, Rainbow Beach, QLD" style="object-position:85% 50%" loading="lazy" width="600" height="848">
     <div class="lk lockup"><img class="a" src="assets/aora-logo.png" alt="AORA"><img class="d" src="assets/dingo-dave-logo.png" alt="Dingo Dave"></div>
     <div class="credit"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H8l1.5-2h5L16 7h3.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Kgoz16 &amp; Drwnek &middot; CC BY-SA 4.0 &middot; Wikimedia Commons</span></div>
   </div>
-  <div class="txt"><div class="cat">WEEKENDER</div><div class="divider"><span class="dt"></span><span class="ln"></span><span class="dm"></span><span class="ln"></span><span class="dt"></span></div><h2 class="place">Rainbow Beach Township</h2><div class="region">Rainbow Beach, QLD</div><p class="blurb">Rainbow Beach is an ideal base for 4WD adventures, with K&rsquo;gari via the Inskip Point barge, the Cooloola tracks, Carlo Sand Blow and the Coloured Sands right on the doorstep, plus a walkable main street with great dining options after a day on the sand.</p><a class="soc" href="https://www.facebook.com/RBTIC" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2H7.6v3.3h2.7V21H14v-9.2h2.8l.4-3.3z"/></svg><span>Visit Facebook page &#8599;<small>Rainbow Beach Tourist Information Centre</small></span></a></div>
+  <div class="txt"><div class="cat">WEEKENDER</div><div class="divider"><span class="dt"></span><span class="ln"></span><span class="dm"></span><span class="ln"></span><span class="dt"></span></div><h2 class="place">Rainbow Beach Township</h2><div class="region">Rainbow Beach, QLD</div><p class="blurb">Rainbow Beach is an ideal base for 4WD adventures, with K&rsquo;gari via the Inskip Point barge, the Cooloola tracks, Carlo Sand Blow and the Coloured Sands right on the doorstep, plus a walkable main street with great dining options after a day on the sand.</p><div class="acts"><a class="soc" href="https://www.facebook.com/RBTIC" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2H7.6v3.3h2.7V21H14v-9.2h2.8l.4-3.3z"/></svg><span>Visit Facebook page &#8599;<small>Rainbow Beach Tourist Information Centre</small></span></a><button type="button" class="share-btn" data-share="venue" data-title="Rainbow Beach Township | Dingo&rsquo;s Hot Spots" aria-label="Share Rainbow Beach Township"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lbl">Share</span></button></div></div>
 </article>
 <a class="dingo" href="https://australianoffroadacademy.com.au" target="_blank" rel="noopener noreferrer"><img src="assets/05-dingo-ad.jpg" alt="Dingo Dave. Teaching since 1995. Learn with us. Then go. australianoffroadacademy.com.au" width="1080" height="1350" loading="lazy"></a>
 <nav class="nav"><a href="north-qld-cape-york.html"><small>&larr; Previous</small><span>North Queensland &amp; Cape York</span></a><a class="n" href="noosa-cooloola-coast.html"><small>Next &rarr;</small><span>Noosa &amp; Cooloola Coast</span></a></nav>
 <a class="home" href="index.html">Back to Hot Spots Directory</a>
 </main>
 <footer>Dingo&rsquo;s Hot Spots by <a href="https://australianoffroadacademy.com.au" target="_blank" rel="noopener noreferrer">Australian Offroad Academy</a></footer>
-</body></html>
+<script>
+(function(){
+  function pageUrl(){return window.location.href.split('#')[0];}
+  function fallbackCopy(t){
+    var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='0';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);return ok?Promise.resolve():Promise.reject(new Error('copy failed'));
+  }
+  function copyUrl(u){
+    if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){return navigator.clipboard.writeText(u).catch(function(){return fallbackCopy(u);});}
+    return fallbackCopy(u);
+  }
+  function flash(btn,msg){
+    var l=btn.querySelector('.lbl');if(!l)return;
+    if(!btn.dataset.orig)btn.dataset.orig=l.textContent;
+    l.textContent=msg;btn.classList.add('done');
+    clearTimeout(btn._t);btn._t=setTimeout(function(){l.textContent=btn.dataset.orig;btn.classList.remove('done');},2000);
+  }
+  document.querySelectorAll('[data-share]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var card=btn.closest('article.card[id]');
+      var url=pageUrl();
+      if(btn.dataset.share==='venue'&&card)url+='#'+card.id;
+      if(btn.dataset.share==='directory')url=url.replace(/index\.html$/,'');
+      var title=btn.dataset.title||document.title;
+      function copied(){copyUrl(url).then(function(){flash(btn,'Link copied');},function(){flash(btn,'Copy failed');});}
+      if(navigator.share){
+        navigator.share({title:title,text:title,url:url}).catch(function(err){
+          if(err&&err.name==='AbortError')return;
+          copied();
+        });
+      }else{copied();}
+    });
+  });
+})();
+</script></body></html>

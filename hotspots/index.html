@@ -51,10 +51,16 @@ footer a{color:#D24628;font-weight:800;text-decoration:none}
 .az li a{text-decoration:none;font-weight:800;color:#1D3557}.az li a:hover{color:#D24628}
 .az li span{display:block;color:#3B5675;font-size:12.5px}
 .az li.hide{display:none}
+
+.sharerow{display:flex;justify-content:center;margin:16px 0 0}
+.share-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1.5px solid #1D3557;background:transparent;color:#1D3557;font:700 13px Montserrat,sans-serif;letter-spacing:.5px;cursor:pointer;transition:all .15s}
+.share-btn:hover,.share-btn:focus-visible,.share-btn.done{background:#1D3557;color:#F5F3E0}
+.share-btn svg{width:15px;height:15px}
 </style></head><body>
 <div class="wrap">
 <header class="hd"><a class="lockup" href="https://australianoffroadacademy.com.au" target="_blank" rel="noopener noreferrer"><img class="a" src="assets/aora-logo.png" alt="Australian Offroad Academy"><img class="d" src="assets/dingo-dave-logo.png" alt="Dingo Dave"></a>
-<h1>DINGO&rsquo;S <span style="white-space:nowrap">HOT SPOTS</span></h1><p>Stays, camps and 4WD bases Dingo Dave and the AORA crew rate. Six road-trip sets and 18 places, each with its own story.</p></header>
+<h1>DINGO&rsquo;S <span style="white-space:nowrap">HOT SPOTS</span></h1><p>Stays, camps and 4WD bases Dingo Dave and the AORA crew rate. Six road-trip sets and 18 places, each with its own story.</p>
+<div class="sharerow"><button type="button" class="share-btn" data-share="directory" data-title="Dingo&rsquo;s Hot Spots | Australian Offroad Academy" aria-label="Share Dingo&rsquo;s Hot Spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="lbl">Share</span></button></div></header>
 <div class="pills" role="group" aria-label="Filter by state"><button class="pill on" data-f="All">All</button><button class="pill" data-f="QLD">QLD</button><button class="pill" data-f="NSW">NSW</button></div>
 <section class="grid" id="grid">
 <a class="pc" href="queensland-favourites.html" data-states="QLD" style="--c:#F5F3E0;--t:none;--a:#D24628">
@@ -81,5 +87,41 @@ document.querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>{
   const f=b.dataset.f;
   document.querySelectorAll('[data-states]').forEach(c=>c.classList.toggle('hide',f!=='All'&&!c.dataset.states.split(' ').includes(f)));
 }));
-<\/script>
-</body></html>
+</script>
+<script>
+(function(){
+  function pageUrl(){return window.location.href.split('#')[0];}
+  function fallbackCopy(t){
+    var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='0';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);return ok?Promise.resolve():Promise.reject(new Error('copy failed'));
+  }
+  function copyUrl(u){
+    if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){return navigator.clipboard.writeText(u).catch(function(){return fallbackCopy(u);});}
+    return fallbackCopy(u);
+  }
+  function flash(btn,msg){
+    var l=btn.querySelector('.lbl');if(!l)return;
+    if(!btn.dataset.orig)btn.dataset.orig=l.textContent;
+    l.textContent=msg;btn.classList.add('done');
+    clearTimeout(btn._t);btn._t=setTimeout(function(){l.textContent=btn.dataset.orig;btn.classList.remove('done');},2000);
+  }
+  document.querySelectorAll('[data-share]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var card=btn.closest('article.card[id]');
+      var url=pageUrl();
+      if(btn.dataset.share==='venue'&&card)url+='#'+card.id;
+      if(btn.dataset.share==='directory')url=url.replace(/index\.html$/,'');
+      var title=btn.dataset.title||document.title;
+      function copied(){copyUrl(url).then(function(){flash(btn,'Link copied');},function(){flash(btn,'Copy failed');});}
+      if(navigator.share){
+        navigator.share({title:title,text:title,url:url}).catch(function(err){
+          if(err&&err.name==='AbortError')return;
+          copied();
+        });
+      }else{copied();}
+    });
+  });
+})();
+</script></body></html>
