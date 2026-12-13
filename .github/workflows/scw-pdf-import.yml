@@ -1,0 +1,31 @@
+name: scw-pdf-import
+on:
+  push:
+    branches: [scw-pdf-b64]
+    paths: ['scw/_go']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: scw-pdf-b64
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Decode PDF and commit to main
+        run: |
+          set -e
+          cat src/scw/sunshine-coast-waterfalls.pdf.b64.part* > /tmp/scw.b64
+          base64 -d /tmp/scw.b64 > main/sunshine-coast-waterfalls.pdf
+          echo "f0e0f45c455dc7386ce69e766ba76a50ddaf49bc9aaf582362973c92b0957a41  main/sunshine-coast-waterfalls.pdf" | sha256sum -c -
+          cd main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sunshine-coast-waterfalls.pdf
+          git commit -m "Add Sunshine Coast & Hinterland Waterfalls & Waterholes fact sheet PDF"
+          git push origin main
