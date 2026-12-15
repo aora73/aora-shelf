@@ -175,6 +175,25 @@
     .tip { flex-direction: column; gap: 3px; }
     .tip strong { min-width: 0; }
   }
+  .pdflink { text-align: center; margin: -8px 0 4px; font-size: 0.98rem; }
+  .pdflink a { color: var(--orange); font-weight: 700; text-decoration: underline; }
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  @media print {
+    .pdflink { display: none !important; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .wrap { box-shadow: none; max-width: none; }
+    .day, .conducted, .prepare, .tip { break-inside: avoid; page-break-inside: avoid; }
+    header { padding: 10px 24px 10px; }
+    .logos img { height: 58px; } .logos .dingo { height: 66px; }
+    .hero { padding: 16px 24px 10px; }
+    main { padding: 4px 24px 16px; }
+    .conducted { padding: 12px 18px; margin-bottom: 14px; }
+    .conducted img { height: 100px; }
+    .day { padding: 10px 14px 9px; margin: 9px 0; }
+    .prepare { padding: 12px 16px; }
+    .tip { margin: 6px 0; }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -182,10 +201,10 @@
   <header>
     <div class="logos">
       <a href="https://australianoffroadacademy.com.au" target="_blank" rel="noopener">
-        <img src="aora-logo.png" alt="Australian Offroad Academy">
+        <img src="https://aora73.github.io/aora-shelf/aora-logo.png" alt="Australian Offroad Academy">
       </a>
       <a href="https://www.australianoffroadacademy.com.au/about-dingo-dave" target="_blank" rel="noopener">
-        <img src="dingo-dave-logo.png" alt="Dingo Dave" class="dingo">
+        <img src="https://aora73.github.io/aora-shelf/dingo-dave-logo.png" alt="Dingo Dave" class="dingo">
       </a>
     </div>
   </header>
@@ -195,6 +214,8 @@
     <div class="sub">7-Day 4WD Tag-Along Tour</div>
     <div class="byline">Historic huts, gold-mining tracks and legendary High Country routes</div>
   </div>
+
+  <p class="pdflink"><a href="https://aora73.github.io/aora-shelf/Victorian_High_Country_7Day_TagAlong.pdf" target="_blank" rel="noopener">Download PDF</a></p>
 
   <main>
     <p class="intro">Seven days through some of Victoria’s most iconic 4WD country. Historic huts, mountain valleys, old gold-mining tracks, river crossings and the legendary High Country routes that make this place special. Tag-along style means you drive your own vehicle while we lead the way, share the stories and keep everyone moving together.</p>
