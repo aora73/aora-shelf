@@ -1,0 +1,31 @@
+name: vhc-pdf-import
+on:
+  push:
+    branches: [vhc-pdf-b64]
+    paths: ['vhc/_go']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vhc-pdf-b64
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Decode PDF and commit to main
+        run: |
+          set -e
+          cat src/vhc/vhc.pdf.b64.part* > /tmp/p.b64
+          base64 -d /tmp/p.b64 > main/Victorian_High_Country_7Day_TagAlong.pdf
+          echo "db680637825dc5c8b295bca937bad0873a55b7d6d2112adad4583d77f32b6c23  main/Victorian_High_Country_7Day_TagAlong.pdf" | sha256sum -c -
+          cd main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Victorian_High_Country_7Day_TagAlong.pdf
+          git commit -m "Add Victorian High Country 7-Day Tag-Along fact sheet PDF"
+          git push origin main
