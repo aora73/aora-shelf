@@ -1,0 +1,32 @@
+name: vhc-og-import
+on:
+  push:
+    branches: [vhc-og-b64]
+    paths: ['vhcog/_go']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vhc-og-b64
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Decode OG image and commit to main
+        run: |
+          set -e
+          cat src/vhcog/og.jpg.b64.part* > /tmp/i.b64
+          mkdir -p main/images
+          base64 -d /tmp/i.b64 > main/images/victorian-high-country-og.jpg
+          echo "0ebb92978fdc1871ceb7a625e33da60445fecf459014d5d5e95e92823fd32c1b  main/images/victorian-high-country-og.jpg" | sha256sum -c -
+          cd main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/victorian-high-country-og.jpg
+          git commit -m "Add Victorian High Country Facebook preview image"
+          git push origin main
