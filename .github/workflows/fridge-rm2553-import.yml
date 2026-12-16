@@ -1,0 +1,35 @@
+name: fridge-rm2553-import
+on:
+  push:
+    branches: [fridge-rm2553-b64]
+    paths: ['fridge/_go']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fridge-rm2553-b64
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Decode PDF and OG image and commit to main
+        run: |
+          set -e
+          cat src/fridge/pdf.b64.part* > /tmp/p.b64
+          base64 -d /tmp/p.b64 > main/Caravan_Fridge_Replacement_RM2553.pdf
+          cat src/fridge/og.b64.part* > /tmp/i.b64
+          mkdir -p main/images
+          base64 -d /tmp/i.b64 > main/images/caravan-fridge-rm2553-og.jpg
+          echo "6ecfaa1f1533a9711968b1cddeff475760f6ab564cd6892ec2d92a9d81f27170  main/Caravan_Fridge_Replacement_RM2553.pdf" | sha256sum -c -
+          echo "020cb1e9c6437ff13961665c68302c0ac867797ba12011cb8baad31867df6085  main/images/caravan-fridge-rm2553-og.jpg" | sha256sum -c -
+          cd main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Caravan_Fridge_Replacement_RM2553.pdf images/caravan-fridge-rm2553-og.jpg
+          git commit -m "Add Replacing a Dometic RM2553 Caravan Fridge fact sheet PDF and preview image"
+          git push origin main
