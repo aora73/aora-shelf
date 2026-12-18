@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AORA Fact Sheets Directory | Australian Offroad Academy</title>
+<meta name="description" content="Every AORA and Dingo Dave fact sheet in one place: camping and national parks, 4WD routes and road trips, day trips and attractions, and gear and tech guides. Search, filter, open, download or share.">
+<meta name="theme-color" content="#001e3c">
+<link rel="canonical" href="https://aora73.github.io/aora-shelf/fact-sheets/">
+<meta property="og:title" content="AORA Fact Sheets Directory">
+<meta property="og:description" content="Every AORA and Dingo Dave fact sheet in one place. Search, filter, open, download or share.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aora73.github.io/aora-shelf/fact-sheets/">
+<meta property="og:image" content="https://aora73.github.io/aora-shelf/images/three-mile-dam-og.jpg">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+  :root {
+    --paper: #f6f3ec;
+    --card: #fffdf8;
+    --ink: #1c1a17;
+    --muted: #5c564e;
+    --line: #ddd6c8;
+    --navy: #001e3c;
+    --navy-soft: #0b3358;
+    --orange: #d24628;
+    --orange-deep: #b83a20;
+    --gold: #e2b04a;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--navy); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: var(--orange-deep); }
+
+  header {
+    background: var(--navy);
+    color: #f6f3ec;
+    padding: calc(1rem + env(safe-area-inset-top)) 1rem 0;
+  }
+  .head-inner { width: min(72rem, 100%); margin: 0 auto; }
+  .logos { display: flex; align-items: center; justify-content: center; gap: 1.1rem; }
+  .logos a { display: inline-flex; }
+  .logos .aora { height: 3rem; width: auto; background: #fff; border-radius: 5px; padding: 3px 6px; }
+  .logos .dingo { height: 4.4rem; width: auto; }
+  .bars { margin-top: 0.9rem; }
+  .bars i { display: block; height: 4px; background: var(--orange); }
+  .bars b { display: block; height: 6px; background: #f6f3ec; }
+
+  main { width: min(72rem, 100%); margin: 0 auto; padding: 1.3rem 1rem 2.5rem; }
+  .intro { text-align: center; margin-bottom: 1.1rem; }
+  .eyebrow { margin: 0; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); font-weight: 700; }
+  h1 {
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: clamp(1.8rem, 5.5vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.12;
+    margin: 0.25rem 0 0.4rem;
+    color: var(--navy);
+  }
+  .dek { margin: 0 auto; max-width: 40rem; color: var(--muted); }
+
+  .controls-panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.9rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 30, 60, 0.05);
+  }
+  label.search { display: block; }
+  input[type="search"] {
+    width: 100%;
+    max-width: 100%;
+    min-height: 2.85rem;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+  }
+  input[type="search"]:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.75rem; }
+  .filter-label { flex: 0 0 100%; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .pill {
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+    min-height: 2.3rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--navy);
+    background: transparent;
+    color: var(--navy);
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .pill .n { opacity: 0.7; font-weight: 500; margin-left: 0.2rem; }
+  .pill:hover { background: #ece6da; }
+  .pill[aria-pressed="true"] { background: var(--navy); color: #f6f3ec; }
+  .pill[aria-pressed="true"] .n { opacity: 0.85; }
+  .pill:focus-visible, .btn:focus-visible, .clear:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+  .status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.9rem; }
+  .count { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .clear {
+    font: inherit; font-size: 0.86rem; font-weight: 600;
+    background: transparent; border: 0; color: var(--orange-deep);
+    text-decoration: underline; cursor: pointer; padding: 0.3rem 0.2rem;
+  }
+  .clear[hidden] { display: none; }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0, 30, 60, 0.06);
+  }
+  .thumb { position: relative; display: block; aspect-ratio: 1200 / 630; background: var(--navy); overflow: hidden; text-decoration: none; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.plain {
+    display: flex; align-items: flex-end;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(226, 176, 74, 0.22), transparent 45%),
+      linear-gradient(135deg, var(--c1, #0b3358), var(--c2, #001e3c));
+    border-bottom: 5px solid var(--accent, var(--orange));
+  }
+  .thumb.plain::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 11px);
+    pointer-events: none;
+  }
+  .plain-text { position: relative; z-index: 1; padding: 0.9rem 1rem 0.85rem; color: #f6f3ec; min-width: 0; }
+  .plain-kicker { display: block; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .plain-title {
+    display: block; margin-top: 0.15rem;
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: 1.35rem; line-height: 1.15; font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .fmt {
+    position: absolute; top: 0.6rem; right: 0.6rem; z-index: 2;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+    background: rgba(246, 243, 236, 0.94); color: var(--navy);
+    padding: 0.22rem 0.5rem; border-radius: 6px;
+  }
+  .body { display: flex; flex-direction: column; flex: 1; padding: 0.85rem 0.95rem 0.95rem; min-width: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+  .tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.18rem 0.55rem; border-radius: 999px; }
+  .tag.region { background: #fbe9e3; color: var(--orange-deep); }
+  .tag.topic { background: #e6ecf2; color: var(--navy-soft); }
+  .card h2 {
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: 1.18rem; line-height: 1.2; font-weight: 600;
+    color: var(--navy); margin: 0 0 0.35rem;
+    overflow-wrap: anywhere;
+  }
+  .card h2 a { color: inherit; text-decoration: none; }
+  .card h2 a:hover { text-decoration: underline; }
+  .desc {
+    margin: 0 0 0.85rem; color: var(--muted); font-size: 0.92rem;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: auto; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.45rem; padding: 0 0.95rem;
+    border-radius: 7px; border: 1px solid var(--navy);
+    font: inherit; font-size: 0.88rem; font-weight: 600;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .btn.open { background: var(--navy); color: #f6f3ec; }
+  .btn.open:hover { background: #002a55; }
+  .btn.pdf { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn.pdf:hover { background: var(--orange-deep); }
+  .btn.share { background: transparent; color: var(--orange-deep); border-color: var(--line); }
+  .btn.share:hover { background: #f0ebe3; }
+
+  .empty { text-align: center; color: var(--muted); padding: 2rem 1rem; }
+  .empty[hidden] { display: none; }
+
+  .note { margin: 1.6rem 0 0; text-align: center; font-size: 0.9rem; color: var(--muted); }
+
+  footer {
+    background: var(--navy); color: #f6f3ec;
+    padding: 1.4rem 1rem calc(1.6rem + env(safe-area-inset-bottom));
+    text-align: center; font-size: 0.9rem;
+  }
+  footer .fl { display: flex; justify-content: center; align-items: center; gap: 0.9rem; margin-bottom: 0.7rem; }
+  footer .fl .aora { height: 2.3rem; width: auto; flex: 0 0 auto; background: #fff; border-radius: 4px; padding: 2px 5px; }
+  footer .fl .dingo { height: 3.4rem; width: auto; flex: 0 0 auto; }
+  footer p { margin: 0.2rem 0; }
+  footer a { color: #f2c7bb; font-weight: 600; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .fine { opacity: 0.7; font-size: 0.8rem; margin-top: 0.5rem; }
+
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 2rem);
+    background: var(--navy); color: #f6f3ec;
+    padding: 0.6rem 1rem; border-radius: 6px; font-size: 0.9rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 10;
+  }
+  .toast.show { opacity: 1; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="logos">
+      <a href="https://www.australianoffroadacademy.com.au/"><img class="aora" src="../aora-logo.png" alt="Australian Offroad Academy" width="900" height="280"></a>
+      <a href="https://www.australianoffroadacademy.com.au/"><img class="dingo" src="../dingo-dave-logo.png" alt="Dingo Dave" width="834" height="869"></a>
+    </div>
+  </div>
+  <div class="bars" aria-hidden="true"><i></i><b></b></div>
+</header>
+
+<main>
+  <div class="intro">
+    <p class="eyebrow">Australian Offroad Academy and Dingo Dave</p>
+    <h1>AORA Fact Sheets Directory</h1>
+    <p class="dek">Every AORA fact sheet and guide in one place. Search by place or topic, filter by state, then open, download or share.</p>
+  </div>
+
+  <section class="controls-panel" aria-label="Search and filters">
+    <label class="search">
+      <span class="visually-hidden">Search fact sheets</span>
+      <input id="q" type="search" placeholder="Search by title, place, state or topic" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="filter-row" id="regionPills" role="group" aria-label="Filter by state or region">
+      <span class="filter-label">State or region</span>
+    </div>
+    <div class="filter-row" id="topicPills" role="group" aria-label="Filter by topic">
+      <span class="filter-label">Topic</span>
+    </div>
+  </section>
+
+  <div class="status">
+    <p class="count" id="count" aria-live="polite"></p>
+    <button class="clear" id="clear" type="button" hidden>Clear filters</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>No fact sheets match. Try another word or clear the filters.</p>
+
+  <p class="note">Also see the older <a href="https://aora73.github.io/aora-visitor-guides/">AORA Visitor Guides index</a> for Paronella Park, Byfield and Edges of the Mainland.</p>
+</main>
+
+<footer>
+  <div class="fl">
+    <img class="aora" src="../aora-logo.png" alt="Australian Offroad Academy" width="900" height="280">
+    <img class="dingo" src="../dingo-dave-logo.png" alt="Dingo Dave" width="834" height="869">
+  </div>
+  <p><strong>Australian Offroad Academy</strong> with Dingo Dave</p>
+  <p>Phone <a href="tel:+61417761610">0417 761 610</a></p>
+  <p><a href="https://www.australianoffroadacademy.com.au/">australianoffroadacademy.com.au</a></p>
+  <p><a href="../">Back to the AORA App Shelf</a></p>
+  <p class="fine">Offroad ready.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SHELF = "https://aora73.github.io/aora-shelf/";
+const TOPICS = {
+  camping: "Camping and Parks",
+  routes: "4WD Routes and Road Trips",
+  daytrips: "Day Trips and Attractions",
+  gear: "Gear and Tech"
+};
+const REGIONS = [
+  { id: "qld", label: "QLD" },
+  { id: "nsw", label: "NSW / ACT" },
+  { id: "vic", label: "VIC" },
+  { id: "national", label: "National" }
+];
+const TOPIC_ORDER = ["camping", "routes", "daytrips", "gear"];
+
+// thumb: verified preview image (relative to this page). pdf: verified separate PDF. pdfOnly: the sheet is a PDF.
+const SHEETS = [
+  {
+    title: "Three Mile Dam Campground",
+    desc: "Lakeside sub-alpine camping off Link Road near Kiandra, Kosciuszko National Park: access, fees, facilities, trout fishing, walks and camper reviews.",
+    url: SHELF + "Three_Mile_Dam_Camping_Fact_Sheet.html",
+    pdf: SHELF + "Three_Mile_Dam_Camping_Fact_Sheet.pdf",
+    thumb: "../images/three-mile-dam-og.jpg",
+    regions: ["nsw"], regionLabel: "NSW", topic: "camping",
+    keys: "three mile dam kiandra snowy mountains kosciuszko camping nsw new south wales"
+  },
+  {
+    title: "Sunshine Coast Waterfalls and Waterholes",
+    desc: "15 falls, rock pools and creek swims across the Sunshine Coast and hinterland, with travel details, walks, swimming notes and facilities.",
+    url: SHELF + "sunshine-coast-waterfalls.html",
+    pdf: SHELF + "sunshine-coast-waterfalls.pdf",
+    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    keys: "sunshine coast hinterland waterfalls waterholes kondalilla maleny qld queensland"
+  },
+  {
+    title: "Replacing a Dometic RM2553 Caravan Fridge",
+    desc: "Every fridge that fits the RM2553 opening: 27 single fridges and upright plus drawer combos compared on litres, height, price and daily power.",
+    url: SHELF + "Caravan_Fridge_Replacement_RM2553.html",
+    pdf: SHELF + "Caravan_Fridge_Replacement_RM2553.pdf",
+    thumb: "../images/caravan-fridge-rm2553-og.jpg",
+    regions: ["national"], regionLabel: "National", topic: "gear",
+    keys: "caravan fridge replacement dometic rm2553 compressor 12v"
+  },
+  {
+    title: "Victorian High Country 7-Day Tag-Along",
+    desc: "Seven-day 4WD tag-along, 10 to 17 January: Howqua Valley, Craig's Hut, Wonnangatta, Dargo and Harrietville, with Adrenalin Offroad and Dingo Dave.",
+    url: SHELF + "Victorian_High_Country_7Day_TagAlong.html",
+    pdf: SHELF + "Victorian_High_Country_7Day_TagAlong.pdf",
+    thumb: "../images/victorian-high-country-og.jpg",
+    regions: ["vic"], regionLabel: "VIC", topic: "routes",
+    keys: "victorian high country 7 day tag along tour 4wd victoria vic"
+  },
+  {
+    title: "The Great Beach Drive",
+    desc: "Noosa to Kingfisher Bay: Noosa North Shore, Teewah Beach, Double Island Point, Rainbow Beach, Inskip Point and K'gari, with barge, ferry and permit links.",
+    url: SHELF + "great-beach-drive.html",
+    pdf: SHELF + "great-beach-drive.pdf",
+    regions: ["qld"], regionLabel: "QLD", topic: "routes",
+    keys: "great beach drive noosa teewah rainbow beach inskip kgari fraser island 4wd qld queensland"
+  },
+  {
+    title: "Jervis Bay Territory",
+    desc: "Booderee National Park, camping, caravan and mountain-bike notes for couples and young families.",
+    url: SHELF + "jervis-bay-territory.html",
+    regions: ["nsw"], regionLabel: "ACT (Jervis Bay)", topic: "camping",
+    keys: "jervis bay territory booderee national park act nsw camping"
+  },
+  {
+    title: "Australian Offroad Routes",
+    desc: "Gibb River Road, Cape York, Simpson Desert, Oodnadatta, K'gari and more, with descriptions, seasons, contacts and socials.",
+    url: SHELF + "australian-offroad-routes.html",
+    regions: ["national"], regionLabel: "National", topic: "routes",
+    keys: "australian offroad routes gibb river cape york simpson desert oodnadatta kgari 4wd"
+  },
+  {
+    title: "Artesian Baths Road Trip",
+    desc: "Southern Queensland and northern New South Wales Great Artesian Basin soaks, with amenities, camping and an efficient route from Mitchell to Moree.",
+    url: SHELF + "artesian-baths.html",
+    regions: ["qld", "nsw"], regionLabel: "QLD and NSW", topic: "routes",
+    keys: "artesian baths road trip mitchell moree great artesian basin hot springs qld nsw"
+  },
+  {
+    title: "Dingo Drive: Outback Music Trail 2027",
+    desc: "Suggested caravan itinerary for a couple with a dog, Canberra to Canberra, 5 to 28 May, following the Outback Queensland Music Trail.",
+    url: SHELF + "dingo-drive-music-trail-2027.html",
+    regions: ["qld", "nsw"], regionLabel: "QLD and NSW / ACT", topic: "routes",
+    keys: "dingo drive outback music trail 2027 itinerary caravan canberra charleville longreach winton mount isa qld nsw act"
+  },
+  {
+    title: "Cooloola, Teewah Beach",
+    desc: "Seven camp zones, the beach drive and the permits for Cooloola and Teewah Beach.",
+    url: "https://aora73.github.io/AORA-Apps/cooloola/",
+    regions: ["qld"], regionLabel: "QLD", topic: "camping",
+    keys: "cooloola teewah beach camping zones permits great sandy 4wd qld queensland"
+  },
+  {
+    title: "Kuranda Gold Class and Skyrail",
+    desc: "Dingo's December 2026 day: Gold Class train up from Cairns Central, three hours in the village, Skyrail back.",
+    url: SHELF + "kuranda-gold-class-skyrail.html",
+    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    keys: "kuranda gold class skyrail scenic railway cairns day trip qld queensland"
+  },
+  {
+    title: "Port Douglas and Captain Cook Highway",
+    desc: "Field notes from the AORA and Dingo Dave visit: towns, stops, attractions and partners along the Captain Cook Highway.",
+    url: "https://aora73.github.io/aora-visitor-guides/port-douglas/",
+    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    keys: "port douglas captain cook highway palm cove cairns field notes qld queensland"
+  },
+  {
+    title: "Paronella Park",
+    desc: "Gardens, night tour and van-park notes for the Cassowary Coast.",
+    url: "https://aora73.github.io/aora-visitor-guides/Paronella_Park_AORA_DingoDave_Fact_Sheet.pdf",
+    pdfOnly: true,
+    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    keys: "paronella park innisfail millaa millaa cassowary coast gardens pdf qld queensland"
+  },
+  {
+    title: "Byfield National Park",
+    desc: "Dunes, remote camping and creeks on the Capricorn Coast.",
+    url: "https://aora73.github.io/aora-visitor-guides/Byfield_National_Park_AORA_DingoDave_Fact_Sheet.pdf",
+    pdfOnly: true,
+    regions: ["qld"], regionLabel: "QLD", topic: "camping",
+    keys: "byfield national park capricorn coast yeppoon dunes camping 4wd pdf qld queensland"
+  },
+  {
+    title: "Byfield Field-Stay Review",
+    desc: "The stay review that sits beside the Byfield National Park fact sheet.",
+    url: "https://aora73.github.io/aora-visitor-guides/Byfield_Field_Stay_Review_AORA_DingoDave.pdf",
+    pdfOnly: true,
+    regions: ["qld"], regionLabel: "QLD", topic: "camping",
+    keys: "byfield field stay review capricorn coast camping pdf qld queensland"
+  },
+  {
+    title: "Edges of the Mainland",
+    desc: "North, south, east, west, plus the high, the low and the centre: four stood with Dingo and AORA, three still calling.",
+    url: "https://aora73.github.io/aora-visitor-guides/edges/",
+    regions: ["national"], regionLabel: "National", topic: "routes",
+    keys: "edges of the mainland cape york byron south point steep point kosciuszko lake eyre lambert centre"
+  },
+  {
+    title: "Background Tracking with Traccar Client",
+    desc: "Instruction sheet for the AORA Convoy Tracker: keep an iPhone sending its position while locked, using the free Traccar Client app.",
+    url: SHELF + "convoy-tracker-traccar-guide.html",
+    pdf: SHELF + "convoy-tracker-traccar-guide.pdf",
+    regions: ["national"], regionLabel: "National", topic: "gear",
+    keys: "traccar client background tracking convoy tracker iphone gps instruction"
+  }
+];
+
+const PALETTE = {
+  camping: ["#1f4d3a", "#0f2a20", "#d24628"],
+  routes: ["#8a3b1e", "#3d1a0e", "#e2b04a"],
+  daytrips: ["#15506b", "#08293a", "#e2b04a"],
+  gear: ["#26364a", "#0d1724", "#d24628"]
+};
+
+const q = document.getElementById("q");
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+const countEl = document.getElementById("count");
+const clearBtn = document.getElementById("clear");
+const toast = document.getElementById("toast");
+let region = "all";
+let topic = "all";
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+function norm(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function haystack(s) {
+  return norm([s.title, s.desc, s.regionLabel, TOPICS[s.topic], s.keys].join(" "));
+}
+function matchesSearch(s, needle) {
+  if (!needle) return true;
+  const h = haystack(s);
+  return needle.split(" ").every(w => h.includes(w));
+}
+function matchesRegion(s, r) { return r === "all" || s.regions.includes(r); }
+function matchesTopic(s, t) { return t === "all" || s.topic === t; }
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e2) { return false; }
+  }
+}
+async function shareSheet(name, url) {
+  if (navigator.share) {
+    try { await navigator.share({ title: name + " | AORA", text: name, url: url }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  showToast((await copyText(url)) ? "Link copied" : "Copy failed");
+}
+
+function pill(label, n, pressed, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pill";
+  b.setAttribute("aria-pressed", pressed ? "true" : "false");
+  b.innerHTML = esc(label) + ' <span class="n">(' + n + ")</span>";
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function drawPills(needle) {
+  const rp = document.getElementById("regionPills");
+  const tp = document.getElementById("topicPills");
+  rp.querySelectorAll(".pill").forEach(p => p.remove());
+  tp.querySelectorAll(".pill").forEach(p => p.remove());
+
+  const forRegion = SHEETS.filter(s => matchesSearch(s, needle) && matchesTopic(s, topic));
+  rp.appendChild(pill("All", forRegion.length, region === "all", () => { region = "all"; draw(); }));
+  REGIONS.forEach(r => {
+    const n = forRegion.filter(s => s.regions.includes(r.id)).length;
+    const total = SHEETS.filter(s => s.regions.includes(r.id)).length;
+    if (!total || (!n && region !== r.id)) return;
+    rp.appendChild(pill(r.label, n, region === r.id, () => { region = region === r.id ? "all" : r.id; draw(); }));
+  });
+
+  const forTopic = SHEETS.filter(s => matchesSearch(s, needle) && matchesRegion(s, region));
+  tp.appendChild(pill("All", forTopic.length, topic === "all", () => { topic = "all"; draw(); }));
+  TOPIC_ORDER.forEach(t => {
+    const total = SHEETS.filter(s => s.topic === t).length;
+    if (!total) return;
+    const n = forTopic.filter(s => s.topic === t).length;
+    if (!n && topic !== t) return;
+    tp.appendChild(pill(TOPICS[t], n, topic === t, () => { topic = topic === t ? "all" : t; draw(); }));
+  });
+}
+
+function thumbHtml(s) {
+  const fmt = s.pdfOnly ? '<span class="fmt">PDF</span>' : "";
+  if (s.thumb) {
+    return '<a class="thumb" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(s.thumb) + '" alt="" loading="lazy" width="1200" height="630">' + fmt + "</a>";
+  }
+  const p = PALETTE[s.topic];
+  return '<a class="thumb plain" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true" style="--c1:' + p[0] + ";--c2:" + p[1] + ";--accent:" + p[2] + '">' + fmt +
+    '<span class="plain-text"><span class="plain-kicker">' + esc(TOPICS[s.topic]) + '</span><span class="plain-title">' + esc(s.title) + "</span></span></a>";
+}
+
+function cardHtml(s, i) {
+  const openLabel = s.pdfOnly ? "Open PDF" : "Open";
+  const pdfBtn = (!s.pdfOnly && s.pdf) ? '<a class="btn pdf" href="' + esc(s.pdf) + '" aria-label="Download PDF: ' + esc(s.title) + '">PDF</a>' : "";
+  return '<article class="card">' + thumbHtml(s) +
+    '<div class="body">' +
+      '<div class="tags"><span class="tag region">' + esc(s.regionLabel) + '</span><span class="tag topic">' + esc(TOPICS[s.topic]) + "</span></div>" +
+      '<h2><a href="' + esc(s.url) + '">' + esc(s.title) + "</a></h2>" +
+      '<p class="desc">' + esc(s.desc) + "</p>" +
+      '<div class="actions">' +
+        '<a class="btn open" href="' + esc(s.url) + '" aria-label="' + openLabel + ": " + esc(s.title) + '">' + openLabel + "</a>" +
+        pdfBtn +
+        '<button class="btn share" type="button" data-i="' + i + '" aria-label="Share ' + esc(s.title) + '">Share</button>' +
+      "</div>" +
+    "</div></article>";
+}
+
+function draw() {
+  const needle = norm(q.value);
+  const shown = SHEETS.map((s, i) => [s, i]).filter(([s]) => matchesSearch(s, needle) && matchesRegion(s, region) && matchesTopic(s, topic));
+  grid.innerHTML = shown.map(([s, i]) => cardHtml(s, i)).join("");
+  const total = SHEETS.length;
+  countEl.textContent = "Showing " + shown.length + " of " + total + " fact sheets";
+  empty.hidden = shown.length > 0;
+  clearBtn.hidden = !(needle || region !== "all" || topic !== "all");
+  drawPills(needle);
+  grid.querySelectorAll("button.share").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const s = SHEETS[+btn.dataset.i];
+      shareSheet(s.title, s.pdfOnly ? s.url : s.url);
+    });
+  });
+}
+
+q.addEventListener("input", draw);
+clearBtn.addEventListener("click", () => { q.value = ""; region = "all"; topic = "all"; draw(); q.focus(); });
+draw();
+</script>
+</body>
+</html>
