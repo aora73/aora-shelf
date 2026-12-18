@@ -45,7 +45,7 @@
   .bars { margin-top: 0.85rem; }
   .bars i { display: block; height: 4px; background: var(--orange); }
   .bars b { display: block; height: 6px; background: #f6f3ec; }
-  main { width: min(56rem, calc(100% - 2rem)); margin: 0 auto; padding: 1.25rem 0 3rem; }
+  main { width: min(56rem, calc(100% - 2rem)); margin: 0 auto; padding: 1.25rem 0 calc(3rem + env(safe-area-inset-bottom)); }
   h1 {
     font-family: "Iowan Old Style", Palatino, Georgia, serif;
     font-size: 1.9rem;

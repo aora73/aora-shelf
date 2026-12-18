@@ -36,7 +36,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.45;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   img { max-width: 100%; height: auto; }
   a { color: var(--orange-deep); }
@@ -212,7 +212,7 @@
 
   footer {
     background: var(--navy); color: #f6f3ec;
-    padding: 1.4rem 1rem calc(1.6rem + env(safe-area-inset-bottom));
+    padding: 1.4rem 1rem calc(3rem + env(safe-area-inset-bottom));
     text-align: center; font-size: 0.9rem;
   }
   footer .fl { display: flex; justify-content: center; align-items: center; gap: 0.9rem; margin-bottom: 0.7rem; }
@@ -321,6 +321,7 @@ const SHEETS = [
     title: "Sunshine Coast Waterfalls and Waterholes",
     desc: "15 falls, rock pools and creek swims across the Sunshine Coast and hinterland, with travel details, walks, swimming notes and facilities.",
     url: SHELF + "sunshine-coast-waterfalls.html",
+    thumb: "thumbs/sunshine-coast-waterfalls.jpg",
     pdf: SHELF + "sunshine-coast-waterfalls.pdf",
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "sunshine coast hinterland waterfalls waterholes kondalilla maleny qld queensland"
@@ -347,6 +348,7 @@ const SHEETS = [
     title: "The Great Beach Drive",
     desc: "Noosa to Kingfisher Bay: Noosa North Shore, Teewah Beach, Double Island Point, Rainbow Beach, Inskip Point and K'gari, with barge, ferry and permit links.",
     url: SHELF + "great-beach-drive.html",
+    thumb: "thumbs/great-beach-drive.jpg",
     pdf: SHELF + "great-beach-drive.pdf",
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "routes",
     keys: "great beach drive noosa teewah rainbow beach inskip kgari fraser island 4wd qld queensland"
@@ -355,6 +357,7 @@ const SHEETS = [
     title: "Jervis Bay Territory",
     desc: "Booderee National Park, camping, caravan and mountain-bike notes for couples and young families.",
     url: SHELF + "jervis-bay-territory.html",
+    thumb: "thumbs/jervis-bay.jpg",
     pdf: SHELF + "Jervis_Bay_Territory_AORA_DingoDave_Fact_Sheet.pdf",
     regions: ["nsw"], regionLabel: "ACT (Jervis Bay)", topic: "travel", accent: "camping",
     keys: "jervis bay territory booderee national park act nsw camping"
@@ -363,6 +366,7 @@ const SHEETS = [
     title: "Australian Offroad Routes",
     desc: "Gibb River Road, Cape York, Simpson Desert, Oodnadatta, K'gari and more, with descriptions, seasons, contacts and socials.",
     url: SHELF + "australian-offroad-routes.html",
+    thumb: "thumbs/australian-offroad-routes.jpg",
     regions: ["national"], regionLabel: "National", topic: "travel", accent: "routes",
     keys: "australian offroad routes gibb river cape york simpson desert oodnadatta kgari 4wd"
   },
@@ -370,6 +374,7 @@ const SHEETS = [
     title: "Artesian Baths Road Trip",
     desc: "Southern Queensland and northern New South Wales Great Artesian Basin soaks, with amenities, camping and an efficient route from Mitchell to Moree.",
     url: SHELF + "artesian-baths.html",
+    thumb: "thumbs/artesian-baths.jpg",
     regions: ["qld", "nsw"], regionLabel: "QLD and NSW", topic: "travel", accent: "routes",
     keys: "artesian baths road trip mitchell moree great artesian basin hot springs qld nsw"
   },
@@ -377,6 +382,7 @@ const SHEETS = [
     title: "Dingo Drive: Outback Music Trail 2027",
     desc: "Suggested caravan itinerary for a couple with a dog, Canberra to Canberra, 5 to 28 May, following the Outback Queensland Music Trail.",
     url: SHELF + "dingo-drive-music-trail-2027.html",
+    thumb: "thumbs/dingo-drive-music-trail.jpg",
     regions: ["qld", "nsw"], regionLabel: "QLD and NSW / ACT", topic: "travel", accent: "routes",
     keys: "dingo drive outback music trail 2027 itinerary caravan canberra charleville longreach winton mount isa qld nsw act"
   },
@@ -384,6 +390,7 @@ const SHEETS = [
     title: "Cooloola, Teewah Beach",
     desc: "Seven camp zones, the beach drive and the permits for Cooloola and Teewah Beach.",
     url: "https://aora73.github.io/AORA-Apps/cooloola/",
+    thumb: "thumbs/cooloola.jpg",
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
     keys: "cooloola teewah beach camping zones permits great sandy 4wd qld queensland"
   },
@@ -391,6 +398,7 @@ const SHEETS = [
     title: "Kuranda Gold Class and Skyrail",
     desc: "Dingo's December 2026 day: Gold Class train up from Cairns Central, three hours in the village, Skyrail back.",
     url: SHELF + "kuranda-gold-class-skyrail.html",
+    thumb: "thumbs/kuranda.jpg",
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "kuranda gold class skyrail scenic railway cairns day trip qld queensland"
   },
@@ -398,6 +406,7 @@ const SHEETS = [
     title: "Port Douglas and Captain Cook Highway",
     desc: "Field notes from the AORA and Dingo Dave visit: towns, stops, attractions and partners along the Captain Cook Highway.",
     url: "https://aora73.github.io/aora-visitor-guides/port-douglas/",
+    thumb: "thumbs/port-douglas.jpg",
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "port douglas captain cook highway palm cove cairns field notes qld queensland"
   },
@@ -405,6 +414,7 @@ const SHEETS = [
     title: "Paronella Park",
     desc: "Gardens, night tour and van-park notes for the Cassowary Coast.",
     url: "https://aora73.github.io/aora-visitor-guides/Paronella_Park_AORA_DingoDave_Fact_Sheet.pdf",
+    thumb: "thumbs/paronella-park.jpg",
     pdfOnly: true,
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "paronella park innisfail millaa millaa cassowary coast gardens pdf qld queensland"
@@ -413,6 +423,7 @@ const SHEETS = [
     title: "Byfield National Park",
     desc: "Dunes, remote camping and creeks on the Capricorn Coast.",
     url: "https://aora73.github.io/aora-visitor-guides/Byfield_National_Park_AORA_DingoDave_Fact_Sheet.pdf",
+    thumb: "thumbs/byfield-national-park.jpg",
     pdfOnly: true,
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
     keys: "byfield national park capricorn coast yeppoon dunes camping 4wd pdf qld queensland"
@@ -421,6 +432,7 @@ const SHEETS = [
     title: "Byfield Field-Stay Review",
     desc: "The stay review that sits beside the Byfield National Park fact sheet.",
     url: "https://aora73.github.io/aora-visitor-guides/Byfield_Field_Stay_Review_AORA_DingoDave.pdf",
+    thumb: "thumbs/byfield-field-stay-review.jpg",
     pdfOnly: true,
     regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
     keys: "byfield field stay review capricorn coast camping pdf qld queensland"
@@ -429,6 +441,7 @@ const SHEETS = [
     title: "Edges of the Mainland",
     desc: "North, south, east, west, plus the high, the low and the centre: four stood with Dingo and AORA, three still calling.",
     url: "https://aora73.github.io/aora-visitor-guides/edges/",
+    thumb: "thumbs/edges-of-the-mainland.jpg",
     regions: ["national"], regionLabel: "National", topic: "travel", accent: "routes",
     keys: "edges of the mainland cape york byron south point steep point kosciuszko lake eyre lambert centre"
   },
@@ -436,6 +449,7 @@ const SHEETS = [
     title: "Background Tracking with Traccar Client",
     desc: "Instruction sheet for the AORA Convoy Tracker: keep an iPhone sending its position while locked, using the free Traccar Client app.",
     url: SHELF + "convoy-tracker-traccar-guide.html",
+    thumb: "thumbs/traccar-guide.jpg",
     pdf: SHELF + "convoy-tracker-traccar-guide.pdf",
     regions: ["national"], regionLabel: "National", topic: "apps", accent: "apps",
     keys: "traccar client background tracking convoy tracker iphone gps instruction"
