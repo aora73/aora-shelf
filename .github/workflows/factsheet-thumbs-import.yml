@@ -1,0 +1,50 @@
+name: factsheet-thumbs-import
+on:
+  push:
+    branches: [factsheet-thumbs-b64]
+    paths: ['thumbs-b64/_go']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: factsheet-thumbs-b64
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Decode thumbnails and commit to main
+        run: |
+          set -e
+          mkdir -p main/fact-sheets/thumbs
+          cd src/thumbs-b64
+          for f in *.jpg.b64; do
+            out="${f%.b64}"
+            base64 -d "$f" > "../../main/fact-sheets/thumbs/$out"
+          done
+          cd ../..
+          echo "5263e7e57abb444f90577cc7777a307940afcdf66612815ddf9ae0fa42513646  main/fact-sheets/thumbs/artesian-baths.jpg" | sha256sum -c -
+          echo "ef408944e1a59f53a7ec0a1b95b96c7df7eaeac261b9f01a282b7a8b8d2feef1  main/fact-sheets/thumbs/australian-offroad-routes.jpg" | sha256sum -c -
+          echo "c508c8f83e83cfba12dc0aa0b6f7550ffbbe5bae1acd65dc5486b5ad4ff537b7  main/fact-sheets/thumbs/byfield-field-stay-review.jpg" | sha256sum -c -
+          echo "b4254b43f528c94893ed167e69368fa51066680eb09c4392e1144f0406303163  main/fact-sheets/thumbs/byfield-national-park.jpg" | sha256sum -c -
+          echo "612f37dfcee0707c30b4c6052334eb23dc22df2f525d090b216967776f962576  main/fact-sheets/thumbs/cooloola.jpg" | sha256sum -c -
+          echo "434797f4065d1c0af344bcae1844fbcff51748f1a39cadb79a32518835868f3f  main/fact-sheets/thumbs/dingo-drive-music-trail.jpg" | sha256sum -c -
+          echo "44f29da35495da901952cae5191034cf9d580ae9d18bbeee6b04d8568e910534  main/fact-sheets/thumbs/edges-of-the-mainland.jpg" | sha256sum -c -
+          echo "9cbb8c67bfae89764ff340568ca9751edfa64d1f9a5e3f05e5079118ff2e5b2d  main/fact-sheets/thumbs/great-beach-drive.jpg" | sha256sum -c -
+          echo "7327d7b702a93dff3bb6480257d9dcba7c7da433e646e4049043117ff331caf4  main/fact-sheets/thumbs/jervis-bay.jpg" | sha256sum -c -
+          echo "7f2be65864522aaed944750ae2cb1e09e8dc8812d45e485d812e5f0702e55082  main/fact-sheets/thumbs/kuranda.jpg" | sha256sum -c -
+          echo "d61c032454b14c120de067016ccb1f33e95c3d70c9552cf141871013b6288d61  main/fact-sheets/thumbs/paronella-park.jpg" | sha256sum -c -
+          echo "8ed41ea764c57faad454e648efaa2ca7cc373cf4e3bf0d716b96a5bcafa40077  main/fact-sheets/thumbs/port-douglas.jpg" | sha256sum -c -
+          echo "f8b32917636b7291542f2d2f761c1e6aac33e76d44ff7edb69819542f19dcf85  main/fact-sheets/thumbs/sunshine-coast-waterfalls.jpg" | sha256sum -c -
+          echo "b425f010382eda038db3edeab400de3cea1e19a8a2056c08d4924099e8e3ca61  main/fact-sheets/thumbs/traccar-guide.jpg" | sha256sum -c -
+          ls -la main/fact-sheets/thumbs
+          cd main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fact-sheets/thumbs
+          git commit -m "Add Fact Sheets Directory card thumbnails"
+          git push origin main
