@@ -120,6 +120,17 @@
   }
   .clear[hidden] { display: none; }
 
+  .cat { margin: 0 0 1.8rem; }
+  .cat-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.8rem;
+    margin: 0 0 0.8rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--orange);
+  }
+  .cat-head h2 {
+    margin: 0; font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: clamp(1.25rem, 4.5vw, 1.55rem); font-weight: 600; color: var(--navy); line-height: 1.2;
+  }
+  .cat-count { font-size: 0.85rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
   .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -239,19 +250,19 @@
   <div class="intro">
     <p class="eyebrow">Australian Offroad Academy and Dingo Dave</p>
     <h1>AORA Fact Sheets Directory</h1>
-    <p class="dek">Every AORA fact sheet and guide in one place. Search by place or topic, filter by state, then open, download or share.</p>
+    <p class="dek">Every AORA fact sheet and guide in one place. Search by place or category, filter by state, then open, download or share.</p>
   </div>
 
   <section class="controls-panel" aria-label="Search and filters">
     <label class="search">
       <span class="visually-hidden">Search fact sheets</span>
-      <input id="q" type="search" placeholder="Search by title, place, state or topic" autocomplete="off" enterkeyhint="search">
+      <input id="q" type="search" placeholder="Search by title, place, state or category" autocomplete="off" enterkeyhint="search">
     </label>
     <div class="filter-row" id="regionPills" role="group" aria-label="Filter by state or region">
       <span class="filter-label">State or region</span>
     </div>
-    <div class="filter-row" id="topicPills" role="group" aria-label="Filter by topic">
-      <span class="filter-label">Topic</span>
+    <div class="filter-row" id="topicPills" role="group" aria-label="Filter by category">
+      <span class="filter-label">Category</span>
     </div>
   </section>
 
@@ -260,7 +271,7 @@
     <button class="clear" id="clear" type="button" hidden>Clear filters</button>
   </div>
 
-  <div class="grid" id="grid"></div>
+  <div id="grid"></div>
   <p class="empty" id="empty" hidden>No fact sheets match. Try another word or clear the filters.</p>
 
   <p class="note">Also see the older <a href="https://aora73.github.io/aora-visitor-guides/">AORA Visitor Guides index</a> for Paronella Park, Byfield and Edges of the Mainland.</p>
@@ -283,10 +294,9 @@
 <script>
 const SHELF = "https://aora73.github.io/aora-shelf/";
 const TOPICS = {
-  camping: "Camping and Parks",
-  routes: "4WD Routes and Road Trips",
-  daytrips: "Day Trips and Attractions",
-  gear: "Gear and Tech"
+  travel: "Travel and campsites",
+  gear: "Gear reviews and comparisons",
+  apps: "App instructions and guides"
 };
 const REGIONS = [
   { id: "qld", label: "QLD" },
@@ -294,7 +304,7 @@ const REGIONS = [
   { id: "vic", label: "VIC" },
   { id: "national", label: "National" }
 ];
-const TOPIC_ORDER = ["camping", "routes", "daytrips", "gear"];
+const TOPIC_ORDER = ["travel", "gear", "apps"];
 
 // thumb: verified preview image (relative to this page). pdf: verified separate PDF. pdfOnly: the sheet is a PDF.
 const SHEETS = [
@@ -304,7 +314,7 @@ const SHEETS = [
     url: SHELF + "Three_Mile_Dam_Camping_Fact_Sheet.html",
     pdf: SHELF + "Three_Mile_Dam_Camping_Fact_Sheet.pdf",
     thumb: "../images/three-mile-dam-og.jpg",
-    regions: ["nsw"], regionLabel: "NSW", topic: "camping",
+    regions: ["nsw"], regionLabel: "NSW", topic: "travel", accent: "camping",
     keys: "three mile dam kiandra snowy mountains kosciuszko camping nsw new south wales"
   },
   {
@@ -312,7 +322,7 @@ const SHEETS = [
     desc: "15 falls, rock pools and creek swims across the Sunshine Coast and hinterland, with travel details, walks, swimming notes and facilities.",
     url: SHELF + "sunshine-coast-waterfalls.html",
     pdf: SHELF + "sunshine-coast-waterfalls.pdf",
-    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "sunshine coast hinterland waterfalls waterholes kondalilla maleny qld queensland"
   },
   {
@@ -321,7 +331,7 @@ const SHEETS = [
     url: SHELF + "Caravan_Fridge_Replacement_RM2553.html",
     pdf: SHELF + "Caravan_Fridge_Replacement_RM2553.pdf",
     thumb: "../images/caravan-fridge-rm2553-og.jpg",
-    regions: ["national"], regionLabel: "National", topic: "gear",
+    regions: ["national"], regionLabel: "National", topic: "gear", accent: "gear",
     keys: "caravan fridge replacement dometic rm2553 compressor 12v"
   },
   {
@@ -330,7 +340,7 @@ const SHEETS = [
     url: SHELF + "Victorian_High_Country_7Day_TagAlong.html",
     pdf: SHELF + "Victorian_High_Country_7Day_TagAlong.pdf",
     thumb: "../images/victorian-high-country-og.jpg",
-    regions: ["vic"], regionLabel: "VIC", topic: "routes",
+    regions: ["vic"], regionLabel: "VIC", topic: "travel", accent: "routes",
     keys: "victorian high country 7 day tag along tour 4wd victoria vic"
   },
   {
@@ -338,56 +348,57 @@ const SHEETS = [
     desc: "Noosa to Kingfisher Bay: Noosa North Shore, Teewah Beach, Double Island Point, Rainbow Beach, Inskip Point and K'gari, with barge, ferry and permit links.",
     url: SHELF + "great-beach-drive.html",
     pdf: SHELF + "great-beach-drive.pdf",
-    regions: ["qld"], regionLabel: "QLD", topic: "routes",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "routes",
     keys: "great beach drive noosa teewah rainbow beach inskip kgari fraser island 4wd qld queensland"
   },
   {
     title: "Jervis Bay Territory",
     desc: "Booderee National Park, camping, caravan and mountain-bike notes for couples and young families.",
     url: SHELF + "jervis-bay-territory.html",
-    regions: ["nsw"], regionLabel: "ACT (Jervis Bay)", topic: "camping",
+    pdf: SHELF + "Jervis_Bay_Territory_AORA_DingoDave_Fact_Sheet.pdf",
+    regions: ["nsw"], regionLabel: "ACT (Jervis Bay)", topic: "travel", accent: "camping",
     keys: "jervis bay territory booderee national park act nsw camping"
   },
   {
     title: "Australian Offroad Routes",
     desc: "Gibb River Road, Cape York, Simpson Desert, Oodnadatta, K'gari and more, with descriptions, seasons, contacts and socials.",
     url: SHELF + "australian-offroad-routes.html",
-    regions: ["national"], regionLabel: "National", topic: "routes",
+    regions: ["national"], regionLabel: "National", topic: "travel", accent: "routes",
     keys: "australian offroad routes gibb river cape york simpson desert oodnadatta kgari 4wd"
   },
   {
     title: "Artesian Baths Road Trip",
     desc: "Southern Queensland and northern New South Wales Great Artesian Basin soaks, with amenities, camping and an efficient route from Mitchell to Moree.",
     url: SHELF + "artesian-baths.html",
-    regions: ["qld", "nsw"], regionLabel: "QLD and NSW", topic: "routes",
+    regions: ["qld", "nsw"], regionLabel: "QLD and NSW", topic: "travel", accent: "routes",
     keys: "artesian baths road trip mitchell moree great artesian basin hot springs qld nsw"
   },
   {
     title: "Dingo Drive: Outback Music Trail 2027",
     desc: "Suggested caravan itinerary for a couple with a dog, Canberra to Canberra, 5 to 28 May, following the Outback Queensland Music Trail.",
     url: SHELF + "dingo-drive-music-trail-2027.html",
-    regions: ["qld", "nsw"], regionLabel: "QLD and NSW / ACT", topic: "routes",
+    regions: ["qld", "nsw"], regionLabel: "QLD and NSW / ACT", topic: "travel", accent: "routes",
     keys: "dingo drive outback music trail 2027 itinerary caravan canberra charleville longreach winton mount isa qld nsw act"
   },
   {
     title: "Cooloola, Teewah Beach",
     desc: "Seven camp zones, the beach drive and the permits for Cooloola and Teewah Beach.",
     url: "https://aora73.github.io/AORA-Apps/cooloola/",
-    regions: ["qld"], regionLabel: "QLD", topic: "camping",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
     keys: "cooloola teewah beach camping zones permits great sandy 4wd qld queensland"
   },
   {
     title: "Kuranda Gold Class and Skyrail",
     desc: "Dingo's December 2026 day: Gold Class train up from Cairns Central, three hours in the village, Skyrail back.",
     url: SHELF + "kuranda-gold-class-skyrail.html",
-    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "kuranda gold class skyrail scenic railway cairns day trip qld queensland"
   },
   {
     title: "Port Douglas and Captain Cook Highway",
     desc: "Field notes from the AORA and Dingo Dave visit: towns, stops, attractions and partners along the Captain Cook Highway.",
     url: "https://aora73.github.io/aora-visitor-guides/port-douglas/",
-    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "port douglas captain cook highway palm cove cairns field notes qld queensland"
   },
   {
@@ -395,7 +406,7 @@ const SHEETS = [
     desc: "Gardens, night tour and van-park notes for the Cassowary Coast.",
     url: "https://aora73.github.io/aora-visitor-guides/Paronella_Park_AORA_DingoDave_Fact_Sheet.pdf",
     pdfOnly: true,
-    regions: ["qld"], regionLabel: "QLD", topic: "daytrips",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
     keys: "paronella park innisfail millaa millaa cassowary coast gardens pdf qld queensland"
   },
   {
@@ -403,7 +414,7 @@ const SHEETS = [
     desc: "Dunes, remote camping and creeks on the Capricorn Coast.",
     url: "https://aora73.github.io/aora-visitor-guides/Byfield_National_Park_AORA_DingoDave_Fact_Sheet.pdf",
     pdfOnly: true,
-    regions: ["qld"], regionLabel: "QLD", topic: "camping",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
     keys: "byfield national park capricorn coast yeppoon dunes camping 4wd pdf qld queensland"
   },
   {
@@ -411,14 +422,14 @@ const SHEETS = [
     desc: "The stay review that sits beside the Byfield National Park fact sheet.",
     url: "https://aora73.github.io/aora-visitor-guides/Byfield_Field_Stay_Review_AORA_DingoDave.pdf",
     pdfOnly: true,
-    regions: ["qld"], regionLabel: "QLD", topic: "camping",
+    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
     keys: "byfield field stay review capricorn coast camping pdf qld queensland"
   },
   {
     title: "Edges of the Mainland",
     desc: "North, south, east, west, plus the high, the low and the centre: four stood with Dingo and AORA, three still calling.",
     url: "https://aora73.github.io/aora-visitor-guides/edges/",
-    regions: ["national"], regionLabel: "National", topic: "routes",
+    regions: ["national"], regionLabel: "National", topic: "travel", accent: "routes",
     keys: "edges of the mainland cape york byron south point steep point kosciuszko lake eyre lambert centre"
   },
   {
@@ -426,16 +437,22 @@ const SHEETS = [
     desc: "Instruction sheet for the AORA Convoy Tracker: keep an iPhone sending its position while locked, using the free Traccar Client app.",
     url: SHELF + "convoy-tracker-traccar-guide.html",
     pdf: SHELF + "convoy-tracker-traccar-guide.pdf",
-    regions: ["national"], regionLabel: "National", topic: "gear",
+    regions: ["national"], regionLabel: "National", topic: "apps", accent: "apps",
     keys: "traccar client background tracking convoy tracker iphone gps instruction"
   }
 ];
 
 const PALETTE = {
+  travel: ["#1f4d3a", "#0f2a20", "#d24628"],
+  gear: ["#26364a", "#0d1724", "#d24628"],
+  apps: ["#15506b", "#08293a", "#e2b04a"]
+};
+const ACCENTS = {
   camping: ["#1f4d3a", "#0f2a20", "#d24628"],
   routes: ["#8a3b1e", "#3d1a0e", "#e2b04a"],
   daytrips: ["#15506b", "#08293a", "#e2b04a"],
-  gear: ["#26364a", "#0d1724", "#d24628"]
+  gear: ["#26364a", "#0d1724", "#d24628"],
+  apps: ["#3b3a63", "#1b1a33", "#d24628"]
 };
 
 const q = document.getElementById("q");
@@ -533,9 +550,9 @@ function drawPills(needle) {
 function thumbHtml(s) {
   const fmt = s.pdfOnly ? '<span class="fmt">PDF</span>' : "";
   if (s.thumb) {
-    return '<a class="thumb" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(s.thumb) + '" alt="" loading="lazy" width="1200" height="630">' + fmt + "</a>";
+    return '<a class="thumb" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(s.thumb) + '" alt="" width="1200" height="630">' + fmt + "</a>";
   }
-  const p = PALETTE[s.topic];
+  const p = ACCENTS[s.accent] || PALETTE[s.topic];
   return '<a class="thumb plain" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true" style="--c1:' + p[0] + ";--c2:" + p[1] + ";--accent:" + p[2] + '">' + fmt +
     '<span class="plain-text"><span class="plain-kicker">' + esc(TOPICS[s.topic]) + '</span><span class="plain-title">' + esc(s.title) + "</span></span></a>";
 }
@@ -559,7 +576,14 @@ function cardHtml(s, i) {
 function draw() {
   const needle = norm(q.value);
   const shown = SHEETS.map((s, i) => [s, i]).filter(([s]) => matchesSearch(s, needle) && matchesRegion(s, region) && matchesTopic(s, topic));
-  grid.innerHTML = shown.map(([s, i]) => cardHtml(s, i)).join("");
+  grid.innerHTML = TOPIC_ORDER.map(t => {
+    const items = shown.filter(([s]) => s.topic === t);
+    if (!items.length) return "";
+    const n = items.length;
+    return '<section class="cat" data-cat="' + t + '" aria-labelledby="cat-' + t + '">' +
+      '<div class="cat-head"><h2 id="cat-' + t + '">' + esc(TOPICS[t]) + '</h2><span class="cat-count">' + n + (n === 1 ? " fact sheet" : " fact sheets") + "</span></div>" +
+      '<div class="grid">' + items.map(([s, i]) => cardHtml(s, i)).join("") + "</div></section>";
+  }).join("");
   const total = SHEETS.length;
   countEl.textContent = "Showing " + shown.length + " of " + total + " fact sheets";
   empty.hidden = shown.length > 0;
