@@ -302,12 +302,22 @@ const REGIONS = [
   { id: "qld", label: "QLD" },
   { id: "nsw", label: "NSW / ACT" },
   { id: "vic", label: "VIC" },
+  { id: "sa", label: "SA" },
   { id: "national", label: "National" }
 ];
 const TOPIC_ORDER = ["travel", "gear", "apps"];
 
 // thumb: verified preview image (relative to this page). pdf: verified separate PDF. pdfOnly: the sheet is a PDF.
 const SHEETS = [
+  {
+    title: "Kati Thanda–Lake Eyre: Getting There & Back",
+    desc: "The three most common routes (Oodnadatta Track, Birdsville Track & Flinders Ranges), loop planning, points of interest, camping, accommodation and weekly-updated live fuel prices.",
+    url: SHELF + "lake-eyre.html",
+    pdf: SHELF + "lake-eyre.pdf",
+    thumb: "thumbs/lake-eyre.jpg",
+    regions: ["sa", "qld"], regionLabel: "SA / QLD", topic: "travel", accent: "routes",
+    keys: "lake eyre kati thanda oodnadatta track birdsville track flinders ranges marree william creek mungerannie halligan bay fuel camping outback sa south australia"
+  },
   {
     title: "Three Mile Dam Campground",
     desc: "Lakeside sub-alpine camping off Link Road near Kiandra, Kosciuszko National Park: access, fees, facilities, trout fishing, walks and camper reviews.",
@@ -387,233 +397,4 @@ const SHEETS = [
     keys: "dingo drive outback music trail 2027 itinerary caravan canberra charleville longreach winton mount isa qld nsw act"
   },
   {
-    title: "Cooloola, Teewah Beach",
-    desc: "Seven camp zones, the beach drive and the permits for Cooloola and Teewah Beach.",
-    url: "https://aora73.github.io/AORA-Apps/cooloola/",
-    thumb: "thumbs/cooloola.jpg",
-    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
-    keys: "cooloola teewah beach camping zones permits great sandy 4wd qld queensland"
-  },
-  {
-    title: "Kuranda Gold Class and Skyrail",
-    desc: "Dingo's December 2026 day: Gold Class train up from Cairns Central, three hours in the village, Skyrail back.",
-    url: SHELF + "kuranda-gold-class-skyrail.html",
-    thumb: "thumbs/kuranda.jpg",
-    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
-    keys: "kuranda gold class skyrail scenic railway cairns day trip qld queensland"
-  },
-  {
-    title: "Port Douglas and Captain Cook Highway",
-    desc: "Field notes from the AORA and Dingo Dave visit: towns, stops, attractions and partners along the Captain Cook Highway.",
-    url: "https://aora73.github.io/aora-visitor-guides/port-douglas/",
-    thumb: "thumbs/port-douglas.jpg",
-    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
-    keys: "port douglas captain cook highway palm cove cairns field notes qld queensland"
-  },
-  {
-    title: "Paronella Park",
-    desc: "Gardens, night tour and van-park notes for the Cassowary Coast.",
-    url: "https://aora73.github.io/aora-visitor-guides/Paronella_Park_AORA_DingoDave_Fact_Sheet.pdf",
-    thumb: "thumbs/paronella-park.jpg",
-    pdfOnly: true,
-    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "daytrips",
-    keys: "paronella park innisfail millaa millaa cassowary coast gardens pdf qld queensland"
-  },
-  {
-    title: "Byfield National Park",
-    desc: "Dunes, remote camping and creeks on the Capricorn Coast.",
-    url: "https://aora73.github.io/aora-visitor-guides/Byfield_National_Park_AORA_DingoDave_Fact_Sheet.pdf",
-    thumb: "thumbs/byfield-national-park.jpg",
-    pdfOnly: true,
-    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
-    keys: "byfield national park capricorn coast yeppoon dunes camping 4wd pdf qld queensland"
-  },
-  {
-    title: "Byfield Field-Stay Review",
-    desc: "The stay review that sits beside the Byfield National Park fact sheet.",
-    url: "https://aora73.github.io/aora-visitor-guides/Byfield_Field_Stay_Review_AORA_DingoDave.pdf",
-    thumb: "thumbs/byfield-field-stay-review.jpg",
-    pdfOnly: true,
-    regions: ["qld"], regionLabel: "QLD", topic: "travel", accent: "camping",
-    keys: "byfield field stay review capricorn coast camping pdf qld queensland"
-  },
-  {
-    title: "Edges of the Mainland",
-    desc: "North, south, east, west, plus the high, the low and the centre: four stood with Dingo and AORA, three still calling.",
-    url: "https://aora73.github.io/aora-visitor-guides/edges/",
-    thumb: "thumbs/edges-of-the-mainland.jpg",
-    regions: ["national"], regionLabel: "National", topic: "travel", accent: "routes",
-    keys: "edges of the mainland cape york byron south point steep point kosciuszko lake eyre lambert centre"
-  },
-  {
-    title: "Background Tracking with Traccar Client",
-    desc: "Instruction sheet for the AORA Convoy Tracker: keep an iPhone sending its position while locked, using the free Traccar Client app.",
-    url: SHELF + "convoy-tracker-traccar-guide.html",
-    thumb: "thumbs/traccar-guide.jpg",
-    pdf: SHELF + "convoy-tracker-traccar-guide.pdf",
-    regions: ["national"], regionLabel: "National", topic: "apps", accent: "apps",
-    keys: "traccar client background tracking convoy tracker iphone gps instruction"
-  }
-];
-
-const PALETTE = {
-  travel: ["#1f4d3a", "#0f2a20", "#d24628"],
-  gear: ["#26364a", "#0d1724", "#d24628"],
-  apps: ["#15506b", "#08293a", "#e2b04a"]
-};
-const ACCENTS = {
-  camping: ["#1f4d3a", "#0f2a20", "#d24628"],
-  routes: ["#8a3b1e", "#3d1a0e", "#e2b04a"],
-  daytrips: ["#15506b", "#08293a", "#e2b04a"],
-  gear: ["#26364a", "#0d1724", "#d24628"],
-  apps: ["#3b3a63", "#1b1a33", "#d24628"]
-};
-
-const q = document.getElementById("q");
-const grid = document.getElementById("grid");
-const empty = document.getElementById("empty");
-const countEl = document.getElementById("count");
-const clearBtn = document.getElementById("clear");
-const toast = document.getElementById("toast");
-let region = "all";
-let topic = "all";
-
-function esc(s) {
-  const d = document.createElement("div");
-  d.textContent = s;
-  return d.innerHTML;
-}
-function norm(s) {
-  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-}
-function haystack(s) {
-  return norm([s.title, s.desc, s.regionLabel, TOPICS[s.topic], s.keys].join(" "));
-}
-function matchesSearch(s, needle) {
-  if (!needle) return true;
-  const h = haystack(s);
-  return needle.split(" ").every(w => h.includes(w));
-}
-function matchesRegion(s, r) { return r === "all" || s.regions.includes(r); }
-function matchesTopic(s, t) { return t === "all" || s.topic === t; }
-
-function showToast(msg) {
-  toast.textContent = msg;
-  toast.classList.add("show");
-  clearTimeout(showToast.t);
-  showToast.t = setTimeout(() => toast.classList.remove("show"), 1800);
-}
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; }
-  catch (e) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.setAttribute("readonly", "");
-      ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e2) { return false; }
-  }
-}
-async function shareSheet(name, url) {
-  if (navigator.share) {
-    try { await navigator.share({ title: name + " | AORA", text: name, url: url }); return; }
-    catch (e) { if (e && e.name === "AbortError") return; }
-  }
-  showToast((await copyText(url)) ? "Link copied" : "Copy failed");
-}
-
-function pill(label, n, pressed, onClick) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "pill";
-  b.setAttribute("aria-pressed", pressed ? "true" : "false");
-  b.innerHTML = esc(label) + ' <span class="n">(' + n + ")</span>";
-  b.addEventListener("click", onClick);
-  return b;
-}
-
-function drawPills(needle) {
-  const rp = document.getElementById("regionPills");
-  const tp = document.getElementById("topicPills");
-  rp.querySelectorAll(".pill").forEach(p => p.remove());
-  tp.querySelectorAll(".pill").forEach(p => p.remove());
-
-  const forRegion = SHEETS.filter(s => matchesSearch(s, needle) && matchesTopic(s, topic));
-  rp.appendChild(pill("All", forRegion.length, region === "all", () => { region = "all"; draw(); }));
-  REGIONS.forEach(r => {
-    const n = forRegion.filter(s => s.regions.includes(r.id)).length;
-    const total = SHEETS.filter(s => s.regions.includes(r.id)).length;
-    if (!total || (!n && region !== r.id)) return;
-    rp.appendChild(pill(r.label, n, region === r.id, () => { region = region === r.id ? "all" : r.id; draw(); }));
-  });
-
-  const forTopic = SHEETS.filter(s => matchesSearch(s, needle) && matchesRegion(s, region));
-  tp.appendChild(pill("All", forTopic.length, topic === "all", () => { topic = "all"; draw(); }));
-  TOPIC_ORDER.forEach(t => {
-    const total = SHEETS.filter(s => s.topic === t).length;
-    if (!total) return;
-    const n = forTopic.filter(s => s.topic === t).length;
-    if (!n && topic !== t) return;
-    tp.appendChild(pill(TOPICS[t], n, topic === t, () => { topic = topic === t ? "all" : t; draw(); }));
-  });
-}
-
-function thumbHtml(s) {
-  const fmt = s.pdfOnly ? '<span class="fmt">PDF</span>' : "";
-  if (s.thumb) {
-    return '<a class="thumb" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(s.thumb) + '" alt="" width="1200" height="630">' + fmt + "</a>";
-  }
-  const p = ACCENTS[s.accent] || PALETTE[s.topic];
-  return '<a class="thumb plain" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true" style="--c1:' + p[0] + ";--c2:" + p[1] + ";--accent:" + p[2] + '">' + fmt +
-    '<span class="plain-text"><span class="plain-kicker">' + esc(TOPICS[s.topic]) + '</span><span class="plain-title">' + esc(s.title) + "</span></span></a>";
-}
-
-function cardHtml(s, i) {
-  const openLabel = s.pdfOnly ? "Open PDF" : "Open";
-  const pdfBtn = (!s.pdfOnly && s.pdf) ? '<a class="btn pdf" href="' + esc(s.pdf) + '" aria-label="Download PDF: ' + esc(s.title) + '">PDF</a>' : "";
-  return '<article class="card">' + thumbHtml(s) +
-    '<div class="body">' +
-      '<div class="tags"><span class="tag region">' + esc(s.regionLabel) + '</span><span class="tag topic">' + esc(TOPICS[s.topic]) + "</span></div>" +
-      '<h2><a href="' + esc(s.url) + '">' + esc(s.title) + "</a></h2>" +
-      '<p class="desc">' + esc(s.desc) + "</p>" +
-      '<div class="actions">' +
-        '<a class="btn open" href="' + esc(s.url) + '" aria-label="' + openLabel + ": " + esc(s.title) + '">' + openLabel + "</a>" +
-        pdfBtn +
-        '<button class="btn share" type="button" data-i="' + i + '" aria-label="Share ' + esc(s.title) + '">Share</button>' +
-      "</div>" +
-    "</div></article>";
-}
-
-function draw() {
-  const needle = norm(q.value);
-  const shown = SHEETS.map((s, i) => [s, i]).filter(([s]) => matchesSearch(s, needle) && matchesRegion(s, region) && matchesTopic(s, topic));
-  grid.innerHTML = TOPIC_ORDER.map(t => {
-    const items = shown.filter(([s]) => s.topic === t);
-    if (!items.length) return "";
-    const n = items.length;
-    return '<section class="cat" data-cat="' + t + '" aria-labelledby="cat-' + t + '">' +
-      '<div class="cat-head"><h2 id="cat-' + t + '">' + esc(TOPICS[t]) + '</h2><span class="cat-count">' + n + (n === 1 ? " fact sheet" : " fact sheets") + "</span></div>" +
-      '<div class="grid">' + items.map(([s, i]) => cardHtml(s, i)).join("") + "</div></section>";
-  }).join("");
-  const total = SHEETS.length;
-  countEl.textContent = "Showing " + shown.length + " of " + total + " fact sheets";
-  empty.hidden = shown.length > 0;
-  clearBtn.hidden = !(needle || region !== "all" || topic !== "all");
-  drawPills(needle);
-  grid.querySelectorAll("button.share").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const s = SHEETS[+btn.dataset.i];
-      shareSheet(s.title, s.pdfOnly ? s.url : s.url);
-    });
-  });
-}
-
-q.addEventListener("input", draw);
-clearBtn.addEventListener("click", () => { q.value = ""; region = "all"; topic = "all"; draw(); q.focus(); });
-draw();
-</script>
-</body>
-</html>
+    title: "Cooloola, Teewah B[+10533 bytes at .content[1].resource.text]
