@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b3348" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Caravan Savings" />
+    <meta
+      name="description"
+      content="Compare the cost of towing a caravan with driving untowed and staying in hotels. Australian fuel, kilometre and accommodation calculator with A4 PDF export."
+    />
+    <title>Caravan vs Hotel Savings Calculator</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/index-BAmhtE2W.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B3W-9fyg.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#calculator">Skip to calculator</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div>
+          <p class="eyebrow">Work trips · AUD · metric</p>
+          <h1>Caravan vs Hotel Savings Calculator</h1>
+          <p class="lede">
+            See whether towing the van to a site costs less than driving untowed and staying in hotels,
+            after the extra fuel used while towing.
+          </p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="reset-defaults">Reset to defaults</button>
+      </div>
+    </header>
+
+    <main id="calculator" class="wrap layout">
+      <section class="panel" aria-labelledby="trip-heading">
+        <div class="panel-head">
+          <h2 id="trip-heading">Trip details</h2>
+          <p>Name the job first, then enter the return distance in kilometres.</p>
+        </div>
+        <div id="loaded-job-banner" class="loaded-job-banner hidden" role="status"></div>
+        <div class="field-grid">
+          <label class="field field-span job-title-field">
+            <span>Job Title</span>
+            <input id="job-title" name="jobTitle" type="text" maxlength="80" placeholder="e.g. August Canberra Trip" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Return distance (km)</span>
+            <input id="return-distance" name="returnDistanceKm" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+          <label class="field">
+            <span>Number of nights</span>
+            <input id="nights" name="nights" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="fuel-heading">
+        <div class="panel-head">
+          <h2 id="fuel-heading">Average fuel prices</h2>
+          <p>Australian dollars per litre.</p>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Diesel ($/L)</span>
+            <input id="diesel-price" name="dieselPrice" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+          <label class="field">
+            <span>98 Petrol ($/L)</span>
+            <input id="petrol-price" name="petrol98Price" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="stay-heading">
+        <div class="panel-head">
+          <h2 id="stay-heading">Accommodation costs</h2>
+          <p>Use nightly rates, or switch to a direct total for the stay.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Accommodation entry mode">
+          <button type="button" class="segment is-active" data-mode="perNight" id="mode-per-night">Per night</button>
+          <button type="button" class="segment" data-mode="total" id="mode-total">Total override</button>
+        </div>
+        <div class="field-grid" id="stay-per-night">
+          <label class="field">
+            <span>Hotel ($ / night)</span>
+            <input id="hotel-night" name="hotelPerNight" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+          <label class="field">
+            <span>Caravan park / site ($ / night)</span>
+            <input id="caravan-night" name="caravanPerNight" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+        </div>
+        <div class="field-grid hidden" id="stay-total">
+          <label class="field">
+            <span>Hotel total ($)</span>
+            <input id="hotel-total" name="hotelTotalOverride" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+          <label class="field">
+            <span>Caravan park / site total ($)</span>
+            <input id="caravan-total" name="caravanTotalOverride" type="text" inputmode="decimal" enterkeyhint="done" />
+          </label>
+        </div>
+        <p class="stay-summary" id="stay-summary"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="vehicles-heading">
+        <div class="panel-head panel-head-row">
+          <div>
+            <h2 id="vehicles-heading">Vehicles</h2>
+            <p>Consumption is litres per 100 kilometres, untowed and while towing.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="add-vehicle">Add vehicle</button>
+        </div>
+        <div id="vehicle-list" class="vehicle-list"></div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-heading">
+        <div class="panel-head">
+          <h2 id="results-heading">Results</h2>
+          <p>Positive savings mean towing the caravan is cheaper than hotel plus untowed driving.</p>
+        </div>
+        <div id="summary-banner" class="summary-banner" role="status"></div>
+        <div id="vehicle-results" class="result-cards"></div>
+        <div class="chart-block">
+          <h3>Hotel vs caravan totals</h3>
+          <p class="chart-note">Each pair compares untowed driving plus hotel with towing plus caravan park.</p>
+          <div id="comparison-chart" class="chart" aria-hidden="false"></div>
+        </div>
+        <p class="table-hint">Swipe sideways to see the full comparison table.</p>
+        <div class="table-wrap">
+          <table class="compare-table" id="compare-table">
+            <caption>Full comparison for this trip</caption>
+            <thead>
+              <tr>
+                <th>Vehicle</th>
+                <th>Fuel</th>
+                <th>L/100km<br />untowed / towing</th>
+                <th>Fuel used<br />untowed / towing</th>
+                <th>Fuel cost<br />untowed / towing</th>
+                <th>Extra fuel<br />to tow</th>
+                <th>Total<br />untowed + hotel</th>
+                <th>Total<br />towing + caravan</th>
+                <th>Net savings</th>
+                <th>Break-even<br />nights</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="saved-jobs-heading">
+        <div class="panel-head panel-head-row">
+          <div>
+            <h2 id="saved-jobs-heading">Saved Jobs</h2>
+            <p>Recall a past trip, download its PDF, or delete it from this device.</p>
+          </div>
+        </div>
+        <div id="saved-jobs-empty" class="saved-jobs-empty">No saved jobs yet. Enter a Job Title and tap Save Job.</div>
+        <div id="saved-jobs-list" class="saved-jobs-list"></div>
+      </section>
+    </main>
+
+    <div class="action-bar">
+      <div class="wrap action-inner">
+        <p class="action-hint">Save the job, then download or share the PDF from this device.</p>
+        <div class="action-buttons">
+          <button type="button" class="btn btn-secondary" id="new-job">New Job</button>
+          <button type="button" class="btn btn-save" id="save-job">Save Job</button>
+          <button type="button" class="btn btn-ghost-dark hidden" id="save-job-as-new">Save as New</button>
+          <button type="button" class="btn btn-primary" id="download-pdf">Download PDF Report</button>
+          <button type="button" class="btn btn-secondary" id="share-pdf">Share PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+  </body>
+</html>
