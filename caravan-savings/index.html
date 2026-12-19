@@ -12,8 +12,8 @@
     />
     <title>Caravan vs Hotel Savings Calculator</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="./assets/index-BAmhtE2W.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B3W-9fyg.css">
+    <script type="module" crossorigin src="./assets/index-DSr3pF1M.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-EQ7eFgHv.css">
   </head>
   <body>
     <a class="skip-link" href="#calculator">Skip to calculator</a>
@@ -175,5 +175,17 @@
     </div>
 
     <div id="toast" class="toast" hidden></div>
+
+    <div id="pdf-preview" class="pdf-preview hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-preview-title">
+      <div class="pdf-preview-card">
+        <h2 id="pdf-preview-title">Save PDF</h2>
+        <p id="pdf-preview-copy">Tap Open PDF, then use the iPhone Share button and choose Save to Files.</p>
+        <div class="pdf-preview-actions">
+          <a id="pdf-preview-open" class="btn btn-primary" href="#" target="_blank" rel="noopener">Open PDF</a>
+          <a id="pdf-preview-file" class="btn btn-secondary" href="#" target="_blank" rel="noopener">Open PDF file</a>
+          <button type="button" class="btn btn-secondary" id="pdf-preview-close">Close</button>
+        </div>
+      </div>
+    </div>
   </body>
 </html>
