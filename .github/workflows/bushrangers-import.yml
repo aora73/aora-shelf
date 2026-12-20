@@ -1,0 +1,43 @@
+name: bushrangers-import
+on:
+  push:
+    branches: [bushrangers-b64]
+    paths: ['bushrangers/_go']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bushrangers-b64
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          fetch-depth: 0
+      - name: Decode bundle and add bushrangers fact sheet to main
+        run: |
+          set -e
+          cat src/bushrangers/bundle.b64.part* > /tmp/b.b64
+          base64 -d /tmp/b.b64 > /tmp/bushrangers.bundle
+          echo "1c6efaf76bba86933978b752f0df5db78b9b66aea8afd65ca618c94b4e082d0f  /tmp/bushrangers.bundle" | sha256sum -c -
+          cd main
+          git bundle verify /tmp/bushrangers.bundle
+          git fetch /tmp/bushrangers.bundle 1016a3ae6c376eb0f241b89dd4e8e29e87269ad8
+          git checkout FETCH_HEAD -- bushrangers.html bushrangers.pdf fact-sheets/thumbs/bushrangers.jpg
+          echo "0a3baf7d1a92c4c296087d349045a3561a3d63b77b60c45225d4ff648ac216d5  bushrangers.html" | sha256sum -c -
+          echo "d7396a0c2126b9957ddc4803e45dc5691a5b763237cdb0b9fc39d921783d8371  bushrangers.pdf" | sha256sum -c -
+          echo "c41625d10b9228bcd1037ed1fdb1985b03d2c7b537887c6a84a2069c6f5035fb  fact-sheets/thumbs/bushrangers.jpg" | sha256sum -c -
+          python3 ../src/bushrangers/add_entries.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bushrangers.html bushrangers.pdf fact-sheets/thumbs/bushrangers.jpg fact-sheets/index.html index.html
+          git commit -m "Add In the Tracks of Australian Bushrangers fact sheet (HTML + A4 PDF), directory entry and App Shelf link"
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+          done
+          exit 1
