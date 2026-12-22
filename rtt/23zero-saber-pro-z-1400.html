@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>23ZERO Saber Pro Z 1400 &middot; Roof Top Tent Details &middot; AORA &amp; Dingo Dave</title>
 <meta name="description" content="23ZERO Saber Pro Z 1400 Hardshell Clamshell: fitted dry weight, dimensions, price, product page and verified reviews. Australian Offroad Academy &amp; Dingo Dave Roof Top Tents fact sheet.">
 <style>
@@ -11,7 +11,9 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 15px/1.5 Helvetica, Arial, sans-serif; color: var(--ink); background: #fff; }
 a { color: var(--terra-dark); }
-.nav { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--navy); border-bottom: 3px solid var(--terra); padding: 8px 12px; }
+.nav { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--navy); border-bottom: 3px solid var(--terra); padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
+.nav a { min-height: 44px; display: inline-flex !important; align-items: center; position: relative; z-index: 1; }
+.detail-actions button.sl-btn { min-height: 44px; }
 .nav a { display: inline-block; text-decoration: none; font-weight: bold; font-size: 13px; line-height: 1.2; padding: 9px 10px; border-radius: 6px; white-space: nowrap; }
 .nav-back { background: var(--terra); color: #fff !important; }
 .nav-all { background: transparent; color: #fff !important; border: 1.5px solid rgba(255,255,255,.75); }
@@ -59,7 +61,7 @@ h2 { color: var(--navy); font-size: 18px; margin: 18px 0 8px; padding-bottom: 3p
 .rv p b { color: var(--navy); }
 .rv-link { display: inline-block; margin-top: 3px; font-weight: bold; }
 .bottom-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 6px; padding-top: 12px; border-top: 2px solid var(--navy); }
-.bottom-nav a { flex: 1 1 150px; text-align: center; text-decoration: none; font-weight: bold; font-size: 13.5px; white-space: nowrap; padding: 11px 12px; border-radius: 6px; }
+.bottom-nav a { min-height: 44px; position: relative; z-index: 1; flex: 1 1 150px; text-align: center; text-decoration: none; font-weight: bold; font-size: 13.5px; white-space: nowrap; padding: 11px 12px; border-radius: 6px; }
 .bottom-nav .b1 { background: var(--navy); color: #fff; }
 .bottom-nav .b2 { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--navy); color: #fff; font-size: 11.5px; padding: 8px 14px; margin-top: 14px; }
@@ -74,7 +76,14 @@ h2 { color: var(--navy); font-size: 18px; margin: 18px 0 8px; padding-bottom: 3p
 .adwrap a.ad { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,30,60,.14); }
 .adwrap a.ad img { display: block; width: 100%; height: auto; }
 @media print { .adwrap, [data-aora-ad] { display: none !important; } }
-@media print { .nav, .bottom-nav { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* iPhone / in-app browser clearance (screen only, no effect on print/PDF) */
+@media screen {
+  body { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  body.sl-open { padding-bottom: calc(280px + env(safe-area-inset-bottom)); }
+  a, button { touch-action: manipulation; }
+}
+@media print { body, body.sl-open { padding-bottom: 0 !important; } .nav, .bottom-nav { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 
 /* Shortlist + Compare (web only) */
 .sl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
@@ -83,7 +92,7 @@ button.sl-btn { display: inline-block; white-space: nowrap; font: bold 12px/1.2 
 button.sl-btn.on { background: var(--navy); color: #fff; }
 .detail-actions { margin: 10px 0 2px; }
 .detail-actions button.sl-btn { font-size: 13.5px; padding: 9px 14px; }
-.sl-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--navy); color: #fff; border-top: 3px solid var(--terra); padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 14px rgba(0,0,0,.18); }
+.sl-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--navy); color: #fff; border-top: 3px solid var(--terra); padding: 8px 10px calc(84px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 14px rgba(0,0,0,.18); }
 .sl-bar[hidden] { display: none !important; }
 .sl-bar-in { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
 .sl-count { flex: none; font-weight: bold; font-size: 12px; white-space: nowrap; }
@@ -96,12 +105,15 @@ button.sl-btn.on { background: var(--navy); color: #fff; }
 .sl-compare[disabled] { background: #5B6B7C; cursor: default; }
 .sl-hint { flex-basis: 100%; font-size: 11px; color: #D6DDE5; text-align: right; }
 .sl-bar-in { flex-wrap: wrap; }
-body.sl-open { padding-bottom: 96px; }
-.sl-toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 80; background: #1E2730; color: #fff; font-size: 13px; padding: 9px 14px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: 92vw; text-align: center; }
+
+.sl-toast { position: fixed; left: 50%; bottom: 200px; transform: translateX(-50%); z-index: 80; background: #1E2730; color: #fff; font-size: 13px; padding: 9px 14px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: 92vw; text-align: center; }
 .sl-toast[hidden] { display: none !important; }
-.sl-modal { position: fixed; inset: 0; z-index: 90; background: rgba(0,20,40,.62); display: flex; align-items: flex-end; justify-content: center; }
+.sl-modal { position: fixed; inset: 0; z-index: 90; background: rgba(0,20,40,.62); display: flex; align-items: center; justify-content: center; padding: calc(64px + env(safe-area-inset-top)) 10px calc(92px + env(safe-area-inset-bottom)); }
 .sl-modal[hidden] { display: none !important; }
-.sl-dialog { background: #fff; width: 100%; max-width: 980px; max-height: 94vh; overflow: auto; border-radius: 12px 12px 0 0; padding: 12px 10px 16px; }
+.sl-dialog { background: #fff; width: 100%; max-width: 980px; max-height: 100%; margin: auto; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 12px; padding: 12px 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.sl-dhead { position: sticky; top: -12px; z-index: 2; background: #fff; padding: 4px 0 6px; margin-top: -4px; }
+.sl-close, .sl-dfoot button, .sl-compare, .sl-clear { min-height: 44px; }
+.sl-chip button { width: 32px; height: 32px; line-height: 32px; font-size: 16px; position: relative; }
 .sl-dhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .sl-dhead h2 { margin: 0; border: 0; padding: 0; font-size: 18px; color: var(--navy); }
 .sl-close { background: var(--navy); color: #fff; border: 0; border-radius: 6px; font-weight: bold; font-size: 13px; padding: 8px 12px; cursor: pointer; }
@@ -119,7 +131,7 @@ table.sl-cmp td a { color: var(--terra-dark); }
 .sl-dfoot button { border-radius: 6px; font-weight: bold; font-size: 13px; padding: 9px 12px; cursor: pointer; }
 .sl-dfoot .sl-clearall { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
 .sl-dfoot .sl-close2 { background: var(--navy); color: #fff; border: 0; }
-@media (min-width: 700px) { .sl-modal { align-items: center; } .sl-dialog { border-radius: 10px; padding: 16px 18px; } table.sl-cmp { font-size: 13px; } table.sl-cmp th.sl-lbl { width: 150px; font-size: 11.5px; } table.sl-cmp img.sl-thumb { height: 100px; max-width: 180px; } }
+@media (min-width: 700px) { .sl-modal { align-items: center; padding: 24px; } .sl-dialog { border-radius: 10px; padding: 16px 18px; } .sl-dhead { top: -16px; } table.sl-cmp { font-size: 13px; } table.sl-cmp th.sl-lbl { width: 150px; font-size: 11.5px; } table.sl-cmp img.sl-thumb { height: 100px; max-width: 180px; } }
 @media (max-width: 360px) { table.sl-cmp { font-size: 11px; } table.sl-cmp th.sl-lbl { width: 68px; font-size: 9.5px; } .sl-compare { font-size: 12px; padding: 8px 9px; } }
 /* AORA banner ad in comparison modal (web only) */
 .sl-dialog .adwrap { margin: 16px 0 4px; }
