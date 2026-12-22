@@ -133,6 +133,12 @@ table.sl-cmp td a { color: var(--terra-dark); }
 .sl-dfoot .sl-close2 { background: var(--navy); color: #fff; border: 0; }
 @media (min-width: 700px) { .sl-modal { align-items: center; } .sl-dialog { border-radius: 10px; padding: 16px 18px; } table.sl-cmp { font-size: 13px; } table.sl-cmp th.sl-lbl { width: 150px; font-size: 11.5px; } table.sl-cmp img.sl-thumb { height: 100px; max-width: 180px; } }
 @media (max-width: 360px) { table.sl-cmp { font-size: 11px; } table.sl-cmp th.sl-lbl { width: 68px; font-size: 9.5px; } .sl-compare { font-size: 12px; padding: 8px 9px; } }
+/* AORA banner ad in comparison modal (web only) */
+.sl-dialog .adwrap { margin: 16px 0 4px; }
+.sl-dialog .adwrap .adlabel { font: 700 10px/1 Helvetica, Arial, sans-serif; letter-spacing: 2px; color: #5D6873; text-transform: uppercase; margin: 0 0 6px 4px; }
+.sl-dialog .adwrap a.ad { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,30,60,.14); }
+.sl-dialog .adwrap a.ad img { display: block; width: 100%; height: auto; }
+@media print { .adwrap, [data-aora-ad], .sl-ad { display: none !important; } }
 @media print { .sl-actions, .sl-bar, .sl-toast, .sl-modal, button.sl-btn { display: none !important; } body.sl-open { padding-bottom: 0 !important; } }
 
 /* Horizontal bar chart */
@@ -664,6 +670,7 @@ td.inc { font-size: 11.5px; color: #36414C; min-width: 170px; }
   <div class="sl-dialog" role="dialog" aria-modal="true" aria-labelledby="slTitle">
     <div class="sl-dhead"><h2 id="slTitle">Side-by-Side Comparison</h2><button class="sl-close" id="slClose" type="button">Close &times;</button></div>
     <div id="slCmpBody"></div>
+    <aside aria-label="Advertisement" class="adwrap sl-ad" data-aora-ad=""><div class="adlabel">Advertisement</div><a class="ad" href="https://www.australianoffroadacademy.com.au/" rel="noopener noreferrer" target="_blank"><img alt="AORA: Touring and tours with Dingo Dave. Australian Offroad Academy." height="300" loading="lazy" width="1080"></a></aside>
     <div class="sl-dfoot"><button class="sl-clearall" id="slClearAll" type="button">Clear Shortlist</button><button class="sl-close2" id="slClose2" type="button">Close</button></div>
   </div>
 </div>
@@ -742,6 +749,8 @@ td.inc { font-size: 11.5px; color: #36414C; min-width: 170px; }
       row("Review (brief)", ts.map(function(t) { return '<td>' + (t.review_url ? '<a href="' + t.review_url + '" target="_blank" rel="noopener">' + esc(t.review) + '</a>' : esc(t.review)) + '</td>'; })) +
       '</tbody></table>';
     document.getElementById("slCmpBody").innerHTML = html;
+    var adImg = document.querySelector("#slModal .sl-ad img");
+    if (adImg) adImg.src = PREFIX + "hotspots/assets/06-touring.png";
     document.getElementById("slModal").hidden = false;
   }
   function closeModal() { document.getElementById("slModal").hidden = true; }

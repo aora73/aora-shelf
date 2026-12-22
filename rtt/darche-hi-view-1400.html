@@ -68,6 +68,12 @@ h2 { color: var(--navy); font-size: 18px; margin: 18px 0 8px; padding-bottom: 3p
 @media (min-width: 700px) { .chips { grid-template-columns: repeat(4, 1fr); } .stat { grid-template-columns: 190px 1fr; } }
 @media (max-width: 400px) { .nav a { font-size: 12.5px; padding: 9px 8px; } }
 @media (max-width: 360px) { .nav a { font-size: 12px; padding: 8px 7px; } .stat { grid-template-columns: 104px 1fr; } }
+/* AORA Banner Ads (HTML only, hidden in print) */
+.adwrap { margin: 22px 0; }
+.adwrap .adlabel { font: 700 10px/1 Helvetica, Arial, sans-serif; letter-spacing: 2px; color: var(--grey); text-transform: uppercase; margin: 0 0 6px 4px; }
+.adwrap a.ad { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,30,60,.14); }
+.adwrap a.ad img { display: block; width: 100%; height: auto; }
+@media print { .adwrap, [data-aora-ad] { display: none !important; } }
 @media print { .nav, .bottom-nav { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 
 /* Shortlist + Compare (web only) */
@@ -115,6 +121,12 @@ table.sl-cmp td a { color: var(--terra-dark); }
 .sl-dfoot .sl-close2 { background: var(--navy); color: #fff; border: 0; }
 @media (min-width: 700px) { .sl-modal { align-items: center; } .sl-dialog { border-radius: 10px; padding: 16px 18px; } table.sl-cmp { font-size: 13px; } table.sl-cmp th.sl-lbl { width: 150px; font-size: 11.5px; } table.sl-cmp img.sl-thumb { height: 100px; max-width: 180px; } }
 @media (max-width: 360px) { table.sl-cmp { font-size: 11px; } table.sl-cmp th.sl-lbl { width: 68px; font-size: 9.5px; } .sl-compare { font-size: 12px; padding: 8px 9px; } }
+/* AORA banner ad in comparison modal (web only) */
+.sl-dialog .adwrap { margin: 16px 0 4px; }
+.sl-dialog .adwrap .adlabel { font: 700 10px/1 Helvetica, Arial, sans-serif; letter-spacing: 2px; color: #5D6873; text-transform: uppercase; margin: 0 0 6px 4px; }
+.sl-dialog .adwrap a.ad { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,30,60,.14); }
+.sl-dialog .adwrap a.ad img { display: block; width: 100%; height: auto; }
+@media print { .adwrap, [data-aora-ad], .sl-ad { display: none !important; } }
 @media print { .sl-actions, .sl-bar, .sl-toast, .sl-modal, button.sl-btn { display: none !important; } body.sl-open { padding-bottom: 0 !important; } }
 </style>
 </head>
@@ -144,6 +156,7 @@ table.sl-cmp td a { color: var(--terra-dark); }
   <h2>Important Stats</h2>
   <dl class="stats"><div class="stat"><dt>Fitted Dry Weight</dt><dd><strong>56.5 kg</strong><small>Matches 56.5 kg boxed kit weight.</small></dd></div><div class="stat"><dt>Tent Style</dt><dd>Softshell</dd></div><div class="stat"><dt>Shell &amp; Construction</dt><dd>260gsm Ripstop + 600gsm PVC</dd></div><div class="stat"><dt>Published Weight</dt><dd>56.5 kg</dd></div><div class="stat"><dt>Closed Dimensions</dt><dd>1215 × 1435 × 330 mm</dd></div><div class="stat"><dt>Open / Sleeping Area</dt><dd>2 adults · 2400 × 1400 mm<small>65mm foam</small></dd></div><div class="stat"><dt>Hardware &amp; Notes</dt><dd>2.3m telescopic ladder, 65mm mattress &amp; mounting kit included (shipping weight 56.5 kg)</dd></div><div class="stat"><dt>Retail Price</dt><dd><strong>$1,999 AUD</strong><small>as of 21/12/2026</small></dd></div></dl>
   <div class="tip"><b>Roof-load tip:</b> Add the weight of your roof racks or bars (at least about 3 kg for non-folding hardshell mounting, or typically 10&ndash;25 kg for a platform or bars) plus any awning weight to the tent&rsquo;s fitted weight, then check the total against your vehicle&rsquo;s dynamic roof load limit.</div>
+  <aside aria-label="Advertisement" class="adwrap" data-aora-ad=""><div class="adlabel">Advertisement</div><a class="ad" href="https://www.australianoffroadacademy.com.au/" rel="noopener noreferrer" target="_blank"><img alt="AORA: Sand Driving Training with Australian Offroad Academy." height="300" loading="lazy" src="../hotspots/assets/01-sand-driving.png" width="1080"></a></aside>
 
   <h2>Manufacturer&rsquo;s Official Website</h2>
   <a class="cta" href="https://darche.com.au/products/hi-view-1400-roof-top-tent" target="_blank" rel="noopener">View Darche Hi-View 1400 on darche.com.au &rarr;<small>Official Darche product page (opens in a new tab)</small></a>
@@ -158,6 +171,7 @@ table.sl-cmp td a { color: var(--terra-dark); }
   <a class="rv-link" href="https://darche.com.au/products/hi-view-1400-roof-top-tent" target="_blank" rel="noopener">Read the verified reviews &rarr;</a>
 </div>
   <p class="note">Reviews checked 22/12/2026. Scores are shown as published by the source and are not AORA ratings.</p>
+  <aside aria-label="Advertisement" class="adwrap" data-aora-ad=""><div class="adlabel">Advertisement</div><a class="ad" href="https://www.australianoffroadacademy.com.au/" rel="noopener noreferrer" target="_blank"><img alt="AORA: 4WD Recovery Training with Australian Offroad Academy." height="300" loading="lazy" src="../hotspots/assets/02-recovery.png" width="1080"></a></aside>
 
   <div class="bottom-nav">
     <a class="b1" href="../roof-top-tents.html#section-3">&larr; Back to Roof Top Tents</a>
@@ -180,6 +194,7 @@ table.sl-cmp td a { color: var(--terra-dark); }
   <div class="sl-dialog" role="dialog" aria-modal="true" aria-labelledby="slTitle">
     <div class="sl-dhead"><h2 id="slTitle">Side-by-Side Comparison</h2><button class="sl-close" id="slClose" type="button">Close &times;</button></div>
     <div id="slCmpBody"></div>
+    <aside aria-label="Advertisement" class="adwrap sl-ad" data-aora-ad=""><div class="adlabel">Advertisement</div><a class="ad" href="https://www.australianoffroadacademy.com.au/" rel="noopener noreferrer" target="_blank"><img alt="AORA: Touring and tours with Dingo Dave. Australian Offroad Academy." height="300" loading="lazy" width="1080"></a></aside>
     <div class="sl-dfoot"><button class="sl-clearall" id="slClearAll" type="button">Clear Shortlist</button><button class="sl-close2" id="slClose2" type="button">Close</button></div>
   </div>
 </div>
@@ -259,6 +274,8 @@ table.sl-cmp td a { color: var(--terra-dark); }
       row("Review (brief)", ts.map(function(t) { return '<td>' + (t.review_url ? '<a href="' + t.review_url + '" target="_blank" rel="noopener">' + esc(t.review) + '</a>' : esc(t.review)) + '</td>'; })) +
       '</tbody></table>';
     document.getElementById("slCmpBody").innerHTML = html;
+    var adImg = document.querySelector("#slModal .sl-ad img");
+    if (adImg) adImg.src = PREFIX + "hotspots/assets/06-touring.png";
     document.getElementById("slModal").hidden = false;
   }
   function closeModal() { document.getElementById("slModal").hidden = true; }
