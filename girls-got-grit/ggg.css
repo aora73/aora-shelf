@@ -30,7 +30,7 @@ h3{font-size:21px;font-weight:700}
 .lead{font-size:20px;color:#4a3d4d}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 /* hero */
-.hero{position:relative;min-height:640px;display:flex;align-items:center;background:#3a2440 url('https://australianoffroadacademy.odoo.com/web/image/1410/photo-beach-lineup.jpg') center 38%/cover no-repeat;overflow:hidden}
+.hero{position:relative;min-height:640px;display:flex;align-items:center;background:#3a2440 url('img/photo-beach-group.svg') center 38%/cover no-repeat;overflow:hidden}
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(70,12,52,.82) 0%,rgba(199,40,142,.55) 42%,rgba(199,40,142,.05) 75%)}
 .hero .wrap{position:relative;color:#fff;width:100%}
 .hero .copy{max-width:600px}
