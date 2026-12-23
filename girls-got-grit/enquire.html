@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enquire | Girls Got Grit</title><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Poppins:wght@600;700;800&family=Yellowtail&display=swap" rel="stylesheet"><link rel="stylesheet" href="ggg.css"></head><body>
+<header class="site-head"><img src="https://australianoffroadacademy.odoo.com/web/image/1409/girls-got-grit-logo.png" alt="Girls Got Grit logo"><nav>
+<a href="index.html" class="">Home</a><a href="about.html" class="">About</a><a href="adventures.html" class="">Adventures</a><a href="enquire.html" class="on">Enquire</a><a href="https://australianoffroadacademy.odoo.com/event">Events</a></nav><span class="burger">&#9776;</span></header>
+
+<section class="sec blush"><div class="wrap two" style="align-items:start">
+  <div>
+    <span class="script" style="font-size:42px;display:block">Say hello</span>
+    <h1 style="font-size:clamp(36px,4.6vw,58px)">Enquire</h1>
+    <p class="lead">Tell us a bit about yourself and which adventure you're interested in, and we'll be in touch.</p>
+    <ul class="side-list">
+      <li>There's a ton of adventure awaiting the adventurous lady, and not all of them need you to have your own four wheel drive.</li>
+      <li>If you'd like to know more about some of our adventures, we'll keep you informed of what's up and what's next.</li>
+    </ul>
+    <div class="polaroid tilt-l" style="margin-top:36px;max-width:440px"><span class="tape"></span><img src="https://australianoffroadacademy.odoo.com/web/image/1400/ggg-sketch-06-campfire-evening.jpg" alt="Sketch of women around a campfire"></div>
+  </div>
+  <div class="form-card">
+    <!-- Email-only form. Action sends an email only; it must not create CRM leads or database records. -->
+    <form action="/website/form/mail.mail" method="post" data-ggg-email-only="true">
+      <h2 style="font-size:28px">Send us an enquiry</h2>
+      <label for="n">Name *</label><input id="n" name="name" required>
+      <label for="e">Email *</label><input id="e" name="email_from" type="email" required>
+      <label for="p">Phone</label><input id="p" name="phone" type="tel">
+      <label for="a">Which adventure?</label><input id="a" name="subject">
+      <label for="m">Message</label><textarea id="m" name="description"></textarea>
+      <div style="margin-top:22px"><button class="btn" type="submit">Send enquiry</button></div>
+      <p class="note">Your enquiry is sent to us by email.</p>
+    </form>
+  </div>
+</div></section>
+</body></html>
