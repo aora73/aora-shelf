@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Australian Offroad Academy//Jimny Girls Low Range Course 1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Australia/Brisbane
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+1000
+TZOFFSETTO:+1000
+TZNAME:AEST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:jimny-girls-low-range-1.0-20270221@australianoffroadacademy.com.au
+DTSTAMP:20261224T100000Z
+DTSTART;TZID=Australia/Brisbane:20270221T090000
+DTEND;TZID=Australia/Brisbane:20270221T153000
+SUMMARY:Jimny only · Girls only – Low Range Course 1.0 – Gordon Country
+LOCATION:Gordon Country\, 2081 Inverramsay Rd\, Goomburra QLD
+DESCRIPTION:Jimny only · Girls only – Low Range Course 1.0 at Gordon Country\, in partnership with Jimny Girls QLD. Doors open 8:30 am\; meet at the Gordon Country Office.\n\nBook: https://www.eventbrite.com.au/e/jimny-only-girls-only-low-range-course-10-south-east-qld-tickets-2007798091139
+URL:https://www.eventbrite.com.au/e/jimny-only-girls-only-low-range-course-10-south-east-qld-tickets-2007798091139
+END:VEVENT
+END:VCALENDAR
