@@ -1,0 +1,22 @@
+name: decode-4x4-essentials-pdf
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/decode-4x4-essentials-pdf.yml']
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode PDF
+        run: |
+          base64 -d 4x4-essentials-fact-sheet.pdf > /tmp/out.pdf
+          head -c 5 /tmp/out.pdf | grep -q '%PDF-'
+          mv /tmp/out.pdf 4x4-essentials-fact-sheet.pdf
+          git config user.name "aora73"
+          git config user.email "aora73@users.noreply.github.com"
+          git add 4x4-essentials-fact-sheet.pdf
+          git commit -m "Decode 4x4 Essentials A4 PDF to binary"
+          git push
