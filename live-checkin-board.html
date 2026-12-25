@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AORA Live Check-In</title>
+<style>
+  :root {
+    --navy: #001E3C;
+    --orange: #D24628;
+    --canvas: #F4F6F9;
+    --tile: #FFFFFF;
+    --ink: #001E3C;
+    --muted: #5B6B7C;
+    --green: #1E8E4E;
+    --line: #DDE3EA;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(12px, 2.2vh, 22px) clamp(16px, 3vw, 32px);
+    border-bottom: 5px solid var(--orange);
+    flex: 0 0 auto;
+  }
+  .brand { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 18px); min-width: 0; }
+  .dot {
+    width: clamp(12px, 1.6vw, 18px);
+    height: clamp(12px, 1.6vw, 18px);
+    border-radius: 50%;
+    background: var(--orange);
+    flex: 0 0 auto;
+    box-shadow: 0 0 0 0 rgba(210, 70, 40, 0.55);
+    animation: pulse 2s ease-out infinite;
+  }
+  body.waiting .dot { background: #8A97A6; animation: none; box-shadow: none; }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(210, 70, 40, 0.55); }
+    70%  { box-shadow: 0 0 0 12px rgba(210, 70, 40, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(210, 70, 40, 0); }
+  }
+  .titles { min-width: 0; }
+  .kicker {
+    font-size: clamp(11px, 1.5vw, 15px);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #B9C6D6;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  h1 {
+    margin: 2px 0 0;
+    font-size: clamp(22px, 3.6vw, 40px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .pill {
+    background: var(--orange);
+    color: #fff;
+    font-weight: 800;
+    font-size: clamp(15px, 2.3vw, 26px);
+    padding: clamp(7px, 1.2vh, 12px) clamp(14px, 2vw, 24px);
+    border-radius: 999px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.25s ease;
+  }
+  .pill.bump { transform: scale(1.08); }
+
+  /* Main */
+  main {
+    flex: 1 1 auto;
+    padding: clamp(14px, 2.6vh, 28px) clamp(14px, 2.6vw, 30px);
+    display: flex;
+    flex-direction: column;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 1.6vw, 18px);
+    align-content: start;
+  }
+  @media (max-width: 460px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .tile {
+    background: var(--tile);
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--navy);
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 30, 60, 0.07);
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.5vw, 16px);
+    padding: clamp(12px, 2vh, 20px) clamp(12px, 1.8vw, 20px);
+    min-width: 0;
+  }
+  .tile.fresh { animation: arrive 0.6s ease-out both; }
+  @keyframes arrive {
+    0%   { opacity: 0; transform: translateY(10px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .tick {
+    flex: 0 0 auto;
+    width: clamp(28px, 3.6vw, 42px);
+    height: clamp(28px, 3.6vw, 42px);
+    border-radius: 50%;
+    background: #E6F4EC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tick svg { width: 62%; height: 62%; display: block; }
+  .tick svg path { stroke: var(--green); }
+  .name {
+    font-size: clamp(22px, 3.4vw, 40px);
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .num {
+    margin-left: auto;
+    color: #9AA7B5;
+    font-weight: 700;
+    font-size: clamp(13px, 1.7vw, 18px);
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+  }
+
+  /* Empty / waiting state */
+  .empty {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 12px;
+  }
+  .empty .ring {
+    width: clamp(64px, 10vw, 110px);
+    height: clamp(64px, 10vw, 110px);
+    border-radius: 50%;
+    border: 4px dashed #C5CFDA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: clamp(16px, 3vh, 30px);
+  }
+  .empty .ring svg { width: 46%; height: 46%; }
+  .empty h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(22px, 3.4vw, 38px);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .empty p {
+    margin: clamp(8px, 1.4vh, 14px) 0 0;
+    color: var(--muted);
+    font-size: clamp(16px, 2.3vw, 26px);
+    font-weight: 500;
+  }
+
+  /* Footer status */
+  footer {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px clamp(14px, 2.6vw, 30px) 10px;
+    color: var(--muted);
+    font-size: clamp(12px, 1.5vw, 15px);
+    font-weight: 500;
+  }
+  .status { display: flex; align-items: center; gap: 8px; }
+  .status .sdot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--green);
+    flex: 0 0 auto;
+  }
+  body.waiting .status .sdot { background: #B8C2CD; }
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .dot, .tile.fresh { animation: none; }
+  }
+</style>
+</head>
+<body class="waiting">
+  <header>
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="titles">
+        <div class="kicker">Australian Offroad Academy</div>
+        <h1>Live Check-In</h1>
+      </div>
+    </div>
+    <div class="pill" id="pill" aria-live="polite">0 checked in</div>
+  </header>
+
+  <main>
+    <div class="grid hidden" id="grid" aria-live="polite"></div>
+    <div class="empty" id="empty">
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8A97A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"></path>
+        </svg>
+      </div>
+      <h2>Waiting for participants to check in&hellip;</h2>
+      <p>Scan the QR code to sign in on your phone</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="status"><span class="sdot" aria-hidden="true"></span><span id="statusText">Connecting to check-in feed&hellip;</span></div>
+    <div id="updated"></div>
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var API = "https://training-attendance.apps.grok.bot/api/live-checkin";
+  var POLL_MS = 3000;
+  var params = new URLSearchParams(window.location.search);
+  var session = params.get("session");
+  var url = API + (session ? (API.indexOf("?") === -1 ? "?" : "&") + "session=" + encodeURIComponent(session) : "");
+
+  var grid = document.getElementById("grid");
+  var empty = document.getElementById("empty");
+  var pill = document.getElementById("pill");
+  var statusText = document.getElementById("statusText");
+  var updated = document.getElementById("updated");
+
+  var seen = {};          // key -> true, so only genuinely new names animate
+  var lastSignature = null;
+  var haveData = false;   // at least one successful read
+  var failures = 0;
+  var timer = null;
+
+  function clean(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  // Always reduce to "First Name + Last Initial" for the projector,
+  // even if a full surname ever arrives.
+  function toDisplayName(p) {
+    if (p == null) return "";
+    if (typeof p === "string") return shorten(p);
+    var first = clean(p.firstName || p.first_name || p.givenName);
+    var last = clean(p.lastInitial || p.last_initial || p.lastName || p.last_name || p.surname);
+    if (first) {
+      var li = last.replace(/\./g, "").charAt(0);
+      return li ? first + " " + li.toUpperCase() + "." : first;
+    }
+    var dn = clean(p.displayName || p.display_name || p.name || p.fullName || p.full_name);
+    return shorten(dn);
+  }
+
+  function shorten(full) {
+    var parts = clean(full).split(" ").filter(Boolean);
+    if (parts.length === 0) return "";
+    if (parts.length === 1) return parts[0];
+    var lastTok = parts[parts.length - 1].replace(/\./g, "");
+    var firstName = parts.slice(0, -1).join(" ");
+    if (!lastTok) return firstName;
+    return firstName + " " + lastTok.charAt(0).toUpperCase() + ".";
+  }
+
+  function extractList(data) {
+    if (Array.isArray(data)) return data;
+    if (!data || typeof data !== "object") return null;
+    var keys = ["participants", "attendees", "checkins", "checkIns", "checkedIn", "entries", "names", "people", "items", "list"];
+    for (var i = 0; i < keys.length; i++) {
+      if (Array.isArray(data[keys[i]])) return data[keys[i]];
+    }
+    if (data.data !== undefined) return extractList(data.data);
+    return null;
+  }
+
+  function keyFor(p, name, idx) {
+    if (p && typeof p === "object") {
+      var id = p.id || p.entryId || p.entry_id || p.key;
+      if (id != null && id !== "") return "id:" + id;
+    }
+    return "n:" + name.toLowerCase() + "#" + idx;
+  }
+
+  function tickSvg() {
+    return '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>';
+  }
+
+  function render(items) {
+    var names = [];
+    items.forEach(function (p) {
+      var n = toDisplayName(p);
+      if (n) names.push({ raw: p, name: n });
+    });
+
+    var sig = names.map(function (x, i) { return keyFor(x.raw, x.name, i) + "|" + x.name; }).join("\n");
+    var count = names.length;
+    pill.textContent = count + " checked in";
+
+    if (sig === lastSignature) return;
+    var firstRender = lastSignature === null;
+    lastSignature = sig;
+
+    if (count === 0) {
+      grid.innerHTML = "";
+      grid.classList.add("hidden");
+      empty.classList.remove("hidden");
+      seen = {};
+      return;
+    }
+
+    empty.classList.add("hidden");
+    grid.classList.remove("hidden");
+
+    var frag = document.createDocumentFragment();
+    var nowSeen = {};
+    names.forEach(function (x, i) {
+      var k = keyFor(x.raw, x.name, i);
+      nowSeen[k] = true;
+      var tile = document.createElement("div");
+      tile.className = "tile" + (!seen[k] ? " fresh" : "");
+      tile.innerHTML = tickSvg();
+      var nm = document.createElement("span");
+      nm.className = "name";
+      nm.textContent = x.name;
+      tile.appendChild(nm);
+      var num = document.createElement("span");
+      num.className = "num";
+      num.textContent = String(i + 1);
+      tile.appendChild(num);
+      frag.appendChild(tile);
+    });
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+    seen = nowSeen;
+
+    pill.classList.add("bump");
+    setTimeout(function () { pill.classList.remove("bump"); }, 260);
+  }
+
+  function setStatus(ok) {
+    if (ok) {
+      document.body.classList.remove("waiting");
+      statusText.textContent = "Live";
+      var d = new Date();
+      updated.textContent = "Updated " + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+    } else {
+      document.body.classList.add("waiting");
+      statusText.textContent = haveData ? "Reconnecting to check-in feed\u2026" : "Waiting for check-in feed\u2026";
+      if (!haveData) updated.textContent = "";
+    }
+  }
+
+  function poll() {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timeout = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    var opts = { cache: "no-store", headers: { "Accept": "application/json" } };
+    if (ctrl) opts.signal = ctrl.signal;
+
+    fetch(url, opts)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        var data = JSON.parse(text);
+        var list = extractList(data);
+        if (!list) throw new Error("Unexpected response");
+        haveData = true;
+        failures = 0;
+        render(list);
+        setStatus(true);
+      })
+      .catch(function () {
+        failures++;
+        setStatus(false);
+      })
+      .then(function () {
+        if (timeout) clearTimeout(timeout);
+        schedule();
+      });
+  }
+
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(poll, POLL_MS);
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { if (timer) clearTimeout(timer); poll(); }
+  });
+
+  poll();
+})();
+</script>
+</body>
+</html>
