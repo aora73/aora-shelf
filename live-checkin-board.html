@@ -89,6 +89,46 @@
   }
   .pill.bump { transform: scale(1.08); }
 
+  .head-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(8px, 1.4vw, 16px);
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .pin {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(6px, 1vw, 12px);
+    background: #FFFFFF;
+    color: var(--navy);
+    border: 3px solid var(--orange);
+    border-radius: 14px;
+    padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.6vw, 20px);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .pin .pin-label {
+    font-size: clamp(11px, 1.6vw, 18px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .pin .pin-value {
+    font-size: clamp(24px, 4.2vw, 48px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy);
+  }
+  @media (max-width: 560px) {
+    header { flex-wrap: wrap; }
+    .head-right { width: 100%; justify-content: space-between; }
+  }
+
   /* Main */
   main {
     flex: 1 1 auto;
@@ -222,7 +262,10 @@
         <h1>Live Check-In</h1>
       </div>
     </div>
-    <div class="pill" id="pill" aria-live="polite">0 checked in</div>
+    <div class="head-right">
+      <div class="pin hidden" id="pin" aria-live="polite"><span class="pin-label">Check-in PIN:</span><span class="pin-value" id="pinValue"></span></div>
+      <div class="pill" id="pill" aria-live="polite">0 checked in</div>
+    </div>
   </header>
 
   <main>
@@ -259,6 +302,8 @@
   var grid = document.getElementById("grid");
   var empty = document.getElementById("empty");
   var pill = document.getElementById("pill");
+  var pin = document.getElementById("pin");
+  var pinValue = document.getElementById("pinValue");
   var statusText = document.getElementById("statusText");
   var updated = document.getElementById("updated");
 
@@ -318,6 +363,25 @@
 
   function tickSvg() {
     return '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>';
+  }
+
+  // Show the room PIN badge when the feed supplies one; hide it otherwise.
+  function updatePin(data) {
+    var v = null;
+    if (data && typeof data === "object" && !Array.isArray(data)) {
+      v = data.roomPin;
+      if ((v === undefined || v === null) && data.data && typeof data.data === "object" && !Array.isArray(data.data)) {
+        v = data.data.roomPin;
+      }
+    }
+    var s = (v === undefined || v === null) ? "" : String(v).trim();
+    if (s) {
+      if (pinValue.textContent !== s) pinValue.textContent = s;
+      pin.classList.remove("hidden");
+    } else {
+      pinValue.textContent = "";
+      pin.classList.add("hidden");
+    }
   }
 
   function render(items) {
@@ -403,6 +467,7 @@
         haveData = true;
         failures = 0;
         render(list);
+        updatePin(data);
         setStatus(true);
       })
       .catch(function () {
