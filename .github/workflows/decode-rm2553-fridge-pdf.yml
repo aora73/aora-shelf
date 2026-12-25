@@ -1,0 +1,22 @@
+name: decode-rm2553-fridge-pdf
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/decode-rm2553-fridge-pdf.yml']
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode PDF
+        run: |
+          base64 -d Caravan_Fridge_Replacement_RM2553.pdf > /tmp/out.pdf
+          head -c 5 /tmp/out.pdf | grep -q '%PDF-'
+          mv /tmp/out.pdf Caravan_Fridge_Replacement_RM2553.pdf
+          git config user.name "aora73"
+          git config user.email "aora73@users.noreply.github.com"
+          git add Caravan_Fridge_Replacement_RM2553.pdf
+          git commit -m "Decode RM2553 fridge fact sheet A4 PDF to binary"
+          git push
