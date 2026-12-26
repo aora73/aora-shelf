@@ -49,6 +49,37 @@
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  /* ---------- Our Vehicle Fleet (full-width card, 3 vehicles) ---------- */
+  .fleet { grid-column: 1 / -1; }
+  .fleet .about { max-width: 78ch; }
+  .fleet-grid { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 14px 14px 4px; }
+  .vehicle {
+    margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .vehicle img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #E9E3D8; }
+  .vehicle figcaption { padding: 12px 14px 14px; }
+  .vehicle h3 { margin: 0 0 4px; font-size: 17.5px; line-height: 1.25; color: var(--navy); }
+  .vehicle p { margin: 0; font-size: 14px; color: var(--muted); }
+  .fleet-actions { padding: 10px 14px 16px; display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .fleet-actions a {
+    display: flex; align-items: center; gap: 12px; text-decoration: none; min-height: 52px;
+    padding: 12px 14px; border-radius: 13px; font-weight: 650; font-size: 15.5px;
+    background: var(--orange); color: #fff; border: 1.5px solid var(--orange);
+    transition: background .15s, transform .12s;
+  }
+  .fleet-actions a:hover { background: var(--orange-dark); }
+  .fleet-actions a:active { transform: scale(.985); }
+  .fleet-actions a.alt { background: #fff; color: var(--navy); border-color: #CFC6B6; }
+  .fleet-actions a.alt:hover { background: #F7F3EC; }
+  .fleet-actions a:focus-visible { outline: 3px solid #F2B8A8; outline-offset: 2px; }
+  .fleet-actions .ico { flex: 0 0 auto; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+  .fleet-actions a.alt .ico { color: var(--orange); }
+  .fleet-actions .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .fleet-actions .txt { flex: 1 1 auto; min-width: 0; }
+  .fleet-actions .txt small { display: block; font-weight: 500; font-size: 12.5px; color: #FFE3DA; margin-top: 1px; }
+  .fleet-actions a.alt .txt small { color: var(--muted); }
+  .fleet-actions .go { flex: 0 0 auto; opacity: .75; font-size: 18px; line-height: 1; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   body {
     margin: 0;
@@ -236,6 +267,10 @@
     .socials, .brand-marks { justify-content: flex-start; }
     h1 { font-size: 36px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+    .fleet-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 16px 18px 6px; }
+    .fleet-actions { grid-template-columns: 1fr 1fr; padding: 12px 18px 18px; }
+    .fleet .cat-head, .fleet .about, .fleet .tags { margin-left: 0; }
+    .fleet .cat-head { padding-left: 18px; }
     .pills { margin-top: 22px; }
   }
   @media (max-width: 380px) {
@@ -320,6 +355,7 @@
     <a href="#corporate">Corporate AORA</a>
     <a href="#girls-got-grit">Girls Got Grit</a>
     <a href="#dingo-dave">Dingo Dave</a>
+    <a href="#fleet">Our Fleet</a>
   </nav>
 
   <main class="grid">
@@ -411,6 +447,39 @@
       </ul>
     </section>
 
+
+    <!-- ========================================================
+         5. OUR VEHICLE FLEET (full width: spans both columns on desktop)
+         Photos: genuine shots of the three AORA signed vehicles
+         (links/fleet-hilux.jpg, fleet-cruiser.jpg, fleet-tundra.jpg).
+         Keep captions to confirmed facts only; no unconfirmed grades or accessories.
+         ======================================================== -->
+    <section class="cat fleet" id="fleet" aria-labelledby="h-fleet">
+      <div class="cat-head">
+        <div class="cat-mark"><img src="aora-wheel.png" alt="" width="160" height="160"></div>
+        <div><div class="kicker">Our Vehicle Fleet</div><h2 id="h-fleet">Our Vehicle Fleet</h2></div>
+      </div>
+      <div class="cat-accent" aria-hidden="true"></div>
+      <p class="about">Meet AORA's three signed training vehicles: the Toyota HiLux, the Toyota LandCruiser 300 Series and the Toyota Tundra. You'll find them across our recreational courses, corporate and government training, and outback tours.</p>
+      <div class="fleet-grid">
+        <figure class="vehicle">
+          <img src="fleet-hilux.jpg" width="800" height="600" loading="lazy" decoding="async" alt="White AORA-signed Toyota HiLux dual cab with a rooftop tent, set up beside a camp gazebo">
+          <figcaption><h3>Toyota HiLux</h3><p>AORA signed training vehicle.</p></figcaption>
+        </figure>
+        <figure class="vehicle">
+          <img src="fleet-cruiser.jpg" width="800" height="600" loading="lazy" decoding="async" alt="White AORA-signed Toyota LandCruiser 300 Series parked beside a lake">
+          <figcaption><h3>Toyota LandCruiser 300 Series</h3><p>AORA signed training vehicle.</p></figcaption>
+        </figure>
+        <figure class="vehicle">
+          <img src="fleet-tundra.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Red AORA-signed Toyota Tundra on a dirt track beneath gum trees">
+          <figcaption><h3>Toyota Tundra</h3><p>AORA signed training vehicle.</p></figcaption>
+        </figure>
+      </div>
+      <div class="fleet-actions">
+        <a href="https://www.eventbrite.com/o/77296372413?aff=ebdsshios" target="_blank" rel="noopener"><span class="ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="txt">Make a recreational booking<small>Australian Offroad Academy on Eventbrite</small></span><span class="go" aria-hidden="true">›</span></a>
+        <a class="alt" href="https://www.australianoffroadacademy.com.au/bookings" target="_blank" rel="noopener"><span class="ico"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span class="txt">Enquire about corporate &amp; fleet training<small>Private and corporate course enquiry</small></span><span class="go" aria-hidden="true">›</span></a>
+      </div>
+    </section>
   </main>
 
   <!-- ==========================================================
