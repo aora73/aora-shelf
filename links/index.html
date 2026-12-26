@@ -434,7 +434,7 @@
 
 <script>
   /* Share button: uses the phone's native share sheet when available,
-     otherwise copies the page link to the clipboard. */
+     falling back to copying the link to the clipboard if unavailable or blocked. */
   (function () {
     var btn = document.getElementById('shareBtn');
     var label = document.getElementById('shareLabel');
@@ -442,27 +442,40 @@
     var url = 'https://aora73.github.io/aora-shelf/links/';
     function show(msg) {
       toast.textContent = msg; toast.classList.add('show');
-      clearTimeout(show.t); show.t = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+      clearTimeout(show.t); show.t = setTimeout(function () { toast.classList.remove('show'); }, 2400);
     }
     function copy() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { show('Link copied'); }, fallback);
+        navigator.clipboard.writeText(url).then(function () { show('Link copied!'); }, fallback);
       } else { fallback(); }
     }
     function fallback() {
       var ta = document.createElement('textarea');
-      ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); show('Link copied'); } catch (e) { show(url); }
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, 99999); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta);
+      show(ok ? 'Link copied!' : url);
     }
     btn.addEventListener('click', function () {
       if (navigator.share) {
-        navigator.share({ title: document.title, url: url }).catch(function () {});
-      } else { copy(); }
+        navigator.share({ title: document.title, url: url }).catch(function (err) {
+          if (!err || err.name !== 'AbortError') copy();
+        });
+      } else {
+        copy();
+      }
     });
     if (!navigator.share) label.textContent = 'Copy link';
   })();
-<\/script>
+</script>
 </body>
 </html>
