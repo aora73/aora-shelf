@@ -69,6 +69,15 @@
   }
   input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
   .count { margin: 0.4rem 0 1.5rem; font-size: 0.85rem; color: var(--muted); }
+  .count-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    margin: 0.4rem 0 1.5rem;
+  }
+  .count-row .count { margin: 0; }
   .category { margin: 2rem 0 0.5rem; }
   .category h2 {
     font-size: 1.05rem;
@@ -101,8 +110,8 @@
     gap: 0.5rem;
     flex-wrap: nowrap;
   }
-  .actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: nowrap; }
-  a.open, button.share {
+  .actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+  a.open, button.share, a.browser {
     display: inline-flex;
     align-items: center;
     min-height: 2.4rem;
@@ -118,9 +127,9 @@
     font-family: inherit;
     white-space: nowrap;
   }
-  button.share { background: transparent; color: var(--orange-deep); border: 1px solid var(--line); }
+  button.share, a.browser { background: transparent; color: var(--orange-deep); border: 1px solid var(--line); }
   a.open:hover { background: #002a55; }
-  button.share:hover { background: #f0ebe3; }
+  button.share:hover, a.browser:hover { background: #f0ebe3; }
   .qr { width: 48px; height: 48px; flex-shrink: 0; }
   .qr img { width: 48px; height: 48px; display: block; border-radius: 4px; }
   #empty { display: none; margin-top: 1.5rem; color: var(--muted); text-align: center; }
@@ -177,7 +186,10 @@
     <span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search</span>
     <input id="q" type="search" placeholder="Search apps, guides, fact sheets…" autocomplete="off" enterkeyhint="search">
   </label>
-  <p class="count" id="count"></p>
+  <div class="count-row">
+    <p class="count" id="count"></p>
+    <a class="browser" id="shelf-browser" href="https://aora73.github.io/aora-shelf/" data-url="https://aora73.github.io/aora-shelf/" target="_blank" rel="noopener">Open in browser</a>
+  </div>
   <div id="content"></div>
   <p id="empty">Nothing matches that.</p>
   <p class="install" id="install">To put <strong>AORA</strong> on your home screen, open this page in Safari, tap Share, then <strong>Add to Home Screen</strong>.</p>
@@ -276,6 +288,9 @@ function esc(s) {
   div.textContent = s;
   return div.innerHTML;
 }
+function escAttr(s) {
+  return esc(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 function qrUrl(url) {
   return "https://api.qrserver.com/v1/create-qr-code/?size=64x64&margin=1&data=" + encodeURIComponent(url);
 }
@@ -314,6 +329,7 @@ function draw() {
           <div class="actions">
             <a class="open" href="${esc(row[2])}">Open</a>
             <button class="share" type="button" data-name="${esc(row[0])}" data-url="${esc(row[2])}">Share</button>
+            <a class="browser" href="${escAttr(row[2])}" data-url="${escAttr(row[2])}" target="_blank" rel="noopener">Open in browser</a>
           </div>
         </div>
       </div>`).join("")}
@@ -327,6 +343,86 @@ function draw() {
     btn.addEventListener("click", () => shareApp(btn.dataset.name, btn.dataset.url));
   });
 }
+
+// "Open in browser": in a normal browser tab the link just opens a new tab.
+// From the home-screen app or an in-app browser, a new tab stays inside that
+// app, so hand the link to the phone's browser instead.
+function isIOS() {
+  const ua = navigator.userAgent || "";
+  return /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function isStandalone() {
+  return navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+}
+function isIOSInApp() {
+  if (!isIOS() || isStandalone()) return false;
+  const ua = navigator.userAgent || "";
+  if (/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\//.test(ua)) return false;
+  // Safari and home-screen web apps carry "Safari" in the UA; most in-app web views do not.
+  return !/Safari\//.test(ua) || /FBAN|FBAV|Instagram|Line\/|Twitter|MicroMessenger|Grok/i.test(ua);
+}
+function isAndroidApp() {
+  const ua = navigator.userAgent || "";
+  if (!/Android/.test(ua)) return false;
+  return isStandalone() || /; wv\)/.test(ua) ||
+    (window.matchMedia && window.matchMedia("(display-mode: fullscreen), (display-mode: minimal-ui)").matches);
+}
+function copyLink(url) {
+  // Called straight from the tap so the clipboard is allowed to write.
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(url).then(() => true, () => false);
+  }
+  return Promise.resolve(false);
+}
+function watchForLeaving(onStayed) {
+  let left = false;
+  const mark = () => { left = true; };
+  const onVis = () => { if (document.hidden) left = true; };
+  document.addEventListener("visibilitychange", onVis);
+  window.addEventListener("pagehide", mark);
+  setTimeout(() => {
+    document.removeEventListener("visibilitychange", onVis);
+    window.removeEventListener("pagehide", mark);
+    if (!left && !document.hidden) onStayed();
+  }, 1800);
+}
+function openInBrowser(url) {
+  if (isIOS() && (isStandalone() || isIOSInApp())) {
+    const copied = copyLink(url);
+    // x-safari-https:// asks iOS to open the address in Safari (iOS 17 and later).
+    window.location.href = "x-safari-" + url;
+    watchForLeaving(() => {
+      copied.then(ok => showToast(ok ? "Link copied. Paste it in Safari" : "Couldn't open Safari. Use Share to copy the link"));
+    });
+    return;
+  }
+  if (isAndroidApp()) {
+    const u = new URL(url);
+    const intent = "intent://" + u.host + u.pathname + u.search +
+      "#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=" +
+      encodeURIComponent(url) + ";end";
+    const copied = copyLink(url);
+    window.location.href = intent;
+    watchForLeaving(() => {
+      const w = window.open(url, "_blank", "noopener");
+      if (!w) copied.then(ok => showToast(ok ? "Link copied. Paste it in your browser" : "Couldn't open the browser. Use Share to copy the link"));
+    });
+    return;
+  }
+  window.open(url, "_blank", "noopener");
+}
+document.addEventListener("click", (event) => {
+  const link = event.target.closest && event.target.closest("a.browser");
+  if (!link) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const url = link.dataset.url;
+  if (!url || !/^https:\/\//.test(url)) return;
+  if (isIOS() && (isStandalone() || isIOSInApp())) { event.preventDefault(); openInBrowser(url); return; }
+  if (isAndroidApp()) { event.preventDefault(); openInBrowser(url); }
+  // Otherwise the link's own target="_blank" opens a new tab.
+});
+
 q.addEventListener("input", draw);
 draw();
 if (window.navigator.standalone) document.getElementById("install").hidden = true;
