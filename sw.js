@@ -1,4 +1,4 @@
-const CACHE = "aora-shelf-v18";
+const CACHE = "aora-shelf-v19";
 const FILES = [
   "./",
   "./index.html",
