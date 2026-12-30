@@ -145,4 +145,13 @@ table.tow th:first-child,table.tow td:first-child{text-align:left}
 .rimg{width:100%;max-height:300px;object-fit:contain;cursor:zoom-in;border-radius:12px;border:1px solid var(--line);background:#fff;display:block;margin:0 0 12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .rimg.big{max-height:none;cursor:zoom-out}
-.pick{display:block;text-align:center;margin:8px auto 0;background:none;border:0;color:var(--navy);font-weight:700;font-size:13.5px;text-decoration:underline}
+.pickbtn{width:100%;margin-top:8px;border:1.5px solid #C9D2DC;background:#fff;color:var(--navy);border-radius:14px;min-height:46px;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.pickbtn svg{width:20px;height:20px;stroke:var(--navy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fillrow{display:flex;align-items:center;gap:10px;margin:-4px 0 14px}
+.nf{flex:none;border:1.5px solid #C9D2DC;background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px 8px 10px;font-weight:800;font-size:14px;min-height:42px;display:inline-flex;align-items:center;gap:8px}
+.nf .box{width:18px;height:18px;border:2px solid #9AA6B2;border-radius:5px;display:inline-block;position:relative}
+.nf.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.nf.on .box{border-color:#fff;background:#fff}
+.nf.on .box:after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid var(--orange);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.fillrow .hint{margin:0}
+.tag.nfl{background:#FDEFD9;color:#8A5A00}

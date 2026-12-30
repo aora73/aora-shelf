@@ -1,7 +1,7 @@
 /* AORA Fuel App — offline-first fuel and mileage log. No build step, no dependencies. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.0.1';
   var CFG = window.AORA_FUEL_CONFIG || {};
   var BACKEND = String(CFG.BACKEND_URL || '').trim();
   var PHOTO_KEEP_DAYS = 120;
@@ -98,7 +98,7 @@
   }
   function vColor(k) { var v = vByKey(k); return v ? v.color : (OTHER[k] ? '#9AA6B2' : '#7A8794'); }
   function newForm() {
-    return { vehicle: S.form ? S.form.vehicle : '', other: '', otherLabel: '', photo: null, noReceipt: false, towing: 'none', tag: '', hubdoc: true };
+    return { vehicle: S.form ? S.form.vehicle : '', other: '', otherLabel: '', photo: null, noReceipt: false, towing: 'none', partial: false, tag: '', hubdoc: true };
   }
 
   async function loadSettings() {
@@ -159,8 +159,14 @@
     if (f.other) { $('otherLabelL').textContent = OTHER[f.other].ask; $('otherLabel').placeholder = OTHER[f.other].ph; }
     $('otherLabel').parentNode.classList.toggle('hidden', !f.other);
     $('odoField').classList.toggle('hidden', f.other === 'container');
+    $('fillRow').classList.toggle('hidden', f.other === 'container');
     $('odo').previousElementSibling.textContent = f.other && OTHER[f.other].odo ? 'Odometer (km, optional)' : 'Odometer (km)';
     renderSuggest();
+  }
+  function renderNotFilled() {
+    var on = !!S.form.partial, b = $('notFilledBtn');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('nfHint').textContent = on ? 'Marked as not filled. L/100 km is worked out at your next full fill.' : "Tap if you didn't fill the tank to full.";
   }
   function renderPhoto() {
     var f = S.form;
@@ -186,7 +192,7 @@
       '<div class="field"><label for="' + p + 'ppl">$ per L</label><input id="' + p + 'ppl" inputmode="decimal" autocomplete="off" value="' + v('ppl') + '"></div>' +
       '<div class="field"><label for="' + p + 'total">Total $</label><input id="' + p + 'total" inputmode="decimal" autocomplete="off" value="' + v('total') + '"></div>' +
       '</div><small class="hint" style="margin:-6px 0 10px">Enter any two and the third is worked out.</small>' +
-      '<label class="check"><input type="checkbox" id="' + p + 'partial"' + (e.partial ? ' checked' : '') + '> Partial fill (tank not filled to full)</label>' +
+      (p === 'd_' ? '' : '<label class="check"><input type="checkbox" id="' + p + 'partial"' + (e.partial ? ' checked' : '') + '> Not filled (tank not filled to full)</label>') +
       '<fieldset><legend>Trip tag</legend><div class="vchips" id="' + p + 'tags">' +
       ['course', 'tour', 'personal'].map(function (t) { return '<button type="button" class="vchip small' + (e.tag === t ? ' on' : '') + '" data-tag="' + t + '">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button>'; }).join('') +
       '</div></fieldset>' +
@@ -218,7 +224,7 @@
     return {
       date: $(p + 'date').value || '', servo: $(p + 'servo').value.trim(), location: $(p + 'location').value.trim(),
       litres: num($(p + 'litres').value), ppl: num($(p + 'ppl').value), total: num($(p + 'total').value),
-      partial: $(p + 'partial').checked, tag: tagB ? tagB.dataset.tag : '', notes: $(p + 'notes').value.trim()
+      partial: $(p + 'partial') ? $(p + 'partial').checked : !!(S.form && S.form.partial), tag: tagB ? tagB.dataset.tag : '', notes: $(p + 'notes').value.trim()
     };
   }
   function completeThird(e) {
@@ -231,6 +237,7 @@
     $('detailFields').innerHTML = detailFieldsHtml('d_', {}); wireCalc('d_');
     $('details').open = false;
     document.querySelectorAll('#towSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.tow === 'none'); });
+    renderNotFilled();
     renderChips(); renderPhoto();
   }
 
@@ -290,6 +297,7 @@
     if (!f.photo && !f.noReceipt) { toast('Snap the receipt, or tap No receipt'); return; }
     if (fleet && !odo) { toast('Enter the odometer'); $('odo').focus(); return; }
     var d = readDetails('d_');
+    if (vehicle === 'container') d.partial = false;
     completeThird(d);
     if (f.noReceipt && !d.litres && !d.total) { $('details').open = true; toast('Enter the litres or total'); return; }
     if (fleet && odo) {
@@ -306,6 +314,7 @@
         kind: vehicle === 'container' ? 'container' : 'fill', vehicle: vehicle,
         vehicleLabel: OTHER[vehicle] ? (OTHER[vehicle].label + (f.otherLabel ? ' - ' + f.otherLabel : '')) : vByKey(vehicle).label,
         odometer: vehicle === 'container' ? null : odo, towing: f.towing,
+        partial: vehicle === 'container' ? false : !!f.partial,
         hubdoc: !f.noReceipt && $('hubdoc').checked, hasPhoto: !!f.photo, photoSynced: false,
         sync: 'pending', needsReview: false
       }, d);
@@ -361,6 +370,7 @@
       $('towSeg').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
     $('hubdoc').addEventListener('change', function () { S.form.hubdoc = this.checked; });
+    $('notFilledBtn').addEventListener('click', function () { S.form.partial = !S.form.partial; renderNotFilled(); });
     $('saveBtn').addEventListener('click', saveHome);
     $('gearBtn').addEventListener('click', function () { go('settings'); });
     $('linkBannerBtn').addEventListener('click', function () { go('settings'); });
@@ -372,7 +382,7 @@
   function allFills() {
     var hist = S.history.map(function (h) {
       return { id: h.id, vehicle: h.vehicle, date: h.date, odometer: h.odometer, litres: h.litres, ppl: h.ppl, total: h.total,
-        servo: h.location || '', location: '', partial: !!h.partial, towing: null, tripKm: h.tripKm, source: 'roadtrip', notes: h.note || '' };
+        servo: h.location || '', location: '', partial: !!h.partial, towing: null, tripKm: h.tripKm, importedL100: h.l100 || null, source: 'roadtrip', notes: h.note || '' };
     });
     var app = S.entries.filter(function (e) { return !e.deleted; }).map(function (e) { return Object.assign({ source: 'app' }, e); });
     var all = hist.concat(app);
@@ -382,12 +392,39 @@
     all.forEach(function (f) { if (f.kind === 'container' || !f.vehicle) return; (by[f.vehicle] = by[f.vehicle] || []).push(f); });
     Object.keys(by).forEach(function (k) {
       var arr = by[k].sort(function (a, b) { return (a._d - b._d) || ((a.odometer || 0) - (b.odometer || 0)); });
-      var prev = null;
+      // Full-to-full: litres and km of "Not filled" (partial) fills roll into the next full fill.
+      var prev = null, acc = null;
+      var fresh = function () { return { L: 0, km: 0, cost: 0, tows: {}, bad: false, unknownTow: false }; };
       arr.forEach(function (f) {
-        f.dist = null;
-        if (f.odometer && prev && prev.odometer && f.odometer > prev.odometer && f.odometer - prev.odometer < 5000) f.dist = f.odometer - prev.odometer;
-        else if (f.source === 'roadtrip' && f.tripKm) f.dist = f.tripKm;
-        f.l100 = f.dist && f.litres && !f.partial ? f.litres / f.dist * 100 : null;
+        f.dist = null; f.l100 = null; f.segKm = 0; f.segL = 0; f.segCost = 0; f.segTow = null;
+        var valid = false;
+        if (f.odometer && prev && prev.odometer && f.odometer > prev.odometer && f.odometer - prev.odometer < 5000) { f.dist = f.odometer - prev.odometer; valid = true; }
+        else if (f.source === 'roadtrip' && f.tripKm) { f.dist = f.tripKm; valid = true; }
+        if (!valid || !acc) {
+          // chain broken or no full tank to measure from yet: a full fill becomes the new starting point
+          acc = f.partial ? null : fresh();
+        } else {
+          acc.L += f.litres || 0; acc.km += f.dist; acc.cost += f.total || 0;
+          if (!f.litres) acc.bad = true;
+          if (f.source === 'app') acc.tows[f.towing || 'none'] = 1; else acc.unknownTow = true;
+          if (!f.partial) {
+            if (!acc.bad && acc.km > 0 && acc.L > 0) {
+              f.segKm = acc.km; f.segL = acc.L; f.segCost = acc.cost;
+              var tk = Object.keys(acc.tows);
+              f.segTow = acc.unknownTow ? null : (tk.length === 1 ? tk[0] : 'some');
+              f.l100 = acc.L / acc.km * 100;
+            }
+            acc = fresh();
+          }
+        }
+        if (f.source === 'roadtrip' && f.importedL100) {
+          // keep Road Trip's own figure (it is already full-to-full)
+          f.l100 = f.importedL100;
+          if (!f.partial) {
+            if (!f.segKm && f.dist) { f.segKm = f.dist; f.segCost = f.total || 0; }
+            if (f.segKm) f.segL = f.importedL100 * f.segKm / 100;
+          }
+        }
         if (f.odometer) prev = f;
       });
     });
@@ -404,13 +441,20 @@
     else if (r === 'custom') { from = parseLocal($('hFrom').value); to = parseLocal($('hTo').value); if (from) from.setHours(0, 0); if (to) { to.setHours(0, 0); to = new Date(to.getTime() + 864e5); } }
     return { from: from, to: to };
   }
+  // km counts each fill's own distance once; L/100 uses full-to-full segments ending in the range.
   function stats(fills) {
-    var km = 0, Lused = 0, cost = 0, costD = 0, L = 0, n = 0;
+    var km = 0, cost = 0, costD = 0, L = 0, n = 0, sKm = 0, sL = 0;
     fills.forEach(function (f) {
       n++; L += f.litres || 0; cost += f.total || 0;
-      if (f.dist) { km += f.dist; Lused += f.litres || 0; costD += f.total || 0; }
+      if (f.dist) { km += f.dist; costD += f.total || 0; }
+      if (f.segKm) { sKm += f.segKm; sL += f.segL; }
     });
-    return { n: n, km: km, L: L, cost: cost, l100: km ? Lused / km * 100 : null, cpk: km ? costD / km : null };
+    return { n: n, km: km, L: L, cost: cost, l100: sKm ? sL / sKm * 100 : null, cpk: km ? costD / km : null };
+  }
+  function segStats(fills) {
+    var n = 0, km = 0, L = 0, c = 0;
+    fills.forEach(function (f) { n++; km += f.segKm; L += f.segL; c += f.segCost; });
+    return { n: n, km: km, l100: km ? L / km * 100 : null, cpk: km ? c / km : null };
   }
 
   // ------------------------------------------------------------------ HISTORY
@@ -454,9 +498,9 @@
     }
     // towing comparison (fill-ups recorded in this app only)
     var tw = { none: [], some: [], all: [] };
-    sel.forEach(function (f) { if (f.source === 'app' && f.towing && tw[f.towing] && f.dist && f.litres && !f.partial) tw[f.towing].push(f); });
+    sel.forEach(function (f) { if (f.source === 'app' && f.segKm && f.segTow && tw[f.segTow]) tw[f.segTow].push(f); });
     var twRows = [['none', 'Not towing'], ['some', 'Some towing'], ['all', 'All towing']].map(function (t) {
-      var s3 = stats(tw[t[0]]); return '<tr><td>' + t[1] + '</td><td>' + (s3.n || '–') + '</td><td>' + (s3.km ? fmtN(s3.km) : '–') + '</td><td><b>' + (s3.l100 ? fmtN(s3.l100, 1) : '–') + '</b></td><td>' + (s3.cpk ? fmtN(s3.cpk, 3) : '–') + '</td></tr>';
+      var s3 = segStats(tw[t[0]]); return '<tr><td>' + t[1] + '</td><td>' + (s3.n || '–') + '</td><td>' + (s3.km ? fmtN(s3.km) : '–') + '</td><td><b>' + (s3.l100 ? fmtN(s3.l100, 1) : '–') + '</b></td><td>' + (s3.cpk ? fmtN(s3.cpk, 3) : '–') + '</td></tr>';
     }).join('');
     var anyTow = tw.none.length + tw.some.length + tw.all.length;
     h += '<div class="card"><h3>Towing vs not towing</h3>' + (anyTow ? '<table class="tow"><tr><th></th><th>Fills</th><th>km</th><th>L/100</th><th>$/km</th></tr>' + twRows + '</table>' : '<p class="empty">Shows once you have fill-ups recorded in this app with odometer readings. Imported Road Trip history has no towing data.</p>') + '</div>';
@@ -475,6 +519,7 @@
     var tags = '';
     if (f.source === 'app' && f.sync !== 'synced') tags += '<span class="tag p">to sync</span>';
     if (f.needsReview) tags += '<span class="tag rv">check</span>';
+    if (f.partial) tags += '<span class="tag nfl">not filled</span>';
     if (f.towing === 'some' || f.towing === 'all') tags += '<span class="tag t">' + (f.towing === 'all' ? 'towing' : 'some towing') + '</span>';
     if (f.hasPhoto || (f.server && f.server.receipt)) tags += '<span class="tag">receipt</span>';
     if (f.source === 'roadtrip') tags += '<span class="tag">Road Trip</span>';
@@ -489,7 +534,7 @@
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   async function exportCsv(list) {
-    var cols = ['Date', 'Vehicle', 'Odometer km', 'Distance km', 'Litres', 'Price per L', 'Total', 'L/100 km', 'Servo', 'Location', 'Towing', 'Trip tag', 'Partial', 'Notes', 'Source', 'Hubdoc'];
+    var cols = ['Date', 'Vehicle', 'Odometer km', 'Distance km', 'Litres', 'Price per L', 'Total', 'L/100 km', 'Servo', 'Location', 'Towing', 'Trip tag', 'Not filled', 'Notes', 'Source', 'Hubdoc'];
     var lines = [cols.join(',')].concat(list.slice().reverse().map(function (f) {
       return [f.date || '', vLabel(f), f.odometer, f.dist, f.litres, f.ppl, f.total, f.l100 ? r2(f.l100) : '', f.servo, f.location, f.towing || '', f.tag || '', f.partial ? 'yes' : '', f.notes, f.source === 'app' ? 'AORA Fuel app' : 'Road Trip', (f.server && f.server.hubdocStatus) || ''].map(csvCell).join(',');
     }));
@@ -512,7 +557,7 @@
       p.innerHTML = '<div class="ph"><h3>' + esc(vLabel(f)) + '</h3><button class="mini" id="shClose">Close</button></div><div class="card"><dl class="kv">' +
         '<dt>Date</dt><dd>' + esc(fdate(f._d, true)) + '</dd><dt>Odometer</dt><dd>' + fmtN(f.odometer) + ' km</dd><dt>Distance</dt><dd>' + (f.dist ? fmtN(f.dist) + ' km' : '–') + '</dd>' +
         '<dt>Litres</dt><dd>' + fmtN(f.litres, 2) + '</dd><dt>Price per L</dt><dd>' + (f.ppl ? '$' + fmtN(f.ppl, 3) : '–') + '</dd><dt>Total</dt><dd>' + money(f.total) + '</dd><dt>L/100 km</dt><dd>' + (f.l100 ? fmtN(f.l100, 1) : '–') + '</dd>' +
-        '<dt>Location</dt><dd>' + esc(f.servo || '–') + '</dd><dt>Source</dt><dd>Road Trip app import</dd></dl></div><p class="hint">Imported history is kept as it was recorded and cannot be edited here.</p>';
+        '<dt>Location</dt><dd>' + esc(f.servo || '–') + '</dd>' + (f.partial ? '<dt>Not filled</dt><dd>Yes</dd>' : '') + '<dt>Source</dt><dd>Road Trip app import</dd></dl></div><p class="hint">Imported history is kept as it was recorded and cannot be edited here.</p>';
       $('sheet').classList.remove('hidden'); $('shClose').onclick = closeSheet; return;
     }
     var v = vByKey(e.vehicle), isOther = !!OTHER[e.vehicle];
@@ -852,7 +897,7 @@
     if (S.entries.length) requestPersist();
     prunePhotos().catch(function () {});
     syncNow(false);
-    window.__aoraFuel = { S: S, syncNow: syncNow, DB: DB }; // for testing
+    window.__aoraFuel = { S: S, syncNow: syncNow, DB: DB, allFills: allFills, stats: stats }; // for testing
   }
   boot();
 })();
