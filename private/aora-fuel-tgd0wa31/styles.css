@@ -84,7 +84,7 @@ details.details .in{padding:0 14px 4px}
 .banner.warn{background:var(--warnbg);border-color:#E9C77A;color:var(--warn)}
 .banner button{flex:none}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(0,30,60,.08)}
-nav.tabs .inner{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:560px}
+nav.tabs .inner{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;font-weight:700;color:var(--muted);min-height:58px}
 nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button.on{color:var(--orange)}
@@ -172,3 +172,43 @@ table.tow th:first-child,table.tow td:first-child{text-align:left}
 .vmatch summary{color:var(--muted);font-weight:700;cursor:pointer;padding:2px 0 6px}
 .sumgrid .wide{grid-column:1 / -1}
 #xVehOld{display:block;margin-top:8px;border:1.5px solid #C9D2DC;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--navy)}
+/* ---- Stats and Map (1.2.0) */
+.filters .filt{padding:12px}
+.filters .fl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.filters .fl .lbl{margin:0}
+.filters .hint{font-size:12px;color:var(--muted)}
+.filters .vchip.small{min-height:38px}
+.filters .vchip.arch{font-weight:700}
+details.archdet{margin-top:8px}
+details.archdet>summary{font-size:13px;font-weight:800;color:var(--navy);cursor:pointer;padding:4px 0}
+details.archdet .vchips{margin-top:6px}
+label.dl{font-size:12.5px;font-weight:800;color:var(--navy);display:flex;flex-direction:column;gap:3px}
+.seg.grp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}
+.chartwrap{position:relative}
+svg.chart{width:100%;height:auto;display:block;touch-action:pan-y}
+svg.chart .ax{font-size:10px;fill:#5B6775}
+svg.chart .hit{cursor:pointer}
+.ctip{position:absolute;top:4px;background:var(--navy);color:#fff;border-radius:10px;padding:6px 9px;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 12px rgba(0,30,60,.25);max-width:70%}
+.ctip b{display:block;font-size:12px;color:#F0A08F}
+.ctip span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ctip i,.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;margin-top:6px;color:var(--navy);font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i.dash{width:18px;height:0;border-top:2px dashed var(--orange);border-radius:0}
+.cmp .cmprow{padding:8px 0;border-top:1px solid var(--line)}
+.cmp .cmprow:first-child{border-top:0}
+.cmp .cn{font-weight:800;color:var(--navy);display:flex;align-items:center;gap:6px;font-size:14px}
+.cmp .cn i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cmp .bar{position:relative;background:#EEF2F6;border-radius:8px;height:22px;margin:5px 0 3px;overflow:hidden}
+.cmp .bar span{position:absolute;left:0;top:0;bottom:0;opacity:.85}
+.cmp .bar b{position:relative;font-size:12px;line-height:22px;padding-left:8px;color:#1B2430}
+.cmp .cd{font-size:12.5px;color:var(--muted)}
+.hbars .hb{display:grid;grid-template-columns:92px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.hbars .hl{font-weight:700;color:var(--navy)}
+.hbars .ht{background:#EEF2F6;border-radius:6px;height:14px;overflow:hidden;display:block}
+.hbars .ht span{display:block;height:100%}
+.hbars .hv{font-weight:700;white-space:nowrap}
+.mapcard{padding:0;overflow:hidden;position:relative}
+#mapCanvas{height:62vh;min-height:360px;width:100%;background:#E8EEF3}
+.mapnote{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,30,60,.9);color:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;z-index:500}
+.leaflet-container{font:inherit}

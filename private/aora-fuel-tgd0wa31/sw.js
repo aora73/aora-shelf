@@ -1,7 +1,8 @@
 /* AORA Fuel App service worker: the app opens and works with no signal. */
-var VERSION = '1.1.0';
+var VERSION = '1.2.0';
 var CACHE = 'aora-fuel-' + VERSION;
-var SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'photos.js', 'manifest.webmanifest',
+var SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'stats.js', 'config.js', 'photos.js', 'manifest.webmanifest',
+  'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/leaflet.markercluster.js', 'vendor/MarkerCluster.css', 'vendor/MarkerCluster.Default.css',
   '../../aora-logo.png', '../../icons/apple-touch-icon.png', '../../icons/icon-192.png'];
 
 self.addEventListener('install', function (e) {

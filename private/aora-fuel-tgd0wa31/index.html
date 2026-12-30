@@ -17,7 +17,13 @@
 <link rel="stylesheet" href="styles.css">
 <script src="config.js"></script>
 <script src="photos.js"></script>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.css">
 <script src="app.js" defer></script>
+<script src="vendor/leaflet.js" defer></script>
+<script src="vendor/leaflet.markercluster.js" defer></script>
+<script src="stats.js" defer></script>
 </head>
 <body>
 <header class="app">
@@ -104,6 +110,20 @@
   <div id="histBody"></div>
 </section>
 
+<!-- ============================ STATS ============================ -->
+<section class="screen" id="s-stats">
+  <h2 class="scr">Stats</h2>
+  <div id="statsFilters" class="filters"></div>
+  <div id="statsBody"></div>
+</section>
+
+<!-- ============================ MAP ============================ -->
+<section class="screen" id="s-map">
+  <h2 class="scr">Map</h2>
+  <div id="mapFilters" class="filters"></div>
+  <div id="mapBody"></div>
+</section>
+
 <!-- ============================ SETTINGS ============================ -->
 <section class="screen" id="s-settings">
   <h2 class="scr">Settings</h2>
@@ -128,6 +148,8 @@
 <nav class="tabs"><div class="inner">
   <button type="button" data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button type="button" data-go="history"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>History</button>
+  <button type="button" data-go="stats"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/></svg>Stats</button>
+  <button type="button" data-go="map"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Map</button>
 </div></nav>
 
 <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="panel" id="sheetPanel"></div></div>

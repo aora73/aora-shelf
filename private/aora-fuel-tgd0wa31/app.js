@@ -1,7 +1,7 @@
 /* AORA Fuel App — offline-first fuel and mileage log. No build step, no dependencies. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.2.0';
   var CFG = window.AORA_FUEL_CONFIG || {};
   var BACKEND = String(CFG.BACKEND_URL || '').trim();
   var PHOTO_KEEP_DAYS = 120;
@@ -116,11 +116,13 @@
   // ------------------------------------------------------------------ navigation
   function go(screen) {
     S.screen = screen;
-    ['home', 'history', 'settings'].forEach(function (n) { $('s-' + n).classList.toggle('active', n === screen); });
+    ['home', 'history', 'stats', 'map', 'settings'].forEach(function (n) { $('s-' + n).classList.toggle('active', n === screen); });
     document.querySelectorAll('nav.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === screen); });
     window.scrollTo(0, 0);
     if (screen === 'history') renderHistory();
     if (screen === 'settings') renderSettings();
+    if (screen === 'stats' && window.AORA_STATS) window.AORA_STATS.renderStats();
+    if (screen === 'map' && window.AORA_STATS) window.AORA_STATS.renderMap();
     if (screen === 'home') renderHomeBanners();
   }
 
@@ -385,7 +387,7 @@
   function allFills() {
     var hist = S.history.map(function (h) {
       return { id: h.id, vehicle: h.vehicle, date: h.date, odometer: h.odometer, litres: h.litres, ppl: h.ppl, total: h.total,
-        servo: h.location || '', location: '', partial: !!h.partial, towing: null, tripKm: h.tripKm, importedL100: h.l100 || null, source: 'roadtrip', notes: h.note || '' };
+        servo: h.location || '', location: '', lat: h.lat, lon: h.lon, partial: !!h.partial, towing: null, tripKm: h.tripKm, importedL100: h.l100 || null, source: 'roadtrip', notes: h.note || '' };
     });
     var app = S.entries.filter(function (e) { return !e.deleted; }).map(function (e) { return Object.assign({ source: 'app' }, e); });
     var all = hist.concat(app);
@@ -1208,7 +1210,7 @@
     if (S.entries.length) requestPersist();
     prunePhotos().catch(function () {});
     syncNow(false);
-    window.__aoraFuel = { S: S, syncNow: syncNow, DB: DB, allFills: allFills, stats: stats, openExpense: openExpense }; // for testing
+    window.__aoraFuel = { S: S, syncNow: syncNow, DB: DB, allFills: allFills, stats: stats, openExpense: openExpense, go: go, vehicles: vehicles, vLabel: vLabel, vColor: vColor, parseLocal: parseLocal }; // for testing
   }
   boot();
 })();
