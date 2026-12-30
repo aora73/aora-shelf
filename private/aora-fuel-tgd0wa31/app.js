@@ -1,7 +1,7 @@
 /* AORA Fuel App — offline-first fuel and mileage log. No build step, no dependencies. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.0.1';
+  var APP_VERSION = '1.1.0';
   var CFG = window.AORA_FUEL_CONFIG || {};
   var BACKEND = String(CFG.BACKEND_URL || '').trim();
   var PHOTO_KEEP_DAYS = 120;
@@ -57,12 +57,13 @@
     db: null,
     open: function () {
       return new Promise(function (res, rej) {
-        var rq = indexedDB.open('aora-fuel', 1);
+        var rq = indexedDB.open('aora-fuel', 2);
         rq.onupgradeneeded = function () {
           var db = rq.result;
           if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { keyPath: 'id' });
           if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
           if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('expenses')) db.createObjectStore('expenses', { keyPath: 'id' });
         };
         rq.onsuccess = function () { DB.db = rq.result; DB.db.onversionchange = function () { DB.db.close(); }; res(); };
         rq.onerror = function () { rej(rq.error); };
@@ -88,7 +89,7 @@
   // ------------------------------------------------------------------ state
   var S = {
     settings: null, token: null, entries: [], history: [], lastSync: null, lastPull: '', syncing: false, syncError: '',
-    form: null, histLimit: 40, screen: 'home'
+    form: null, histLimit: 40, screen: 'home', expenses: [], lastPullX: ''
   };
   function vehicles() { return S.settings.vehicles; }
   function vByKey(k) { for (var i = 0; i < vehicles().length; i++) if (vehicles()[i].key === k) return vehicles()[i]; return null; }
@@ -110,7 +111,7 @@
   }
   async function saveSettings() { S.settings.updatedAt = Date.now(); S.settings.dirty = true; await DB.setMeta('settings', S.settings); renderChips(); renderHeader(); syncSoon(); }
 
-  async function loadEntries() { S.entries = await DB.all('entries'); }
+  async function loadEntries() { S.entries = await DB.all('entries'); S.expenses = await DB.all('expenses'); }
 
   // ------------------------------------------------------------------ navigation
   function go(screen) {
@@ -128,7 +129,7 @@
     var home = vehicles().filter(function (v) { return v.home && !v.archived; }).map(function (v) { return v.label; });
     $('hdrSub').textContent = home.length ? home.join(' · ') : 'Australian Offroad Academy';
   }
-  function pendingCount() { return S.entries.filter(function (e) { return e.sync !== 'synced'; }).length; }
+  function pendingCount() { return S.entries.concat(S.expenses).filter(function (e) { return e.sync !== 'synced'; }).length; }
   function renderStatus() {
     var p = $('syncPill'), n = pendingCount(), cls = '', txt;
     if (!BACKEND) { txt = n ? n + ' saved on phone' : 'Saved on phone'; cls = n ? 'pend' : ''; }
@@ -268,7 +269,7 @@
   }
   function renderHomeBanners() {
     $('linkBanner').classList.toggle('hidden', !BACKEND || !!S.token);
-    var rv = S.entries.filter(function (e) { return e.needsReview && !e.deleted; }).length;
+    var rv = S.entries.concat(S.expenses).filter(function (e) { return e.needsReview && !e.deleted; }).length;
     $('reviewBanner').classList.toggle('hidden', !rv);
     $('reviewText').textContent = rv === 1 ? '1 fill-up was filled in from its receipt. Give it a quick check.' : rv + ' fill-ups were filled in from receipts. Give them a quick check.';
   }
@@ -357,6 +358,8 @@
       catch (err) { toast(err.message, 4000); }
     };
     $('photoInput').addEventListener('change', onPhoto);
+    $('xFileInput').addEventListener('change', onXFile);
+    $('xPhotoInput').addEventListener('change', onXFile);
     $('pickInput').addEventListener('change', onPhoto);
     $('noReceiptBtn').addEventListener('click', function () {
       S.form.noReceipt = !S.form.noReceipt;
@@ -476,24 +479,40 @@
       if (vk === 'other') return !!OTHER[f.vehicle];
       return f.vehicle === vk;
     });
-    var st = stats(sel), h = '';
-    var rv = S.entries.filter(function (e) { return e.needsReview && !e.deleted; });
-    if (rv.length) {
-      h += '<div class="card" style="border-left:4px solid var(--gold)"><h3>Check these</h3><p class="sub" style="margin:0 0 6px">Filled in from the receipt photo. Tap to check and save.</p><div class="list" style="margin:0">' + rv.map(rowHtml).join('') + '</div></div>';
+    var xsel = S.expenses.filter(function (x) {
+      if (x.deleted) return false;
+      var d = parseLocal(x.date) || new Date(x.createdAt || 0); x._d = d;
+      if ((b.from && d < b.from) || (b.to && d >= b.to)) return false;
+      x._x = true;
+      if (!x.vehicle || vk === 'everything') return true;
+      if (vk === 'current') return current.indexOf(x.vehicle) >= 0;
+      if (vk === 'other') return !!OTHER[x.vehicle];
+      return x.vehicle === vk;
+    });
+    var xsum = function (arr) { return arr.reduce(function (a, x) { return a + (x.amount || 0); }, 0); };
+    var st = stats(sel), h = '', xTot = xsum(xsel);
+    var allIn = st.km ? (st.cpk * st.km + xTot) / st.km : null;
+    var rv = S.entries.filter(function (e) { return e.needsReview && !e.deleted; }), rvx = S.expenses.filter(function (x) { return x.needsReview && !x.deleted; });
+    if (rv.length || rvx.length) {
+      h += '<div class="card" style="border-left:4px solid var(--gold)"><h3>Check these</h3><p class="sub" style="margin:0 0 6px">Filled in from the receipt photo. Tap to check and save.</p><div class="list" style="margin:0">' + rv.map(rowHtml).join('') + rvx.map(xRowHtml).join('') + '</div></div>';
     }
     h += '<div class="sumcard"><div class="lbl2">' + esc($('hRange').selectedOptions[0].text) + ' · ' + esc($('hVeh').selectedOptions[0].text) + '</div><div class="sumgrid">' +
       '<div><b>' + fmtN(st.km) + ' km</b><span>Distance</span></div><div><b>' + money(st.cost) + '</b><span>Fuel spend</span></div>' +
       '<div><b>' + (st.l100 ? fmtN(st.l100, 1) : '–') + '</b><span>L/100 km</span></div><div><b>' + (st.cpk ? '$' + fmtN(st.cpk, 3) : '–') + '</b><span>Fuel cost per km</span></div>' +
-      '<div><b>' + fmtN(st.L, 1) + ' L</b><span>Fuel bought</span></div><div><b>' + st.n + '</b><span>Fill-ups</span></div></div></div>';
+      '<div><b>' + fmtN(st.L, 1) + ' L</b><span>Fuel bought</span></div><div><b>' + st.n + '</b><span>Fill-ups</span></div>' +
+      '<div><b>' + money(xTot) + '</b><span>Vehicle expenses (' + xsel.length + ')</span></div><div><b>' + (allIn ? '$' + fmtN(allIn, 3) : '–') + '</b><span>Total cost per km</span></div>' +
+      '<div class="wide"><b>' + money(st.cost + xTot) + '</b><span>Total spend (fuel + expenses)</span></div></div></div>';
     // per vehicle cards
     var keys = {};
     sel.forEach(function (f) { var k = OTHER[f.vehicle] ? 'other' : f.vehicle; keys[k] = true; });
+    xsel.forEach(function (x) { if (x.vehicle) keys[OTHER[x.vehicle] ? 'other' : x.vehicle] = true; });
     var order = vehicles().map(function (v) { return v.key; }).concat(['other']).filter(function (k) { return keys[k]; });
     if (order.length > 1 || (order.length === 1 && vk !== order[0])) {
       h += '<div class="vcards">' + order.map(function (k) {
         var v = vByKey(k), s2 = stats(sel.filter(function (f) { return k === 'other' ? !!OTHER[f.vehicle] : f.vehicle === k; }));
+        var x2 = xsum(xsel.filter(function (x) { return k === 'other' ? !!OTHER[x.vehicle] : x.vehicle === k; })), a2 = s2.km ? (s2.cpk * s2.km + x2) / s2.km : null;
         return '<div class="vcard" style="--c:' + esc(v ? v.color : '#9AA6B2') + '">' + (vPhoto(v) ? '<img src="' + vPhoto(v) + '" alt="">' : '') +
-          '<div class="b"><h4>' + esc(v ? v.name : 'Other') + '</h4><dl><dt>Distance</dt><dd>' + fmtN(s2.km) + ' km</dd><dt>Fuel</dt><dd>' + fmtN(s2.L, 0) + ' L</dd><dt>Spend</dt><dd>' + money(s2.cost) + '</dd><dt>L/100</dt><dd>' + (s2.l100 ? fmtN(s2.l100, 1) : '–') + '</dd><dt>$/km</dt><dd>' + (s2.cpk ? fmtN(s2.cpk, 3) : '–') + '</dd></dl></div></div>';
+          '<div class="b"><h4>' + esc(v ? v.name : 'Other') + '</h4><dl><dt>Distance</dt><dd>' + fmtN(s2.km) + ' km</dd><dt>Fuel</dt><dd>' + fmtN(s2.L, 0) + ' L</dd><dt>Spend</dt><dd>' + money(s2.cost) + '</dd><dt>L/100</dt><dd>' + (s2.l100 ? fmtN(s2.l100, 1) : '–') + '</dd><dt>Fuel $/km</dt><dd>' + (s2.cpk ? fmtN(s2.cpk, 3) : '–') + '</dd><dt>Expenses</dt><dd>' + money(x2) + '</dd><dt>All-in $/km</dt><dd>' + (a2 ? fmtN(a2, 3) : '–') + '</dd></dl></div></div>';
       }).join('') + '</div>';
     }
     // towing comparison (fill-ups recorded in this app only)
@@ -504,16 +523,23 @@
     }).join('');
     var anyTow = tw.none.length + tw.some.length + tw.all.length;
     h += '<div class="card"><h3>Towing vs not towing</h3>' + (anyTow ? '<table class="tow"><tr><th></th><th>Fills</th><th>km</th><th>L/100</th><th>$/km</th></tr>' + twRows + '</table>' : '<p class="empty">Shows once you have fill-ups recorded in this app with odometer readings. Imported Road Trip history has no towing data.</p>') + '</div>';
+    if (xsel.length) {
+      var byCat = {}; xsel.forEach(function (x) { var c = x.category || 'Not set'; byCat[c] = (byCat[c] || 0) + (x.amount || 0); });
+      h += '<div class="card"><h3>Vehicle expenses</h3><table class="tow"><tr><th>Category</th><th>Total</th></tr>' + XCATS.concat(['Not set']).filter(function (c) { return byCat[c] != null; }).map(function (c) { return '<tr><td>' + esc(c) + '</td><td><b>' + money(byCat[c]) + '</b></td></tr>'; }).join('') + '</table><p class="hint">Expenses count in total spend and cost per km, never in L/100 km.</p></div>';
+    }
     // list
     var list = (S.reviewOnly ? sel.filter(function (f) { return f.needsReview; }) : sel).slice().sort(function (a, b) { return b._d - a._d; });
-    h += '<div class="rhead"><span class="lbl">Fill-ups (' + list.length + ')</span><span class="btnrow"><button type="button" class="mini" id="exportBtn">Export CSV</button></span></div>';
-    h += '<div class="list">' + (list.length ? list.slice(0, S.histLimit).map(rowHtml).join('') : '<p class="empty" style="padding:12px">No fill-ups in this range.</p>') +
-      (list.length > S.histLimit ? '<button type="button" class="more" id="moreBtn">Show more (' + (list.length - S.histLimit) + ' more)</button>' : '') + '</div>';
+    var xlist = (S.reviewOnly ? xsel.filter(function (x) { return x.needsReview; }) : xsel).slice();
+    var mixed = list.concat(xlist).sort(function (a, b) { return b._d - a._d; });
+    h += '<div class="rhead"><span class="lbl">Fill-ups (' + list.length + ') · Expenses (' + xlist.length + ')</span><span class="btnrow"><button type="button" class="mini acc" id="addExpBtn">+ Add expense</button><button type="button" class="mini" id="exportBtn">Export CSV</button></span></div>';
+    h += '<div class="list">' + (mixed.length ? mixed.slice(0, S.histLimit).map(function (r) { return r._x ? xRowHtml(r) : rowHtml(r); }).join('') : '<p class="empty" style="padding:12px">No fill-ups in this range.</p>') +
+      (mixed.length > S.histLimit ? '<button type="button" class="more" id="moreBtn">Show more (' + (mixed.length - S.histLimit) + ' more)</button>' : '') + '</div>';
     S.reviewOnly = false;
     $('histBody').innerHTML = h;
     S._histList = list; S._allFills = all;
     var mb = $('moreBtn'); if (mb) mb.onclick = function () { S.histLimit += 60; renderHistory(); };
-    $('exportBtn').onclick = function () { exportCsv(list); };
+    $('exportBtn').onclick = function () { exportCsv(list, xlist); };
+    $('addExpBtn').onclick = function () { openExpense(null, { vehicle: vByKey(vk) && !vByKey(vk).archived ? vk : '' }); };
   }
   function rowHtml(f) {
     var tags = '';
@@ -533,10 +559,12 @@
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
-  async function exportCsv(list) {
-    var cols = ['Date', 'Vehicle', 'Odometer km', 'Distance km', 'Litres', 'Price per L', 'Total', 'L/100 km', 'Servo', 'Location', 'Towing', 'Trip tag', 'Not filled', 'Notes', 'Source', 'Hubdoc'];
-    var lines = [cols.join(',')].concat(list.slice().reverse().map(function (f) {
-      return [f.date || '', vLabel(f), f.odometer, f.dist, f.litres, f.ppl, f.total, f.l100 ? r2(f.l100) : '', f.servo, f.location, f.towing || '', f.tag || '', f.partial ? 'yes' : '', f.notes, f.source === 'app' ? 'AORA Fuel app' : 'Road Trip', (f.server && f.server.hubdocStatus) || ''].map(csvCell).join(',');
+  async function exportCsv(list, xlist) {
+    var cols = ['Type', 'Date', 'Vehicle', 'Odometer km', 'Distance km', 'Litres', 'Price per L', 'Total', 'L/100 km', 'Servo / supplier', 'Location', 'Towing', 'Trip tag', 'Not filled', 'Category', 'Notes', 'Source', 'Hubdoc'];
+    var rowsAll = list.concat(xlist || []).sort(function (a, b) { return a._d - b._d; });
+    var lines = [cols.join(',')].concat(rowsAll.map(function (f) {
+      if (f._x) return ['Expense', f.date || '', f.vehicle ? vLabel(f) : 'Vehicle not set', f.odometer, '', '', '', f.amount, '', f.supplier, '', '', '', '', f.category || '', f.notes, 'AORA Fuel app', (f.server && f.server.hubdocStatus) || ''].map(csvCell).join(',');
+      return ['Fuel', f.date || '', vLabel(f), f.odometer, f.dist, f.litres, f.ppl, f.total, f.l100 ? r2(f.l100) : '', f.servo, f.location, f.towing || '', f.tag || '', f.partial ? 'yes' : '', '', f.notes, f.source === 'app' ? 'AORA Fuel app' : 'Road Trip', (f.server && f.server.hubdocStatus) || ''].map(csvCell).join(',');
     }));
     var name = 'aora-fuel-' + localIso(new Date()).slice(0, 10) + '.csv';
     var file = new File([lines.join('\r\n')], name, { type: 'text/csv' });
@@ -703,7 +731,11 @@
     vehicles().forEach(function (v) {
       h += '<div class="vrow" style="--c:' + esc(v.color) + '"><span class="dot"></span><span class="nm"><b>' + esc(v.label) + '</b><small>' + esc(v.name) + (v.archived ? ' · archived' : '') + '</small></span>' +
         (v.archived ? '' : '<label class="check" style="margin:0"><input type="checkbox" data-home="' + esc(v.key) + '"' + (v.home ? ' checked' : '') + '> Home</label>') +
-        '<button class="mini" data-arch="' + esc(v.key) + '">' + (v.archived ? 'Restore' : 'Archive') + '</button></div>';
+        '<button class="mini" data-arch="' + esc(v.key) + '">' + (v.archived ? 'Restore' : 'Archive') + '</button></div>' +
+        '<details class="vmatch"><summary>Rego and invoice words' + (v.rego ? ' · ' + esc(v.rego) : '') + '</summary><div class="grid2">' +
+        '<div class="field"><label>Rego</label><input data-rego="' + esc(v.key) + '" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="e.g. 123ABC" value="' + esc(v.rego || '') + '"></div>' +
+        '<div class="field"><label>Invoice words</label><input data-kw="' + esc(v.key) + '" maxlength="200" autocomplete="off" placeholder="Comma separated" value="' + esc(vKeywords(v).join(', ')) + '"></div></div>' +
+        '<small class="hint">Used to pick the vehicle from an expense invoice. A rego match wins over words.</small></details>';
     });
     $('vehList').innerHTML = h;
   }
@@ -720,6 +752,9 @@
   }
   function wireSettings() {
     $('vehList').addEventListener('change', function (ev) {
+      var rk = ev.target.dataset.rego, kk = ev.target.dataset.kw;
+      if (rk) { vByKey(rk).rego = ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); saveSettings(); renderVehList(); return; }
+      if (kk) { vByKey(kk).keywords = ev.target.value.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 2; }).slice(0, 20); saveSettings(); return; }
       var k = ev.target.dataset.home; if (!k) return;
       vByKey(k).home = ev.target.checked; saveSettings();
     });
@@ -815,6 +850,11 @@
     } else {
       var g = await api({ action: 'getSettings', token: S.token }, 20000);
       if (g.ok && g.settings && Number(g.settings.updatedAt) > Number(st.updatedAt || 0)) { adoptSettings(g.settings); await DB.setMeta('settings', S.settings); }
+      if (g.ok && g.defaults && g.defaults.regos) {
+        var added = false;
+        S.settings.vehicles.forEach(function (v) { if (v.rego === undefined && g.defaults.regos[v.key]) { v.rego = String(g.defaults.regos[v.key]); added = true; } });
+        if (added) { S.settings.updatedAt = Date.now(); S.settings.dirty = true; await DB.setMeta('settings', S.settings); }
+      }
     }
   }
   function adoptSettings(s) {
@@ -832,6 +872,7 @@
   async function prunePhotos() {
     var cutoff = Date.now() - PHOTO_KEEP_DAYS * 864e5;
     var ents = {}; S.entries.forEach(function (e) { ents[e.id] = e; });
+    S.expenses.forEach(function (x) { ents[x.id] = { photoSynced: x.fileSynced, sync: x.sync, syncedAt: x.syncedAt, createdAt: x.createdAt }; });
     var photos = await DB.keys('photos');
     for (var i = 0; i < photos.length; i++) {
       var e = ents[photos[i]];
@@ -850,11 +891,14 @@
     try {
       var pend = (await DB.all('entries')).filter(function (e) { return e.sync !== 'synced' && !e.syncError; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
       for (var i = 0; i < pend.length; i++) { await pushEntry(pend[i]); pushed++; }
+      var pendX = (await DB.all('expenses')).filter(function (x) { return x.sync !== 'synced' && !x.syncError; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
+      for (var j = 0; j < pendX.length; j++) { await pushExpense(pendX[j]); pushed++; }
       await pullEntries();
+      await pullExpenses();
       await syncSettings();
       await maybeHistory(false);
       S.lastSync = Date.now(); await DB.setMeta('lastSync', S.lastSync); S.syncError = '';
-      if (manual) toast(pushed ? 'Synced ' + pushed + ' fill-up' + (pushed > 1 ? 's' : '') : 'All synced');
+      if (manual) toast(pushed ? 'Synced ' + pushed + (pushed > 1 ? ' items' : ' item') : 'All synced');
     } catch (err) {
       S.syncError = err.message;
       if (err.unauth) { S.token = null; await DB.del('meta', 'token'); toast('This phone needs linking again (Settings)', 4000); }
@@ -871,6 +915,271 @@
     if (navigator.storage && navigator.storage.persist && !S.persistAsked) { S.persistAsked = true; navigator.storage.persist().catch(function () {}); }
   }
 
+  // ------------------------------------------------------------------ VEHICLE EXPENSES
+  var XCATS = ['Servicing', 'Repairs', 'Tyres', 'Rego', 'Insurance', 'Finance', 'Accessories', 'Tolls', 'Other'];
+  var X_MAX_BYTES = 10 * 1024 * 1024;
+  // words on an invoice that point to a vehicle (editable in Settings; regos are kept privately with the settings)
+  var DEFAULT_KEYWORDS = {
+    tundra: ['Tundra'], grsport: ['LandCruiser 300', 'Land Cruiser 300', 'LC300', 'LC 300', '300 Series', 'LandCruiser', 'Land Cruiser'],
+    hilux: ['Hilux', 'HiLux'], lc200: ['LC200', 'LC 200', '200 Series'], rav4: ['RAV4', 'RAV 4'], fortuner: ['Fortuner'],
+    dmax: ['D-Max', 'DMax'], mazda: ['Mazda', 'BT-50', 'BT50'], fj: ['FJ Cruiser'], patrol: ['Patrol'], jeep: ['Jeep', 'Wrangler']
+  };
+  function vKeywords(v) { return v.keywords !== undefined ? v.keywords : (DEFAULT_KEYWORDS[v.key] || []); }
+  function fmtBytes(n) { return n > 1048576 ? fmtN(n / 1048576, 1) + ' MB' : fmtN(Math.max(1, Math.round(n / 1024))) + ' KB'; }
+  function xLabel(x) { return x.vehicle ? vLabel(x) : 'Vehicle not set'; }
+  function xRowHtml(x) {
+    var tags = '<span class="tag x">' + esc(x.category || 'expense') + '</span>';
+    if (x.sync !== 'synced') tags += '<span class="tag p">to sync</span>';
+    if (x.needsReview) tags += '<span class="tag rv">check</span>';
+    if (x.hasFile || (x.server && x.server.file)) tags += '<span class="tag">' + (/pdf/.test(x.fileMime || '') ? 'PDF' : 'invoice') + '</span>';
+    var d = parseLocal(x.date) || new Date(x.createdAt || 0);
+    return '<button type="button" class="row xrow" data-openx="' + esc(x.id) + '" style="--c:' + esc(x.vehicle ? vColor(x.vehicle) : '#B0B8C1') + '"><span class="dot"></span><span class="m"><b>' + esc(fdate(d)) + ' · ' + esc(xLabel(x)) + tags + '</b><small>' +
+      esc(x.supplier || (x.sync === 'synced' ? 'Supplier not set' : 'Details read from the invoice when it syncs')) + (x.odometer ? ' · ' + fmtN(x.odometer) + ' km' : '') + '</small></span><span class="r"><b>' + (x.amount ? money(x.amount) : '–') + '</b>Expense</span></button>';
+  }
+
+  async function readXFile(file) {
+    var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    if (isPdf) {
+      if (file.size > X_MAX_BYTES) throw new Error('That PDF is ' + fmtBytes(file.size) + '. The limit is 10 MB.');
+      var data = await file.arrayBuffer(), h = new Uint8Array(data.slice(0, 4));
+      if (!(h[0] === 0x25 && h[1] === 0x50 && h[2] === 0x44 && h[3] === 0x46)) throw new Error('That file is not a PDF');
+      return { data: data, mime: 'application/pdf', name: String(file.name || 'invoice.pdf').slice(0, 80), bytes: data.byteLength };
+    }
+    if (/^image\//.test(file.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(file.name || '')) {
+      var p = await processPhoto(file); p.name = 'invoice-photo.jpg'; return p;
+    }
+    throw new Error('Choose a PDF or a photo');
+  }
+
+  // the expense sheet (add / edit / check)
+  function openExpense(id, opts) {
+    opts = opts || {};
+    var x = id ? S.expenses.filter(function (e) { return e.id === id; })[0] : null;
+    if (id && !x) return;
+    var isNew = !x;
+    S.xf = { id: x ? x.id : uuid(), isNew: isNew, file: null, reading: 0, cands: [], readNote: '' };
+    var e = x || { vehicle: opts.vehicle || '', category: '', date: localIso(new Date()).slice(0, 10), supplier: '', amount: null, odometer: null, notes: '', hubdoc: true };
+    S.xf.vehicle = e.vehicle || ''; S.xf.category = e.category || ''; S.xf.defaultDate = isNew ? e.date : null;
+    if (x && x.vehicleMatch && x.vehicleMatch.indexOf('ambiguous:') === 0) S.xf.cands = x.vehicleMatch.slice(10).split(',');
+    var srv = (x && x.server) || {};
+    var sentHub = srv.hubdocStatus === 'sent' || srv.hubdocStatus === 'sending';
+    var v = function (k) { return e[k] == null ? '' : esc(e[k]); };
+    var active = vehicles().filter(function (q) { return !q.archived; }), old = vehicles().filter(function (q) { return q.archived; });
+    var p = $('sheetPanel');
+    p.innerHTML = '<div class="ph"><h3>' + (isNew ? 'Add expense' : x.needsReview ? 'Check expense' : 'Edit expense') + '</h3><button class="mini" id="shClose">Close</button></div>' +
+      (x && x.needsReview ? '<div class="banner warn">' + (!x.vehicle ? 'Which vehicle is this for? Pick it below, check the details, then tap Save.' : 'These details were read from the invoice. Check them, then tap Save.') + '</div>' : '') +
+      '<div class="card xfile" id="xFileBox"></div>' +
+      '<p class="hint" id="xReadNote"></p>' +
+      '<fieldset><legend>Vehicle</legend><div class="vchips" id="xVeh">' + active.map(function (q) { return '<button type="button" class="vchip" data-xv="' + esc(q.key) + '" style="--c:' + esc(q.color) + '"><span class="dot"></span>' + esc(q.label) + '</button>'; }).join('') + '</div>' +
+      (old.length ? '<select id="xVehOld" aria-label="Older vehicle"><option value="">Older vehicle…</option>' + old.map(function (q) { return '<option value="' + esc(q.key) + '">' + esc(q.label) + '</option>'; }).join('') + '</select>' : '') + '</fieldset>' +
+      '<fieldset><legend>Category</legend><div class="vchips cats" id="xCats">' + XCATS.map(function (c) { return '<button type="button" class="vchip small" data-cat="' + c + '">' + c + '</button>'; }).join('') + '</div></fieldset>' +
+      '<div class="grid2"><div class="field"><label for="x_date">Date</label><input type="date" id="x_date" value="' + v('date') + '"></div>' +
+      '<div class="field"><label for="x_amount">Amount $</label><input id="x_amount" inputmode="decimal" autocomplete="off" value="' + v('amount') + '"></div></div>' +
+      '<div class="field"><label for="x_supplier">Supplier</label><input id="x_supplier" maxlength="80" autocomplete="off" placeholder="e.g. Hervey Bay Toyota" value="' + v('supplier') + '"></div>' +
+      '<div class="field"><label for="x_odo">Odometer (km, optional)</label><input id="x_odo" inputmode="numeric" autocomplete="off" value="' + v('odometer') + '"></div>' +
+      '<div class="field"><label for="x_notes">Notes</label><textarea id="x_notes" rows="2" maxlength="500">' + v('notes') + '</textarea></div>' +
+      '<div class="card hubdoc"><div><b>Send copy to Hubdoc</b><small id="xHubHint"></small></div><label class="switch"><input type="checkbox" id="xHub"' + (e.hubdoc ? ' checked' : '') + (sentHub ? ' disabled' : '') + '><span></span></label></div>' +
+      '<button type="button" class="save" id="xSave">' + (isNew ? 'Save expense' : 'Save') + '</button>' +
+      (isNew ? '' : '<button type="button" class="btn danger wide" id="xDel">Delete expense</button>');
+    $('sheet').classList.remove('hidden');
+    $('shClose').onclick = closeSheet;
+    $('xVeh').onclick = function (ev) { var b = ev.target.closest('[data-xv]'); if (!b) return; S.xf.vehicle = S.xf.vehicle === b.dataset.xv ? '' : b.dataset.xv; if ($('xVehOld')) $('xVehOld').value = ''; renderXChips(); };
+    if ($('xVehOld')) $('xVehOld').onchange = function () { S.xf.vehicle = this.value; renderXChips(); };
+    $('xCats').onclick = function (ev) { var b = ev.target.closest('[data-cat]'); if (!b) return; S.xf.category = S.xf.category === b.dataset.cat ? '' : b.dataset.cat; renderXChips(); };
+    $('x_odo').oninput = function () { this.value = this.value.replace(/[^0-9]/g, ''); };
+    $('xSave').onclick = saveExpense;
+    if ($('xDel')) $('xDel').onclick = deleteExpense;
+    renderXChips(); renderXFile(x);
+  }
+  function renderXChips() {
+    var f = S.xf;
+    document.querySelectorAll('#xVeh [data-xv]').forEach(function (b) { b.classList.toggle('on', b.dataset.xv === f.vehicle); b.classList.toggle('cand', !f.vehicle && f.cands.indexOf(b.dataset.xv) >= 0); });
+    if ($('xVehOld')) { var o = vByKey(f.vehicle); $('xVehOld').value = o && o.archived ? f.vehicle : ''; }
+    document.querySelectorAll('#xCats [data-cat]').forEach(function (b) { b.classList.toggle('on', b.dataset.cat === f.category); });
+  }
+  function renderXFile(x) {
+    var f = S.xf, box = $('xFileBox'), has = !!f.file || !!(x && (x.hasFile || (x.server && x.server.file)));
+    var name = f.file ? f.file.name : x ? (x.fileName || 'Invoice') : '';
+    if (has) {
+      box.innerHTML = '<div class="xf"><span class="ic">' + (/pdf/.test((f.file && f.file.mime) || (x && x.fileMime) || '') ? 'PDF' : 'IMG') + '</span><span class="nm"><b>' + esc(name) + '</b><small>' + (f.file ? fmtBytes(f.file.bytes) + ' · not saved yet' : x.fileSynced ? 'Saved to Google Drive' : 'On this phone, uploads when it syncs') + '</small></span></div>' +
+        '<div class="btnrow"><button type="button" class="mini" id="xView">View</button>' + (f.file || (x && !x.fileSynced && x.sync !== 'synced') ? '<button type="button" class="mini" id="xRemove">Remove</button>' : '') + '</div><div id="xViewer"></div>';
+      $('xView').onclick = function () { viewXFile(x); };
+      if ($('xRemove')) $('xRemove').onclick = function () { f.file = null; f.removed = true; if (x) { x._removeFile = true; } renderXFile(f.removed && x ? Object.assign({}, x, { hasFile: false, server: {} }) : null); };
+    } else {
+      box.innerHTML = '<b>Invoice or receipt</b><p class="hint" style="margin:2px 0 8px">Attach the PDF from Files or a photo. The date, supplier, amount and vehicle are read from it.</p>' +
+        '<div class="btnrow"><button type="button" class="mini acc" id="xPdfBtn">Attach PDF (Files)</button><button type="button" class="mini" id="xPhotoBtn">Photo</button></div>';
+      $('xPdfBtn').onclick = function () { $('xFileInput').click(); };
+      $('xPhotoBtn').onclick = function () { $('xPhotoInput').click(); };
+    }
+    var hub = $('xHub'), srv = (x && x.server) || {};
+    if (srv.hubdocStatus === 'sent') { hub.checked = true; hub.disabled = true; $('xHubHint').textContent = 'Sent to Hubdoc.'; }
+    else if (!has) { hub.checked = false; hub.disabled = true; $('xHubHint').textContent = 'Nothing to send without an invoice.'; }
+    else { hub.disabled = false; if (f.file && f.isNew && !f.hubTouched) hub.checked = true; $('xHubHint').textContent = 'The original file goes to your Hubdoc inbox once.'; }
+    hub.onchange = function () { f.hubTouched = true; };
+    $('xReadNote').textContent = f.readNote || '';
+  }
+  async function viewXFile(x) {
+    var f = S.xf, out = $('xViewer');
+    var show = function (data, mime, name) {
+      if (S.sheetUrl) URL.revokeObjectURL(S.sheetUrl);
+      S.sheetUrl = URL.createObjectURL(new Blob([data], { type: mime }));
+      if (/^image\//.test(mime)) out.innerHTML = '<img class="xprev" src="' + S.sheetUrl + '" alt="Invoice">';
+      else out.innerHTML = '<a class="mini acc openpdf" href="' + S.sheetUrl + '" target="_blank" rel="noopener">Open ' + esc(name || 'PDF') + '</a>';
+    };
+    if (f.file) return show(f.file.data, f.file.mime, f.file.name);
+    var local = x ? await DB.get('photos', x.id) : null;
+    if (local) return show(local.data, local.mime || 'image/jpeg', local.name || x.fileName);
+    if (!BACKEND || !S.token || !navigator.onLine) { out.innerHTML = '<p class="hint">The invoice is in Google Drive. Connect to the internet to view it here.</p>'; return; }
+    out.innerHTML = '<p class="hint">Loading from Google Drive…</p>';
+    try {
+      var r = await api({ action: 'expenseFile', token: S.token, id: x.id }, 90000);
+      if (!r.ok) throw new Error(r.error);
+      show(b64ToAb(r.base64), r.mime, r.name);
+    } catch (err) { out.innerHTML = '<p class="hint">Could not load the invoice (' + esc(err.message) + ').</p>'; }
+  }
+  // online: read the invoice now so the suggested vehicle and details show before saving
+  async function readXNow() {
+    var f = S.xf, file = f.file;
+    if (!file) return;
+    if (!BACKEND || !S.token || !navigator.onLine) { f.readNote = 'Offline: the details and vehicle are read from the invoice when it syncs.'; $('xReadNote').textContent = f.readNote; return; }
+    var my = ++f.reading;
+    f.readNote = 'Reading the invoice…'; $('xReadNote').textContent = f.readNote;
+    try {
+      var r = await api({ action: 'readExpense', token: S.token, file: { base64: abToB64(file.data), mime: file.mime, name: file.name } }, 90000);
+      if (S.xf !== f || my !== f.reading || f.file !== file) return;
+      if (!r.ok) { f.readNote = r.error === 'unknown_action' ? 'Invoice reading is not switched on yet. Fill in the details below.' : 'Could not read the invoice. Fill in the details below.'; $('xReadNote').textContent = f.readNote; return; }
+      var p = r.parsed || {}, got = [];
+      if (p.date && !$('x_date').value || (p.date && f.isNew && $('x_date').value === localIso(new Date()).slice(0, 10))) { $('x_date').value = p.date; got.push('date'); }
+      if (p.supplier && !$('x_supplier').value.trim()) { $('x_supplier').value = p.supplier; got.push('supplier'); }
+      if (p.amount && !num($('x_amount').value)) { $('x_amount').value = Number(p.amount).toFixed(2); got.push('amount'); }
+      if (p.category && !f.category) { f.category = p.category; got.push('category'); }
+      var m = r.match || {}, vnote = '';
+      if (m.vehicle && vByKey(m.vehicle)) {
+        if (!f.vehicle) { f.vehicle = m.vehicle; vnote = ' Vehicle: ' + vByKey(m.vehicle).label + (m.by === 'rego' ? ' (rego on the invoice).' : ' (named on the invoice).'); }
+        else if (f.vehicle !== m.vehicle) vnote = ' The invoice looks like the ' + vByKey(m.vehicle).label + ', not the ' + vByKey(f.vehicle).label + '. Check the vehicle.';
+      } else if (!f.vehicle) {
+        f.cands = (m.candidates || []).filter(function (k) { return vByKey(k); });
+        vnote = f.cands.length ? ' It mentions ' + f.cands.map(function (k) { return vByKey(k).label; }).join(' and ') + '. Pick the vehicle.' : ' Could not tell which vehicle. Pick one.';
+      }
+      f.read = true;
+      f.readNote = (got.length ? 'Read from the invoice: ' + got.join(', ') + '.' : 'Nothing could be read from the invoice.') + vnote;
+      renderXChips(); $('xReadNote').textContent = f.readNote;
+    } catch (err) {
+      if (S.xf === f) { f.readNote = 'Could not read the invoice now. It is read again when it syncs.'; $('xReadNote').textContent = f.readNote; }
+    }
+  }
+  async function onXFile() {
+    var file = this.files && this.files[0]; this.value = '';
+    if (!file || !S.xf) return;
+    try {
+      S.xf.file = await readXFile(file); S.xf.removed = false; S.xf.readNote = '';
+      var x = S.xf.isNew ? null : S.expenses.filter(function (e) { return e.id === S.xf.id; })[0];
+      renderXFile(x); readXNow();
+    } catch (err) { toast(err.message, 4000); }
+  }
+  async function saveExpense() {
+    var f = S.xf, btn = $('xSave');
+    var x = f.isNew ? null : S.expenses.filter(function (e) { return e.id === f.id; })[0];
+    var hasFile = !!f.file || !!(x && !x._removeFile && (x.hasFile || (x.server && x.server.file)));
+    var d = { date: $('x_date').value || '', supplier: $('x_supplier').value.trim(), amount: num($('x_amount').value), odometer: num($('x_odo').value), notes: $('x_notes').value.trim() };
+    var waitRead = hasFile && f.file && !f.read;   // details come from the invoice after sync
+    if (waitRead && f.isNew && d.date === f.defaultDate) d.date = '';   // let the invoice date win
+    if (!f.vehicle && !waitRead) { toast('Pick the vehicle'); return; }
+    if (!waitRead || !hasFile) {
+      if (!f.category) { toast('Pick a category'); return; }
+      if (!d.amount) { toast('Enter the amount'); $('x_amount').focus(); return; }
+      if (!d.date) { toast('Enter the date'); return; }
+    }
+    if (d.amount != null && (d.amount <= 0 || d.amount > 500000)) { toast('Check the amount'); return; }
+    btn.disabled = true;
+    try {
+      var now = Date.now();
+      var v = vByKey(f.vehicle);
+      var e = Object.assign(x || { id: f.id, createdAt: now, rev: 0, deleted: false, hasFile: false, fileSynced: false, server: {} }, d, {
+        vehicle: f.vehicle, vehicleLabel: v ? v.label : '', category: f.category, hubdoc: hasFile && $('xHub').checked,
+        updatedAt: now, sync: 'pending', needsReview: false
+      });
+      e.rev = (e.rev || 0) + 1;
+      if (!e.vehicle && f.cands.length) e.vehicleMatch = 'ambiguous:' + f.cands.join(','); else if (e.vehicle) e.vehicleMatch = e.vehicleMatch || '';
+      if (f.file) {
+        await DB.put('photos', { id: e.id, savedAt: now, data: f.file.data, mime: f.file.mime, name: f.file.name, w: f.file.w, h: f.file.h, bytes: f.file.bytes });
+        e.hasFile = true; e.fileSynced = false; e.fileMime = f.file.mime; e.fileName = f.file.name;
+      }
+      if (x && x._removeFile && !f.file) { e.hasFile = false; e.fileSynced = false; e.hubdoc = false; await DB.del('photos', e.id); }
+      delete e._removeFile; delete e._d; delete e._x; delete e.syncError;
+      await DB.put('expenses', e);
+      if (f.isNew) S.expenses.push(e);
+      requestPersist();
+      closeSheet();
+      toast('Expense saved. ' + (BACKEND && S.token && navigator.onLine ? 'Syncing…' : 'Kept on this phone until it can sync.'), 3000);
+      renderStatus(); renderHomeBanners(); if (S.screen === 'history') renderHistory();
+      syncSoon();
+    } catch (err) { toast('Could not save: ' + err.message, 5000); }
+    finally { btn.disabled = false; }
+  }
+  async function deleteExpense() {
+    var x = S.expenses.filter(function (e) { return e.id === S.xf.id; })[0];
+    if (!x || !confirm('Delete this expense? The invoice stays in Google Drive.')) return;
+    x.deleted = true; x.updatedAt = Date.now(); x.rev = (x.rev || 0) + 1; x.sync = 'pending';
+    delete x._d; delete x._x;
+    await DB.put('expenses', x);
+    closeSheet(); toast('Expense deleted'); renderStatus(); renderHomeBanners(); if (S.screen === 'history') renderHistory(); syncSoon();
+  }
+
+  var XFIELDS = ['vehicle', 'vehicleLabel', 'category', 'date', 'supplier', 'amount'];
+  function xServerInfo(s) { return { hubdocStatus: s.hubdocStatus || '', ocrStatus: s.ocrStatus || '', file: !!s.fileId }; }
+  function xToServer(x) {
+    var o = {}; ['id', 'createdAt', 'updatedAt', 'deleted', 'vehicle', 'vehicleLabel', 'category', 'date', 'supplier', 'amount', 'odometer', 'notes', 'hubdoc', 'needsReview'].forEach(function (k) { o[k] = x[k]; });
+    return o;
+  }
+  async function pushExpense(x) {
+    var sentRev = x.rev, file = null;
+    if (x.hasFile && !x.fileSynced && !x.deleted) {
+      var p = await DB.get('photos', x.id);
+      if (p) file = { base64: abToB64(p.data), mime: p.mime || 'image/jpeg', name: p.name || x.fileName || '' };
+    }
+    var res = await api({ action: 'saveExpense', token: S.token, expense: xToServer(x), file: file }, file ? 180000 : 30000);
+    if (!res.ok) {
+      if (res.error === 'unauthorized') { var u = new Error('This phone is no longer linked'); u.unauth = true; throw u; }
+      if (res.retry || res.error === 'server_error' || res.error === 'unknown_action') throw new Error(res.message || (res.error === 'unknown_action' ? 'Expenses need the updated Google script' : 'Google was busy, will retry'));
+      var bad = await DB.get('expenses', x.id); bad.syncError = res.error; await DB.put('expenses', bad); return;
+    }
+    var cur = await DB.get('expenses', x.id), s = res.expense || {};
+    if (!cur) return;
+    cur.server = xServerInfo(s);
+    if (res.fileSaved) { cur.fileSynced = true; cur.fileMime = s.fileMime || cur.fileMime; cur.fileName = s.fileName || cur.fileName; }
+    cur.vehicleMatch = s.vehicleMatch || '';
+    if (Number(s.updatedAt) > Number(cur.updatedAt)) {
+      XFIELDS.concat(['odometer', 'notes', 'hubdoc', 'deleted']).forEach(function (k) { cur[k] = s[k]; });
+      cur.updatedAt = Number(s.updatedAt);
+    } else {
+      var filled = false;
+      XFIELDS.forEach(function (k) { if (blank(cur[k]) && !blank(s[k])) { cur[k] = s[k]; filled = true; } });
+      if ((filled || !cur.vehicle) && s.needsReview) cur.needsReview = true;
+    }
+    if (cur.rev === sentRev) { cur.sync = 'synced'; cur.syncedAt = Date.now(); }
+    delete cur.syncError;
+    await DB.put('expenses', cur);
+    if (cur.deleted && cur.sync === 'synced') await DB.del('photos', cur.id);
+  }
+  async function pullExpenses() {
+    var res = await api({ action: 'listExpenses', token: S.token, since: S.lastPullX || '' }, 45000);
+    if (!res.ok) { if (res.error === 'unknown_action') return; if (res.error === 'unauthorized') { var u = new Error('This phone is no longer linked'); u.unauth = true; throw u; } throw new Error(res.error); }
+    for (var i = 0; i < res.expenses.length; i++) {
+      var s = res.expenses[i], cur = await DB.get('expenses', s.id);
+      if (cur && cur.sync !== 'synced') continue;
+      if (cur && Number(cur.updatedAt) > Number(s.updatedAt)) continue;
+      var n = Object.assign(cur || { rev: 1, hasFile: !!s.fileId, fileSynced: true }, {
+        id: s.id, createdAt: Number(s.createdAt) || Date.now(), updatedAt: Number(s.updatedAt) || 0, deleted: !!s.deleted, vehicle: s.vehicle, vehicleLabel: s.vehicleLabel,
+        category: s.category, date: s.date, supplier: s.supplier, amount: s.amount, odometer: s.odometer, notes: s.notes, hubdoc: !!s.hubdoc, needsReview: !!s.needsReview,
+        vehicleMatch: s.vehicleMatch || '', fileMime: s.fileMime || '', fileName: s.fileName || '', server: xServerInfo(s), sync: 'synced'
+      });
+      if (s.fileId) { n.hasFile = true; n.fileSynced = true; }
+      await DB.put('expenses', n);
+    }
+    S.lastPullX = res.serverTime || ''; await DB.setMeta('lastPullX', S.lastPullX);
+  }
+
   // ------------------------------------------------------------------ boot
   async function boot() {
     try { await DB.open(); } catch (err) { document.body.insertAdjacentHTML('afterbegin', '<div class="banner warn">This browser blocked storage, so the app cannot save offline. Open it in Safari (not private browsing).</div>'); return; }
@@ -879,11 +1188,13 @@
     S.history = (await DB.meta('history')) || [];
     S.lastSync = await DB.meta('lastSync');
     S.lastPull = (await DB.meta('lastPull')) || '';
+    S.lastPullX = (await DB.meta('lastPullX')) || '';
     S.form = newForm();
     renderHeader(); wireHome(); wireSettings(); resetHome();
     document.querySelectorAll('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
     ['hRange', 'hVeh', 'hFrom', 'hTo'].forEach(function (id) { $(id).addEventListener('change', function () { S.histLimit = 40; renderHistory(); }); });
-    $('histBody').addEventListener('click', function (ev) { var b = ev.target.closest('[data-open]'); if (b) openEntry(b.dataset.open); });
+    $('histBody').addEventListener('click', function (ev) { var x = ev.target.closest('[data-openx]'); if (x) { openExpense(x.dataset.openx); return; } var b = ev.target.closest('[data-open]'); if (b) openEntry(b.dataset.open); });
+    $('addExpLink').addEventListener('click', function () { openExpense(null, { vehicle: S.form.vehicle || '' }); });
     $('sheet').addEventListener('click', function (ev) { if (ev.target === $('sheet')) closeSheet(); });
     renderStatus(); renderHomeBanners();
     window.addEventListener('online', function () { renderStatus(); syncSoon(); });
@@ -897,7 +1208,7 @@
     if (S.entries.length) requestPersist();
     prunePhotos().catch(function () {});
     syncNow(false);
-    window.__aoraFuel = { S: S, syncNow: syncNow, DB: DB, allFills: allFills, stats: stats }; // for testing
+    window.__aoraFuel = { S: S, syncNow: syncNow, DB: DB, allFills: allFills, stats: stats, openExpense: openExpense }; // for testing
   }
   boot();
 })();

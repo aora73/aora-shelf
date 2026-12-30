@@ -155,3 +155,20 @@ table.tow th:first-child,table.tow td:first-child{text-align:left}
 .nf.on .box:after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid var(--orange);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .fillrow .hint{margin:0}
 .tag.nfl{background:#FDEFD9;color:#8A5A00}
+/* vehicle expenses */
+.linkbtn{display:block;margin:10px auto 0;background:none;border:0;color:var(--navy);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.mini.acc{background:var(--orange,#D24628);border-color:var(--orange,#D24628);color:#fff}
+.tag.x{background:#E8EEF6;color:var(--navy)}
+.xrow .r{color:var(--muted)}
+.vchip.cand{outline:2.5px dashed var(--orange,#D24628);outline-offset:2px}
+.xfile .xf{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.xfile .xf .ic{flex:none;width:42px;height:42px;border-radius:10px;background:var(--navy);color:#fff;font-weight:900;font-size:12px;display:grid;place-items:center}
+.xfile .xf .nm{min-width:0}.xfile .xf .nm b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xfile .xf small{color:var(--muted);font-size:12px}
+.xprev{width:100%;border-radius:10px;margin-top:8px}
+.openpdf{display:inline-block;margin-top:8px;padding:8px 14px;text-decoration:none}
+.btn.wide{display:block;width:100%;margin-top:10px}
+.vmatch{margin:0 0 8px 22px;font-size:13px}
+.vmatch summary{color:var(--muted);font-weight:700;cursor:pointer;padding:2px 0 6px}
+.sumgrid .wide{grid-column:1 / -1}
+#xVehOld{display:block;margin-top:8px;border:1.5px solid #C9D2DC;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--navy)}
