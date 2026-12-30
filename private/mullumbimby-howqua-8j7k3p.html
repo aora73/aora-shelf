@@ -266,6 +266,45 @@ td a.tel { white-space: nowrap; }
   table.overview { font-size: 11.5px; }
 }
 .nobr { white-space: nowrap; }
+
+.opt-input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+.optnav { display: flex; gap: 10px; margin: 12px 0 6px; }
+.optnav label { flex: 1 1 0; cursor: pointer; border: 2px solid var(--navy); border-radius: 5px; padding: 9px 12px; font-weight: bold; color: var(--navy); background: #fff; text-align: center; line-height: 1.3; }
+.optnav label small { display: block; font-weight: normal; font-size: 12px; color: var(--grey); }
+.optnav label.lb-b { border-color: #1F6B4A; color: #1F6B4A; }
+#opt-a:checked ~ .optnav label.lb-a { background: var(--navy); color: #fff; }
+#opt-a:checked ~ .optnav label.lb-a small { color: #D7E2EE; }
+#opt-b:checked ~ .optnav label.lb-b { background: #1F6B4A; color: #fff; }
+#opt-b:checked ~ .optnav label.lb-b small { color: #DDF0E6; }
+#opt-a:checked ~ .opt-b, #opt-b:checked ~ .opt-a { display: none; }
+.opt-input:focus-visible ~ .optnav label { outline: 3px solid var(--gold); }
+.optband { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 5px; color: #fff; margin: 14px 0 6px; }
+.optband .tag { font-size: 12px; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; background: rgba(255,255,255,.18); padding: 3px 9px; border-radius: 3px; white-space: nowrap; }
+.optband .ttl { font-size: 19px; font-weight: bold; line-height: 1.2; }
+.optband .sub2 { font-size: 12.5px; opacity: .92; }
+.band-a { background: var(--navy); border-bottom: 4px solid var(--terra); }
+.band-b { background: #1F6B4A; border-bottom: 4px solid #E5B94C; }
+.opt-b h2 .leg { color: #1F6B4A; }
+.opt-b .card { border-top-color: #1F6B4A; }
+.cmp th.oa { background: var(--navy); }
+.cmp th.ob { background: #1F6B4A; }
+.shared { background: #EEF3F8; border-left: 4px solid var(--navy); padding: 8px 12px; border-radius: 0 4px 4px 0; font-size: 13px; margin: 10px 0; }
+@media (max-width: 720px) {
+  .optnav { flex-direction: column; gap: 7px; }
+  .optband { flex-wrap: wrap; }
+  .optband .ttl { font-size: 17px; }
+  table.cmp { font-size: 11.5px; }
+}
+@media print {
+  .optnav, .opt-input { display: none !important; }
+  .opt-a, .opt-b { display: block !important; }
+  .opt-b { break-before: auto; }
+  .optband { padding: 6px 10px; margin: 6px 0 4px; }
+  .optband .ttl { font-size: 13px; }
+  .optband .sub2 { font-size: 8.5px; }
+  .optband .tag { font-size: 8px; }
+  .shared { padding: 4px 8px; font-size: 8.6px; margin: 5px 0; }
+}
 </style>
 </head>
 <body>
@@ -287,9 +326,9 @@ td a.tel { white-space: nowrap; }
   </div>
 
   <div class="cover-tag"><span class="private-tag">Private · Link only</span></div>
-  <h1>Mullumbimby to Howqua Valley<span class="vfs">3-Day Road Trip Plan · 08/01/2027 – 10/01/2027</span></h1>
-  <p class="sub">Mullumbimby · Lake Macquarie · Helensburgh (friend drop-off) · Yackandandah · Mansfield · Howqua Valley Holiday Park</p>
-  <p class="rec">Prepared 28/12/2026 · Private link-only itinerary · All times AEDT</p>
+  <h1>Mullumbimby to Howqua Valley<span class="vfs">3-Day Road Trip Plan · Two Options · 08/01/2027 – 10/01/2027</span></h1>
+  <p class="sub">Mullumbimby · Lake Macquarie · Helensburgh (friend drop-off) · Night 2 in Yackandandah (Option A) or Canberra (Option B) · Mansfield · Howqua Valley Holiday Park</p>
+  <p class="rec">Prepared 28/12/2026 · Updated 30/12/2026 with two Night 2 options and corrected weekdays · Private link-only itinerary · All times AEDT</p>
   <hr class="rule">
 
   <div class="hero">
@@ -300,32 +339,48 @@ td a.tel { white-space: nowrap; }
   </div>
 
   <div class="qf">
-    <div><b>Trip</b>~1,525 km · ~16.5–17.5 hrs driving over 3 days · travelling light, no caravan</div>
-    <div><b>Arrive By</b>Howqua Valley Holiday Park by <strong>3:00 PM AEDT, Sat 10/01/2027</strong></div>
-    <div><b>Overnights</b>Night 1: Lake Macquarie NSW (Thu 08/01) · Night 2: Yackandandah VIC (Fri 09/01)</div>
+    <div><b>Trip</b>Option A ~1,525 km · Option B ~1,600 km · 3 days · travelling light, no caravan</div>
+    <div><b>Arrive By</b>Howqua Valley Holiday Park by <strong>3:00 PM AEDT, Sun 10/01/2027</strong></div>
+    <div><b>Overnights</b>Night 1: Lake Macquarie NSW (Fri 08/01) · Night 2: Yackandandah VIC (Option A) or Canberra ACT (Option B), Sat 09/01</div>
     <div><b>Time Zone</b>All times AEDT (UTC+11) — 1 hour ahead of Queensland time</div>
   </div>
 
-  <h2><span class="leg">Overview</span>Day-by-Day Route</h2>
+
+  <h2><span class="leg">Choose Your Route</span>Option A vs Option B</h2>
+  <div class="tablewrap">
+  <table class="cmp">
+    <colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup>
+    <thead><tr><th></th><th class="oa">Option A · Night 2 in Yackandandah</th><th class="ob">Option B · Night 2 in Canberra</th></tr></thead>
+    <tbody>
+      <tr><td class="loc">Day 1 · Fri 08/01</td><td>Mullumbimby → Lake Macquarie (~620 km) — same for both options</td><td>Mullumbimby → Lake Macquarie (~620 km) — same for both options</td></tr>
+      <tr><td class="loc">Day 2 · Sat 09/01</td><td>Lake Macquarie → Helensburgh → Yackandandah<br>~740 km · ~8 hrs + stops · arrive ~6:00–6:30 PM</td><td>Lake Macquarie → Helensburgh → Canberra<br>~440 km · ~5 hrs · arrive ~3:15 PM, afternoon free</td></tr>
+      <tr><td class="loc">Day 3 · Sun 10/01</td><td>Yackandandah → Mansfield (shop) → Howqua Valley<br>~180 km · ~2 hrs 15 min · relaxed 9:00–9:30 AM start</td><td>Canberra → Gundagai → Albury/Wodonga → Benalla → Mansfield → Howqua Valley<br>~535 km · ~6 hrs · 7:00 AM start</td></tr>
+      <tr><td class="loc">Total</td><td>~1,525 km</td><td>~1,600 km (about 60–70 km more than Option A)</td></tr>
+      <tr><td class="loc">Best if…</td><td>You want the shorter Sunday and a relaxed morning before Mansfield.</td><td>You want the shorter Saturday, a free Saturday afternoon, and can do the big shop in Canberra.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2><span class="leg">Overview · Option A</span>Day-by-Day Route (Night 2 in Yackandandah)</h2>
   <div class="tablewrap">
   <table class="timeline overview">
     <colgroup><col style="width:17%"><col style="width:31%"><col style="width:20%"><col style="width:32%"></colgroup>
     <thead><tr><th>Day</th><th>Route</th><th>Distance / driving</th><th>Overnight / arrival</th></tr></thead>
     <tbody>
-      <tr><td class="loc">Day 1<small>Thu<br><span class="nobr">08/01/2027</span></small></td><td>Mullumbimby NSW → Lake Macquarie NSW, straight down the M1 / Pacific Highway</td><td>~620 km<br>~6.5–7 hrs + stops</td><td>Lake Macquarie — stages a clean run past Sydney after Friday morning peak</td></tr>
-      <tr><td class="loc">Day 2<small>Fri<br><span class="nobr">09/01/2027</span></small></td><td>Lake Macquarie → Helensburgh (friend drop-off) → Yackandandah VIC, via the western Sydney motorway ring and the Hume</td><td>~740 km<br>~8 hrs + stops</td><td>Yackandandah — arrive ~6:00–6:30 PM AEDT</td></tr>
-      <tr><td class="loc">Day 3<small>Sat<br><span class="nobr">10/01/2027</span></small></td><td>Yackandandah → Mansfield (shop) → Howqua Valley Holiday Park, via Myrtleford and Whitfield (C521)</td><td>~180 km<br>~2 hrs 15 min</td><td>Howqua Valley Holiday Park — arrive ~2:30 PM AEDT, ahead of 3:00 PM</td></tr>
+      <tr><td class="loc">Day 1<small>Fri<br><span class="nobr">08/01/2027</span></small></td><td>Mullumbimby NSW → Lake Macquarie NSW, straight down the M1 / Pacific Highway</td><td>~620 km<br>~6.5–7 hrs + stops</td><td>Lake Macquarie — stages a clean run past Sydney on Saturday morning</td></tr>
+      <tr><td class="loc">Day 2<small>Sat<br><span class="nobr">09/01/2027</span></small></td><td>Lake Macquarie → Helensburgh (friend drop-off) → Yackandandah VIC, via the western Sydney motorway ring and the Hume</td><td>~740 km<br>~8 hrs + stops</td><td>Yackandandah — arrive ~6:00–6:30 PM AEDT</td></tr>
+      <tr><td class="loc">Day 3<small>Sun<br><span class="nobr">10/01/2027</span></small></td><td>Yackandandah → Mansfield (shop) → Howqua Valley Holiday Park, via Myrtleford and Whitfield (C521)</td><td>~180 km<br>~2 hrs 15 min</td><td>Howqua Valley Holiday Park — arrive ~2:30 PM AEDT, ahead of 3:00 PM</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h2><span class="leg">Day 1 · Thursday 08/01/2027</span>Mullumbimby NSW → Lake Macquarie NSW</h2>
+  <h2><span class="leg">Day 1 · Friday 08/01/2027</span>Mullumbimby NSW → Lake Macquarie NSW</h2>
   <div class="two">
     <div>
       <ul class="clean">
         <li><strong>~620 km, ~6.5–7 hrs driving</strong> plus fuel and rest stops.</li>
         <li>Straight down the <strong>M1 / Pacific Highway</strong> to Lake Macquarie.</li>
-        <li>Stopping at Lake Macquarie sets up a clean run past Sydney <strong>after Friday morning peak</strong>.</li>
+        <li>Stopping at Lake Macquarie sets up a clean run past Sydney <strong>on Saturday morning</strong>.</li>
       </ul>
     </div>
     <div>
@@ -333,14 +388,42 @@ td a.tel { white-space: nowrap; }
     </div>
   </div>
 
-  <h2><span class="leg">Day 2 · Friday 09/01/2027</span>Lake Macquarie → Helensburgh → Yackandandah VIC</h2>
+  <div class="shared"><strong>Day 1 and Night 1 (Lake Macquarie) are the same for both options.</strong> The two options split on Saturday morning when you leave Lake Macquarie.</div>
+
+  <h2><span class="leg">Shared · Night 1 · Friday 08/01/2027</span>Lake Macquarie Accommodation (Both Options)</h2>
+  <p class="small">Motel and cabin options around Lake Macquarie. January is NSW school-holiday peak, so book ahead. Rates change daily — check direct for peak January rates.</p>
+  <div class="tablewrap">
+  <table class="acc">
+    <colgroup><col style="width:24%"><col style="width:12%"><col style="width:24%"><col style="width:16%"><col style="width:24%"></colgroup>
+    <thead><tr><th>Property</th><th>Type</th><th>Address</th><th>Phone</th><th>Practical notes</th></tr></thead>
+    <tbody>
+      <tr><td class="loc"><a href="https://www.catalinamotel.com.au/" target="_blank" rel="noopener">Catalina Motel Lake Macquarie</a></td><td data-label="Type">Motel</td><td data-label="Address">211 Awaba Rd, Toronto NSW 2283</td><td data-label="Phone"><a class="tel" href="tel:0249594833">(02) 4959 4833</a></td><td data-label="Practical notes">West Lake Macquarie, about 5 minutes’ drive from the M1. Free on-site parking, pool and BBQ. Check direct / peak Jan rates.</td></tr>
+      <tr><td class="loc"><a href="https://www.bayhotelbonnellsbay.com.au/accommodation" target="_blank" rel="noopener">Bay Hotel Motel</a></td><td data-label="Type">Pub motel</td><td data-label="Address">320 Fishery Point Rd, Bonnells Bay NSW 2264</td><td data-label="Phone"><a class="tel" href="tel:0249733177">(02) 4973 3177</a></td><td data-label="Practical notes">Southern Lake Macquarie near Morisset, the furthest south of these options. Off-street parking, bistro, bar and pool on site. Check direct / peak Jan rates.</td></tr>
+      <tr><td class="loc"><a href="https://www.blackswanmotel.com.au/" target="_blank" rel="noopener">Black Swan Waterfront Motel</a></td><td data-label="Type">Motel</td><td data-label="Address">137 Bowman St, Swansea NSW 2281</td><td data-label="Phone"><a class="tel" href="tel:0416579234">0416 579 234</a></td><td data-label="Practical notes">Eastern shore, waterfront on the lake; walk to shops, cafes and Swansea RSL. Short detour off the M1 to the east side. Check direct / peak Jan rates.</td></tr>
+      <tr><td class="loc"><a href="https://lakemacholidayparks.com.au/swansea-lakeside-caravan-park/" target="_blank" rel="noopener">Swansea Lakeside Holiday Park</a></td><td data-label="Type">Cabin</td><td data-label="Address">1 Dobinson Dr, Swansea NSW 2281</td><td data-label="Phone"><a class="tel" href="tel:1800626438">1800 626 438</a></td><td data-label="Practical notes">Self-contained cabins and villas on the lake, about a 5-minute walk to shops and cafes. Eastern shore, short detour off the M1. Check direct / peak Jan rates.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+
+  <input class="opt-input" type="radio" name="tripopt" id="opt-a" checked>
+  <input class="opt-input" type="radio" name="tripopt" id="opt-b">
+  <div class="optnav">
+    <label class="lb-a" for="opt-a">Option A · Yackandandah<small>Night 2 in Yackandandah · ~1,525 km</small></label>
+    <label class="lb-b" for="opt-b">Option B · Canberra<small>Night 2 in Canberra · ~1,600 km</small></label>
+  </div>
+
+  <div class="opt-a">
+  <div class="optband band-a"><span class="tag">Option A</span><div><div class="ttl">Night 2 in Yackandandah</div><div class="sub2">~1,525 km total · longer Saturday, shorter and relaxed Sunday</div></div></div>
+
+  <h2><span class="leg">Option A · Day 2 · Saturday 09/01/2027</span>Lake Macquarie → Helensburgh → Yackandandah VIC</h2>
   <div class="tablewrap">
   <table class="timeline">
     <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
     <thead><tr><th>Time (AEDT)</th><th>Plan</th></tr></thead>
     <tbody>
       <tr><td class="time">8:30–8:45 AM</td><td>Depart Lake Macquarie.</td></tr>
-      <tr><td class="time">9:45–10:00 AM</td><td>Reach Wahroonga / NorthConnex, after Sydney morning peak (7:00–9:30 AM).</td></tr>
+      <tr><td class="time">9:45–10:00 AM</td><td>Reach Wahroonga / NorthConnex on Saturday (no weekday commuter peak).</td></tr>
       <tr><td class="time">~10:45–11:00 AM</td><td>Arrive <strong>Helensburgh</strong> (~180 km, ~2 hrs 15 min from Lake Macquarie) for the friend drop-off and an early lunch or coffee.</td></tr>
       <tr><td class="time">~11:45 AM–12:00 PM</td><td>Depart Helensburgh via <strong>M1 → Picton Rd (B88) → Hume Hwy (M31)</strong> south — no return to Sydney.</td></tr>
       <tr><td class="time">~6:00–6:30 PM</td><td>Arrive <strong>Yackandandah</strong> (~560 km, ~5 hrs 45 min driving + ~45 min fuel/stretch stops). Plenty of January daylight left.</td></tr>
@@ -352,7 +435,7 @@ td a.tel { white-space: nowrap; }
     <strong>Sydney bypass route (to Helensburgh):</strong> M1 → <strong>NorthConnex → M2 → M7 Westlink → M31 Hume Mwy → Appin Rd (B69) → M1 Princes Mwy → Helensburgh</strong>. This avoids the inner Sydney CBD, the Harbour Bridge and Princes Hwy traffic lights. <strong>Tolls apply</strong> — make sure the e-tag / Linkt account is active. Leaving Helensburgh, Picton Rd takes you straight back to the Hume.
   </div>
 
-  <div class="keep"><h2><span class="leg">Day 3 · Saturday 10/01/2027</span>Yackandandah → Mansfield (Shop) → Howqua Valley</h2>
+  <div class="keep"><h2><span class="leg">Option A · Day 3 · Sunday 10/01/2027</span>Yackandandah → Mansfield (Shop) → Howqua Valley</h2>
   <div class="tablewrap">
   <table class="timeline">
     <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
@@ -370,15 +453,15 @@ td a.tel { white-space: nowrap; }
 
   <div class="two">
     <div class="card">
-      <div class="hd"><h3>Mansfield Shopping</h3><span class="area">Saturday</span></div>
+      <div class="hd"><h3>Mansfield Shopping</h3><span class="area">Sunday</span></div>
       <ul class="clean">
-        <li><strong>Marks Supa IGA</strong> — 47 High St, Mansfield · (03) 5775 2014 · open 8:00 AM – 8:00 PM Saturday</li>
-        <li><strong>FoodWorks Mansfield</strong> — 119 High St, Mansfield · open 8:00 AM – 8:00 PM Saturday</li>
+        <li><strong>Marks Supa IGA</strong> — 47 High St, Mansfield · (03) 5775 2014 · open 8:00 AM – 8:00 PM Sunday</li>
+        <li><strong>FoodWorks Mansfield</strong> — 119 High St, Mansfield · open 7:30 AM – 8:00 PM Sunday</li>
         <li><strong>No Coles or Woolworths in Mansfield.</strong> For a major supermarket shop, <strong>Wodonga</strong>, <strong>Wangaratta</strong> or <strong>Benalla</strong> (Woolworths open 7:00 AM – 10:00 PM) are along or near the route.</li>
       </ul>
     </div>
     <div class="card">
-      <div class="hd"><h3>Arrival Checklist</h3><span class="area">By 3:00 PM Sat</span></div>
+      <div class="hd"><h3>Arrival Checklist</h3><span class="area">By 3:00 PM Sun</span></div>
       <ul class="check">
         <li>Fuel up and buy ice in Mansfield</li>
         <li>Groceries and supplies for the stay</li>
@@ -386,26 +469,11 @@ td a.tel { white-space: nowrap; }
         <li>Phone ahead to confirm office hours and check-in</li>
       </ul>
       <p class="small"><strong>Howqua Valley Holiday Park</strong><br>2740 Mansfield-Woods Point Rd, Howqua Inlet VIC 3723<br>Phone <a class="tel" href="tel:0357773588">(03) 5777 3588</a> · <a href="https://www.howquavalleyresort.com.au/" target="_blank" rel="noopener">howquavalleyresort.com.au</a></p>
-      <p class="small">The park’s website lists office hours of 8:30 AM – 2:00 PM with extended hours in December and January, while its contact page shows different off-peak hours — call to confirm Saturday 10/01 arrangements.</p>
+      <p class="small">The park’s website lists office hours of 8:30 AM – 2:00 PM with extended hours in December and January, while its contact page shows different off-peak hours — call to confirm Sunday 10/01 arrangements.</p>
     </div>
   </div>
 
-  <h2><span class="leg">Night 1 · Thursday 08/01/2027</span>Lake Macquarie Accommodation</h2>
-  <p class="small">Motel and cabin options around Lake Macquarie. January is NSW school-holiday peak, so book ahead. Rates change daily — check direct for peak January rates.</p>
-  <div class="tablewrap">
-  <table class="acc">
-    <colgroup><col style="width:24%"><col style="width:12%"><col style="width:24%"><col style="width:16%"><col style="width:24%"></colgroup>
-    <thead><tr><th>Property</th><th>Type</th><th>Address</th><th>Phone</th><th>Practical notes</th></tr></thead>
-    <tbody>
-      <tr><td class="loc"><a href="https://www.catalinamotel.com.au/" target="_blank" rel="noopener">Catalina Motel Lake Macquarie</a></td><td data-label="Type">Motel</td><td data-label="Address">211 Awaba Rd, Toronto NSW 2283</td><td data-label="Phone"><a class="tel" href="tel:0249594833">(02) 4959 4833</a></td><td data-label="Practical notes">West Lake Macquarie, about 5 minutes’ drive from the M1. Free on-site parking, pool and BBQ. Check direct / peak Jan rates.</td></tr>
-      <tr><td class="loc"><a href="https://www.bayhotelbonnellsbay.com.au/accommodation" target="_blank" rel="noopener">Bay Hotel Motel</a></td><td data-label="Type">Pub motel</td><td data-label="Address">320 Fishery Point Rd, Bonnells Bay NSW 2264</td><td data-label="Phone"><a class="tel" href="tel:0249733177">(02) 4973 3177</a></td><td data-label="Practical notes">Southern Lake Macquarie near Morisset, the furthest south of these options. Off-street parking, bistro, bar and pool on site. Check direct / peak Jan rates.</td></tr>
-      <tr><td class="loc"><a href="https://www.blackswanmotel.com.au/" target="_blank" rel="noopener">Black Swan Waterfront Motel</a></td><td data-label="Type">Motel</td><td data-label="Address">137 Bowman St, Swansea NSW 2281</td><td data-label="Phone"><a class="tel" href="tel:0416579234">0416 579 234</a></td><td data-label="Practical notes">Eastern shore, waterfront on the lake; walk to shops, cafes and Swansea RSL. Short detour off the M1 to the east side. Check direct / peak Jan rates.</td></tr>
-      <tr><td class="loc"><a href="https://lakemacholidayparks.com.au/swansea-lakeside-caravan-park/" target="_blank" rel="noopener">Swansea Lakeside Holiday Park</a></td><td data-label="Type">Cabin</td><td data-label="Address">1 Dobinson Dr, Swansea NSW 2281</td><td data-label="Phone"><a class="tel" href="tel:1800626438">1800 626 438</a></td><td data-label="Practical notes">Self-contained cabins and villas on the lake, about a 5-minute walk to shops and cafes. Eastern shore, short detour off the M1. Check direct / peak Jan rates.</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <h2><span class="leg">Night 2 · Friday 09/01/2027</span>Yackandandah Accommodation</h2>
+  <h2><span class="leg">Option A · Night 2 · Saturday 09/01/2027</span>Yackandandah Accommodation</h2>
   <p class="small">Yackandandah is a small town, so January options can book out. A Beechworth backup (about 25 km / 20–25 min away) is included.</p>
   <div class="tablewrap">
   <table class="acc">
@@ -422,7 +490,65 @@ td a.tel { white-space: nowrap; }
 
   <div class="tip keep"><strong>Pub rooms:</strong> The Yackandandah Hotel (“The Yack”, 1 High St) reopened in 2025 and has flagged upstairs accommodation, but open guest rooms could not be confirmed — check before relying on it. The Star Hotel on High St is a pub and music venue; guest rooms were not confirmed.</div>
 
-  <p class="note">Private trip plan · prepared 28/12/2026 · Accommodation details checked 28/12/2026; confirm availability, rates and hours directly before booking. Drive times are estimates and vary with traffic and stops.</p>
+  </div>
+
+  <div class="opt-b">
+  <div class="optband band-b"><span class="tag">Option B</span><div><div class="ttl">Night 2 in Canberra</div><div class="sub2">~1,600 km total · shorter Saturday with the afternoon free, longer Sunday starting at 7:00 AM</div></div></div>
+
+  <h2><span class="leg">Option B · Day 2 · Saturday 09/01/2027</span>Lake Macquarie → Helensburgh → Canberra ACT</h2>
+  <p class="small">~440 km · ~5 hrs driving, including a short stop.</p>
+  <div class="tablewrap">
+  <table class="timeline">
+    <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+    <thead><tr><th>Time (AEDT)</th><th>Plan</th></tr></thead>
+    <tbody>
+      <tr><td class="time">8:30 AM</td><td>Depart Lake Macquarie, using the same Sydney bypass as Option A: M1 → NorthConnex → M2 → M7 → M31 Hume → Appin Rd (B69) → Helensburgh (tolls apply).</td></tr>
+      <tr><td class="time">~10:45 AM</td><td>Arrive <strong>Helensburgh</strong> for the friend drop-off.</td></tr>
+      <tr><td class="time">12:00 PM</td><td>Depart Helensburgh via <strong>Picton Rd, the Hume Hwy and the Federal Hwy</strong> to Canberra.</td></tr>
+      <tr><td class="time">~3:15 PM</td><td>Arrive <strong>Canberra</strong>. The rest of the afternoon is free.</td></tr>
+      <tr><td class="time">Afternoon</td><td>Free time in Canberra. <strong>Tip:</strong> do the big shop in Canberra on Saturday afternoon, so Sunday’s Mansfield stop can be a quick top-up and refuel.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2><span class="leg">Option B · Day 3 · Sunday 10/01/2027</span>Canberra → Mansfield (Shop) → Howqua Valley</h2>
+  <p class="small">~535 km · ~6 hrs driving.</p>
+  <div class="tablewrap">
+  <table class="timeline">
+    <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+    <thead><tr><th>Time (AEDT)</th><th>Plan</th></tr></thead>
+    <tbody>
+      <tr><td class="time">7:00 AM</td><td>Depart Canberra via the <strong>Barton Hwy and Hume Hwy</strong>.</td></tr>
+      <tr><td class="time">~8:45 AM</td><td>Stop at <strong>Gundagai</strong>.</td></tr>
+      <tr><td class="time">~10:45 AM</td><td>Stop at <strong>Albury/Wodonga</strong>. The two stops total ~45 min.</td></tr>
+      <tr><td class="time">Midday</td><td>Turn off the Hume at <strong>Benalla</strong> towards Mansfield.</td></tr>
+      <tr><td class="time">~1:15 PM</td><td>Arrive <strong>Mansfield</strong> — ~45 min to shop and refuel.</td></tr>
+      <tr><td class="time">By 2:00 PM</td><td>Depart Mansfield → <strong>Howqua Valley Holiday Park</strong> (24 km, ~20–25 min south).</td></tr>
+      <tr><td class="time">~2:30 PM</td><td>Arrive Howqua Valley Holiday Park, ahead of the <strong>3:00 PM</strong> deadline.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tip keep"><strong>Shopping:</strong> Do the big shop in Canberra on Saturday afternoon. In Mansfield on Sunday, Marks Supa IGA (47 High St, 8:00 AM – 8:00 PM Sunday) and FoodWorks (119 High St, 7:30 AM – 8:00 PM Sunday) cover a top-up, fuel and ice. There is no Coles or Woolworths in Mansfield; Benalla, where you turn off the Hume, has a Woolworths if you need a major supermarket on the way.</div>
+
+  <h2><span class="leg">Option B · Night 2 · Saturday 09/01/2027</span>Canberra Accommodation</h2>
+  <p class="small">North-side Canberra motels and hotels, chosen for an easy run out to the Barton Hwy on Sunday morning. Dave prefers a private bathroom and under $250/night — confirm the room type and the Saturday 09/01 rate directly, as January rates change daily.</p>
+  <div class="tablewrap">
+  <table class="acc">
+    <colgroup><col style="width:24%"><col style="width:12%"><col style="width:24%"><col style="width:16%"><col style="width:24%"></colgroup>
+    <thead><tr><th>Property</th><th>Type</th><th>Address</th><th>Phone</th><th>Practical notes</th></tr></thead>
+    <tbody>
+      <tr><td class="loc"><a href="https://www.canberramotorinn.com/" target="_blank" rel="noopener">Canberra Lyneham Motor Inn</a></td><td data-label="Type">Motor inn</td><td data-label="Address">39 Mouat St, Lyneham ACT 2602</td><td data-label="Phone"><a class="tel" href="tel:0262496855">(02) 6249 6855</a></td><td data-label="Practical notes">Inner north, just north of the city on the Northbourne Ave side, handy for heading north to the Barton Hwy. Rooms have their own bathroom (Queen rooms have an ensuite). Budget-style motel. Check direct / Jan rates.</td></tr>
+      <tr><td class="loc"><a href="https://www.qualityhoteldickson.com.au/" target="_blank" rel="noopener">Quality Hotel Dickson</a></td><td data-label="Type">Hotel</td><td data-label="Address">Cnr Badham St &amp; Cape St, Dickson ACT 2602</td><td data-label="Phone"><a class="tel" href="tel:0262474744">(02) 6247 4744</a></td><td data-label="Practical notes">Inner north beside the Dickson dining precinct, with restaurants at the adjoining Tradies club. Standard rooms have a private bathroom. Check direct / Jan rates.</td></tr>
+      <tr><td class="loc"><a href="https://talltreesainslie.com.au/" target="_blank" rel="noopener">Tall Trees Ainslie Hotel</a></td><td data-label="Type">Hotel</td><td data-label="Address">21 Stephen St, Ainslie ACT 2602</td><td data-label="Phone"><a class="tel" href="tel:0262479200">(02) 6247 9200</a></td><td data-label="Practical notes">Quiet inner-north street, short walk to Dickson dining. Ensuite rooms, free on-site parking, keyless PIN entry for late arrival. Check-in from 2:00 PM. Check direct / Jan rates.</td></tr>
+      <tr><td class="loc"><a href="https://www.canberraparkmotel.com.au/" target="_blank" rel="noopener">Canberra Park Motel</a></td><td data-label="Type">Motel</td><td data-label="Address">11 Aspinall St, Watson ACT 2602</td><td data-label="Phone"><a class="tel" href="tel:0401444412">0401 444 412</a></td><td data-label="Practical notes">Formerly Red Cedars Motel; remodelled in 2026 under new owners. Quiet Watson location overlooking parkland, near Exhibition Park, with parking for larger vehicles. The site advertises rates from $168. Confirm a private bathroom when booking.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+
+
+  <p class="note">Private trip plan · prepared 28/12/2026 · Lake Macquarie and Yackandandah accommodation checked 28/12/2026; Canberra accommodation checked 30/12/2026; confirm availability, rates and hours directly before booking. Drive times are estimates and vary with traffic and stops.</p>
 </main>
 
 <div class="bottombar">
