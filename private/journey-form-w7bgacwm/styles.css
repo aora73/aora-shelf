@@ -53,3 +53,7 @@ input:focus,textarea:focus{outline:3px solid rgba(210,70,40,.25);border-color:va
 .regorow .field:last-child{flex:0 0 100px;min-width:0}
 select[name=regoState]{padding-left:10px;padding-right:24px;font-weight:600;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23001E3C' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
 select:focus{outline:3px solid rgba(210,70,40,.25);border-color:var(--orange)}
+.bar{flex-wrap:wrap;gap:8px 10px}
+.course-status{flex:0 0 100%;margin:0;text-align:center;color:var(--navy);font-size:14px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.course-status[hidden]{display:none}
+.toast{width:max-content}

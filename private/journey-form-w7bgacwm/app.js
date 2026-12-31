@@ -1,4 +1,4 @@
-/* AORA Journey Plan: offline form with PDF output. Everything stays on this phone. */
+/* AORA Journey Plan: offline form with PDF output. Saved plans are sent to the course check-in. */
 (function () {
   'use strict';
   var KEY = 'aora-journey-plan-v1';
@@ -362,6 +362,10 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     setDefaults();
     window.scrollTo(0, 0);
+    courseCurrent = '';
+    courseSet(COURSE_CURRENT, '');
+    courseOverride = '';
+    renderCourse();
     toast('Form cleared');
   });
 
@@ -564,20 +568,403 @@
     var out;
     try { out = buildPdf(); } catch (e) { toast('Could not make the PDF'); return; }
     var blob = out.doc.output('blob');
-    var file = null;
-    try { file = new File([blob], out.name, { type: 'application/pdf' }); } catch (e) {}
-    var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }) && (iOS || standalone)) {
-      navigator.share({ files: [file], title: out.name }).then(function () { toast('PDF ready: ' + out.name); }, function (err) {
-        if (err && err.name === 'AbortError') return;
-        download(blob, out.name);
+    try {
+      // Start saving first, while the tap still allows the iPhone share sheet to open.
+      var file = null;
+      try { file = new File([blob], out.name, { type: 'application/pdf' }); } catch (e) {}
+      var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }) && (iOS || standalone)) {
+        navigator.share({ files: [file], title: out.name }).then(function () { toast('PDF ready: ' + out.name); }, function (err) {
+          if (err && err.name === 'AbortError') return;
+          download(blob, out.name);
+        });
+        return;
+      }
+      download(blob, out.name);
+      toast('PDF saved: ' + out.name);
+    } finally {
+      try { submitCourse(out, blob); } catch (e) {}
+    }
+  });
+
+  /* ---------- course records ---------- */
+  var COURSE_URL = 'https://student-enrolment.apps.grok.bot/api/completions';
+  var COURSE_CURRENT = 'aora-journey-course-current';
+  var COURSE_FALLBACK = 'aora-journey-course-item:';
+  var COURSE_LIMIT = 'aora-journey-course-retry-after';
+  var COURSE_WAIT = 'Saved; will send to course when signal returns';
+  var courseEl = document.getElementById('courseStatus');
+  var courseCurrent = courseGet(COURSE_CURRENT);
+  var courseOverride = '';
+  var courseUnsaved = Object.create(null);
+  var courseDbPromise = null, courseDbFailed = false;
+  var courseOps = Promise.resolve();
+  var courseFlushing = false, courseAgain = false, courseSending = '';
+  var courseLastRetry = 0, courseRetryTimer = null, courseRetries = 0;
+  var courseRenderSeq = 0;
+
+  function courseGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function courseSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  function courseSerial(fn) {
+    var p = courseOps.then(fn, fn);
+    courseOps = p.catch(function () {});
+    return p;
+  }
+  function courseDb() {
+    if (courseDbFailed) return Promise.reject(new Error('IndexedDB unavailable'));
+    if (!courseDbPromise) {
+      courseDbPromise = new Promise(function (resolve, reject) {
+        var done = false;
+        var timer = setTimeout(function () { fail(new Error('IndexedDB timeout')); }, 3000);
+        function fail(e) { if (done) return; done = true; clearTimeout(timer); courseDbFailed = true; reject(e); }
+        try {
+          if (!window.indexedDB) throw new Error('IndexedDB unavailable');
+          var req = window.indexedDB.open('aora-journey-course-v1', 1);
+          req.onupgradeneeded = function () { req.result.createObjectStore('plans', { keyPath: 'submissionId' }); };
+          req.onsuccess = function () {
+            if (done) { req.result.close(); return; }
+            done = true; clearTimeout(timer);
+            req.result.onversionchange = function () { req.result.close(); courseDbPromise = null; };
+            resolve(req.result);
+          };
+          req.onerror = function () { fail(req.error); };
+          req.onblocked = function () { fail(new Error('IndexedDB blocked')); };
+        } catch (e) { fail(e); }
       });
+    }
+    return courseDbPromise;
+  }
+  function courseTx(mode, action) {
+    return courseDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('plans', mode);
+        var req = action(tx.objectStore('plans'));
+        tx.oncomplete = function () { resolve(req ? req.result : undefined); };
+        tx.onerror = tx.onabort = function () { reject(tx.error || new Error('IndexedDB write failed')); };
+      });
+    });
+  }
+  function courseRead() {
+    return courseTx('readonly', function (s) { return s.getAll(); }).catch(function () { return []; }).then(function (list) {
+      var map = Object.create(null);
+      (list || []).forEach(function (r) { map[r.submissionId] = r; });
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf(COURSE_FALLBACK) === 0) {
+            try { var r = JSON.parse(localStorage.getItem(k)); if (r && r.submissionId) map[r.submissionId] = r; } catch (e) {}
+          }
+        }
+      } catch (e) {}
+      Object.keys(courseUnsaved).forEach(function (id) { map[id] = courseUnsaved[id]; });
+      return Object.keys(map).map(function (id) { return map[id]; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
+    });
+  }
+  function coursePut(rec) {
+    return courseTx('readwrite', function (s) { return s.put(rec); }).then(function () {
+      try { localStorage.removeItem(COURSE_FALLBACK + rec.submissionId); } catch (e) {}
+      delete courseUnsaved[rec.submissionId];
+      return true;
+    }).catch(function () {
+      try {
+        localStorage.setItem(COURSE_FALLBACK + rec.submissionId, JSON.stringify(rec));
+        delete courseUnsaved[rec.submissionId];
+        return true;
+      } catch (e) {
+        courseUnsaved[rec.submissionId] = rec;
+        return false;
+      }
+    });
+  }
+  function courseDelete(id) {
+    return courseTx('readwrite', function (s) { return s.delete(id); }).catch(function () {}).then(function () {
+      try { localStorage.removeItem(COURSE_FALLBACK + id); } catch (e) {}
+      delete courseUnsaved[id];
+    });
+  }
+
+  function fitCourseBar() {
+    var bar = document.querySelector('.bar');
+    if (!bar) return;
+    var h = Math.ceil(bar.getBoundingClientRect().height);
+    document.body.style.paddingBottom = (h + 20) + 'px';
+    document.getElementById('toast').style.bottom = (h + 12) + 'px';
+  }
+  function courseRecordText(r) {
+    if (r.status === 'sent') return r.message;
+    if (courseSending === r.submissionId) return 'Course record: sending\u2026';
+    if (courseUnsaved[r.submissionId]) return 'PDF saved. This phone could not keep the course copy; keep this page open until it sends.';
+    if (r.lastError === 'rejected') return 'Saved; course did not accept this plan yet. It will try again when the form is reopened.';
+    return COURSE_WAIT;
+  }
+  function renderCourse() {
+    var seq = ++courseRenderSeq;
+    return courseSerial(courseRead).then(function (list) {
+      if (seq !== courseRenderSeq) return;
+      var current = list.filter(function (r) { return r.submissionId === courseCurrent; })[0];
+      var others = list.filter(function (r) { return r.status === 'pending' && (!current || r.submissionId !== current.submissionId); });
+      var msg = courseOverride || (current ? courseRecordText(current) : '');
+      if (others.length) {
+        if (!msg) msg = COURSE_WAIT;
+        else msg += ' ' + others.length + (others.length === 1 ? ' other plan waiting to send.' : ' other plans waiting to send.');
+      }
+      courseEl.textContent = msg;
+      courseEl.hidden = !msg;
+      fitCourseBar();
+    }).catch(function () {});
+  }
+
+  function courseNewId(date) {
+    var rand = '';
+    try {
+      var bytes = new Uint8Array(12);
+      window.crypto.getRandomValues(bytes);
+      for (var i = 0; i < bytes.length; i++) rand += ('0' + bytes[i].toString(16)).slice(-2);
+    } catch (e) {
+      rand = Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    }
+    return 'journey-' + date + '-' + rand;
+  }
+  function courseBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var s = String(reader.result || '');
+        resolve(s.slice(s.indexOf(',') + 1));
+      };
+      reader.onerror = function () { reject(reader.error); };
+      reader.readAsDataURL(blob);
+    });
+  }
+  function courseShortName(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) return parts[0] || '';
+    return parts[0] + ' ' + parts[parts.length - 1].charAt(0).toUpperCase() + '.';
+  }
+  function courseMatchText(matches, names) {
+    var matched = [], other = [];
+    matches.forEach(function (m, i) {
+      var name = m && m.displayName ? String(m.displayName) : courseShortName((m && m.name) || names[i]);
+      if (m && m.status === 'matched') matched.push(name);
+      else other.push(name);
+    });
+    if (!matched.length) return 'Not matched to a course today. Trainer can assign it.';
+    var msg = 'Course record: ticked for ' + matched.join(', ');
+    if (other.length) msg += (msg.endsWith('.') ? '' : '.') + ' Not matched: ' + other.filter(Boolean).join(', ') + '. Trainer can assign it.';
+    return msg;
+  }
+
+  function submitCourse(out, blob) {
+    var drivers = driverList().slice(0, 4);
+    var date = val('depDate') || todayISO();
+    courseOverride = '';
+    if (!drivers.length) {
+      courseOverride = 'PDF saved. Add a driver name and tap Save PDF again to send it to the course.';
+      renderCourse();
       return;
     }
-    download(blob, out.name);
-    toast('PDF saved: ' + out.name);
+    if (blob.size > 4 * 1024 * 1024) {
+      courseOverride = 'PDF saved. It is over 4 MB, so it could not be sent to the course.';
+      renderCourse();
+      return;
+    }
+    var snapshot = {
+      date: date,
+      names: drivers,
+      filename: out.name,
+      summary: { rego: val('rego').toUpperCase(), vehicle: val('vehicle'), purpose: grp('purpose') }
+    };
+    var fingerprint = JSON.stringify({ fields: state.fields, groups: state.groups, sig: state.sig, legs: state.legs, drivers: drivers, date: date });
+    var base64 = courseBase64(blob);
+    base64.catch(function () {});
+    var previousId = courseCurrent;
+    courseSerial(function () {
+      return Promise.all([courseRead(), base64]).then(function (res) {
+        var list = res[0];
+        var prev = list.filter(function (r) { return r.submissionId === (courseCurrent || previousId); })[0];
+        if (prev && prev.fingerprint === fingerprint) {
+          if (prev.status === 'pending') prev.lastError = '';
+          return prev.status === 'pending' ? coursePut(prev) : true;
+        }
+        var id = courseNewId(date);
+        var rec = {
+          submissionId: id,
+          createdAt: Date.now(),
+          status: 'pending',
+          attempted: false,
+          fingerprint: fingerprint,
+          payload: {
+            formType: 'journey-plan',
+            date: snapshot.date,
+            names: snapshot.names,
+            pdfBase64: res[1],
+            filename: snapshot.filename,
+            submissionId: id,
+            summary: snapshot.summary
+          }
+        };
+        return coursePut(rec).then(function () {
+          courseCurrent = id;
+          courseSet(COURSE_CURRENT, id);
+          // An edited plan replaces the earlier version only if that version never tried to send.
+          var clean = Promise.resolve();
+          list.forEach(function (r) {
+            if ((r.submissionId === (prev && prev.submissionId) && r.status === 'pending' && !r.attempted && courseSending !== r.submissionId) ||
+                (r.status === 'sent' && r.submissionId !== id)) {
+              clean = clean.then(function () { return courseDelete(r.submissionId); });
+            }
+          });
+          return clean;
+        });
+      });
+    }).then(function () {
+      renderCourse();
+      courseRetries = 0;
+      flushCourse(true);
+    }).catch(function () {
+      courseOverride = 'PDF saved. Could not prepare this plan for the course; tap Save PDF to try again.';
+      renderCourse();
+    });
+  }
+
+  function coursePost(payload) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var done = false;
+      var timer = setTimeout(function () { fail(new Error('timeout')); }, 30000);
+      function fail(e) {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        if (ctrl) { try { ctrl.abort(); } catch (x) {} }
+        reject(e);
+      }
+      try {
+        fetch(COURSE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          credentials: 'omit',
+          mode: 'cors',
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (r) {
+          if (r.status !== 200 && r.status !== 201) {
+            var err = new Error('HTTP ' + r.status);
+            err.status = r.status;
+            if (r.status === 429) {
+              var wait = 60000;
+              try {
+                var h = r.headers.get('Retry-After');
+                if (h) {
+                  var secs = Number(h);
+                  var ms = isFinite(secs) ? secs * 1000 : Date.parse(h) - Date.now();
+                  if (isFinite(ms) && ms > 0) wait = Math.min(ms, 15 * 60 * 1000);
+                }
+              } catch (e) {}
+              err.wait = wait;
+            }
+            throw err;
+          }
+          return r.json();
+        }).then(function (d) {
+          if (!d || !Array.isArray(d.matches)) throw new Error('Unexpected course response');
+          if (done) return;
+          done = true; clearTimeout(timer); resolve(d);
+        }).catch(fail);
+      } catch (e) { fail(e); }
+    });
+  }
+
+  function courseScheduleRetry(ms) {
+    clearTimeout(courseRetryTimer);
+    if (courseRetries >= 5) return;
+    courseRetries++;
+    courseRetryTimer = setTimeout(function () {
+      if (navigator.onLine && document.visibilityState !== 'hidden') flushCourse(false);
+    }, Math.max(ms || 0, 60000));
+  }
+
+  function courseSendAll() {
+    if (!navigator.onLine) return Promise.resolve();
+    var limitedUntil = Number(courseGet(COURSE_LIMIT)) || 0;
+    if (Date.now() < limitedUntil) return Promise.resolve();
+    var seen = Object.create(null);
+    function next() {
+      if (!navigator.onLine) return Promise.resolve();
+      return courseSerial(function () {
+        return courseRead().then(function (list) {
+          var rec = list.filter(function (r) { return r.status === 'pending' && !seen[r.submissionId]; })[0];
+          if (!rec) return null;
+          seen[rec.submissionId] = true;
+          rec.attempted = true;
+          courseSending = rec.submissionId;
+          return coursePut(rec).then(function () { return rec; });
+        });
+      }).then(function (rec) {
+        if (!rec) return;
+        renderCourse();
+        return coursePost(rec.payload).then(function (d) {
+          return courseSerial(function () {
+            rec.status = 'sent';
+            rec.lastError = '';
+            rec.message = courseMatchText(d.matches, rec.payload.names);
+            delete rec.payload.pdfBase64;
+            courseSending = '';
+            if (rec.submissionId !== courseCurrent) {
+              if (courseCurrent) return courseDelete(rec.submissionId);
+              courseCurrent = rec.submissionId;
+              courseSet(COURSE_CURRENT, rec.submissionId);
+            }
+            return coursePut(rec);
+          }).then(function () {
+            courseRetries = 0;
+            clearTimeout(courseRetryTimer);
+            renderCourse();
+            return next();
+          });
+        }, function (err) {
+          return courseSerial(function () {
+            courseSending = '';
+            rec.lastError = err && (err.status === 400 || err.status === 413 || err.status === 422) ? 'rejected' : 'failed';
+            if (err && err.status === 429) courseSet(COURSE_LIMIT, String(Date.now() + err.wait));
+            return coursePut(rec);
+          }).then(function () {
+            renderCourse();
+            courseScheduleRetry(err && err.wait ? err.wait : 60000);
+            if (rec.lastError === 'rejected') return next();
+          });
+        });
+      });
+    }
+    return next();
+  }
+
+  function flushCourse(again) {
+    if (courseFlushing) { if (again) courseAgain = true; return; }
+    if (!navigator.onLine) { renderCourse(); return; }
+    courseFlushing = true;
+    courseLastRetry = Date.now();
+    var p;
+    try {
+      p = navigator.locks && navigator.locks.request
+        ? navigator.locks.request('aora-journey-course-send', function () { return courseSendAll(); })
+        : courseSendAll();
+    } catch (e) { p = courseSendAll(); }
+    Promise.resolve(p).catch(function () {}).then(function () {
+      courseFlushing = false;
+      courseSending = '';
+      renderCourse();
+      if (courseAgain) { courseAgain = false; flushCourse(false); }
+    });
+  }
+
+  // If the connection drops during a send, the next online event retries the same submission.
+  window.addEventListener('online', function () { courseRetries = 0; flushCourse(true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - courseLastRetry > 30000) flushCourse(false);
   });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) flushCourse(false); });
+  window.addEventListener('resize', fitCourseBar);
 
   /* ---------- start ---------- */
   load();
@@ -588,6 +975,8 @@
   setDefaults();
   sizeCanvas();
   window.addEventListener('resize', function () { sizeCanvas(); });
+  renderCourse();
+  flushCourse(false);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
