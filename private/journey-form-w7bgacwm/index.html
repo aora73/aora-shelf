@@ -30,16 +30,11 @@
 <form id="form" autocomplete="on" novalidate>
 
 <section class="card">
-  <h2><span>1</span> Driver</h2>
-  <div class="grid2">
-    <label class="field"><span>Driver name</span><input type="text" name="driver" autocomplete="name" placeholder="Full name"></label>
-    <label class="field"><span>Mobile</span><input type="tel" name="mobile" autocomplete="tel" inputmode="tel" placeholder="04xx xxx xxx"></label>
-  </div>
-  <div class="field"><span class="lbl">Passengers</span>
-    <div class="chips" data-group="passengers" data-type="single">
-      <button type="button" data-v="0">None</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5+">5+</button>
-    </div>
-  </div>
+  <h2><span>1</span> Drivers</h2>
+  <p class="note">Name must match the enrolment form.</p>
+  <div id="drivers"></div>
+  <button type="button" class="addleg" id="addDriver">+ Add driver</button>
+  <label class="field"><span>Lead driver mobile</span><input type="tel" name="mobile" autocomplete="tel" inputmode="tel" placeholder="04xx xxx xxx"></label>
   <label class="check"><input type="checkbox" name="fit"><span>Fit and rested to drive</span></label>
   <label class="check"><input type="checkbox" name="sober"><span>No alcohol or drugs</span></label>
 </section>

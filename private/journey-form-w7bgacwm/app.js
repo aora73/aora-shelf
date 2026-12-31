@@ -3,7 +3,7 @@
   'use strict';
   var KEY = 'aora-journey-plan-v1';
   var form = document.getElementById('form');
-  var state = { fields: {}, groups: {}, sig: '', legs: [] };
+  var state = { fields: {}, groups: {}, sig: '', legs: [], drivers: [''] };
   var NAVS = ['Maps app', 'Local knowledge', 'Convoy', 'Topographic mapping'];
   function blankLeg() { return { start: '', dest: '', nav: [], navOther: '', etaDate: '', etaTime: '' }; }
 
@@ -17,7 +17,7 @@
 
   /* ---------- load / save ---------- */
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { state.fields = s.fields || {}; state.groups = s.groups || {}; state.sig = s.sig || ''; state.legs = Array.isArray(s.legs) ? s.legs : []; } } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { state.fields = s.fields || {}; state.groups = s.groups || {}; state.sig = s.sig || ''; state.legs = Array.isArray(s.legs) ? s.legs : []; state.drivers = Array.isArray(s.drivers) && s.drivers.length ? s.drivers.slice(0, 4) : [state.fields.driver || '']; } } catch (e) {}
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -77,6 +77,42 @@
   canvas.addEventListener('pointerleave', endStroke);
   document.getElementById('clearSig').addEventListener('click', function () { state.sig = ''; sigDirty = false; ctx.clearRect(0, 0, canvas.width, canvas.height); save(); });
 
+
+
+  /* ---------- drivers ---------- */
+  var driversEl = document.getElementById('drivers');
+  var addDriverBtn = document.getElementById('addDriver');
+  function renderDrivers() {
+    if (!state.drivers || !state.drivers.length) state.drivers = [''];
+    if (state.drivers.length > 4) state.drivers = state.drivers.slice(0, 4);
+    var html = '';
+    state.drivers.forEach(function (nm, i) {
+      html += '<div class="driverrow" data-i="' + i + '">' +
+        '<label class="field"><span>Driver ' + (i + 1) + (i === 0 ? ' (lead driver)' : '') + '</span>' +
+        '<input type="text" data-driver="' + i + '" value="' + esc(nm) + '" placeholder="Full name"' + (i === 0 ? ' autocomplete="name"' : '') + '></label>' +
+        (i > 0 ? '<button type="button" class="rmleg rmdriver" data-rmdriver="' + i + '" aria-label="Remove driver ' + (i + 1) + '">Remove</button>' : '') +
+        '</div>';
+    });
+    driversEl.innerHTML = html;
+    addDriverBtn.style.display = state.drivers.length >= 4 ? 'none' : '';
+  }
+  driversEl.addEventListener('input', function (e) {
+    var i = e.target.getAttribute('data-driver'); if (i == null) return;
+    state.drivers[+i] = e.target.value; save();
+  });
+  driversEl.addEventListener('click', function (e) {
+    var rb = e.target.closest('button[data-rmdriver]'); if (!rb) return;
+    var i = +rb.getAttribute('data-rmdriver');
+    if (state.drivers[i] && !window.confirm('Remove driver ' + (i + 1) + '?')) return;
+    state.drivers.splice(i, 1); save(); renderDrivers();
+  });
+  addDriverBtn.addEventListener('click', function () {
+    if (state.drivers.length >= 4) return;
+    state.drivers.push(''); save(); renderDrivers();
+    var ins = driversEl.querySelectorAll('input[data-driver]');
+    if (ins.length) ins[ins.length - 1].focus();
+  });
+  function driverList() { return (state.drivers || []).map(function (d) { return String(d || '').trim(); }).filter(function (d) { return d; }); }
 
   /* ---------- legs ---------- */
   var legsEl = document.getElementById('legs');
@@ -159,10 +195,11 @@
 
   document.getElementById('clearForm').addEventListener('click', function () {
     if (!window.confirm('Clear the whole form? Your driver and vehicle details will be cleared too.')) return;
-    state = { fields: {}, groups: {}, sig: '', legs: [] };
+    state = { fields: {}, groups: {}, sig: '', legs: [], drivers: [''] };
     save();
     applyState();
     renderLegs();
+    renderDrivers();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     setDefaults();
     window.scrollTo(0, 0);
@@ -266,14 +303,17 @@
       doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y - 1.2, W - M, y - 1.2);
     }
 
-    section('1', 'Driver');
-    rows([['Name', val('driver')], ['Mobile', val('mobile')], ['Passengers', grp('passengers')], null,
+    section('1', 'Drivers');
+    (function () { var dl = driverList(); if (!dl.length) dl = ['']; dl.forEach(function (d, i) { fullRow(dl.length > 1 || i > 0 ? 'Driver ' + (i + 1) : 'Driver', d); }); })();
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(GREY[0], GREY[1], GREY[2]);
+    doc.text('Name must match the enrolment form.', M + 1, y + 3.6); y += 6;
+    rows([['Lead driver mobile', val('mobile')], null,
           ['Fit and rested to drive', '', 'check', state.fields.fit === true], ['No alcohol or drugs', '', 'check', state.fields.sober === true]]);
 
     section('2', 'Vehicle');
     rows([['Registration', val('rego').toUpperCase()], ['Vehicle', val('vehicle')]]);
     fullRow('Gear on board', grp('gear'));
-    y += 5;
+    y += 3;
 
     section('3', 'Trip');
     rows([['Trip date', fmtDate(val('depDate'))], ['Leaving time', fmtTime(val('depTime'))], ['Purpose', grp('purpose')], null]);
@@ -312,7 +352,7 @@
         y += rh;
         doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y, W - M, y);
       });
-      y += 9;
+      y += 6;
     })();
 
     section('5', 'Fatigue');
@@ -327,13 +367,14 @@
     fullRow('Check in', grp('checkin'));
     fullRow('If overdue', grp('overdue'));
     fullRow('Emergency notes', val('emergency'));
-    y += 7;
+    y += 4;
+    if (y + 23 > 295) { doc.addPage(); y = 20; }
 
     section('7', 'Sign');
     var sigTop = y - 1;
-    var sigH = 17, sigW = sigH * canvas.width / canvas.height;
+    var sigH = 11, sigW = sigH * canvas.width / canvas.height;
     if (sigW > 80) { sigW = 80; sigH = sigW * canvas.height / canvas.width; }
-    var sigY = sigTop + 18;
+    var sigY = sigTop + 12;
     if (state.sig) {
       try { doc.addImage(state.sig, 'PNG', M + 2, sigY - sigH - 0.5, sigW, sigH); } catch (e) {}
     }
@@ -348,7 +389,7 @@
     doc.setFontSize(8); doc.setTextColor(GREY[0], GREY[1], GREY[2]);
 
     var datePart = val('depDate') || todayISO();
-    var driver = safe(val('driver')) || 'Driver';
+    var driver = safe(driverList()[0]) || 'Driver';
     return { doc: doc, name: 'Journey_Plan_' + datePart + '_' + driver + '.pdf' };
   }
 
@@ -383,6 +424,7 @@
   load();
   applyState();
   renderLegs();
+  renderDrivers();
   setDefaults();
   sizeCanvas();
   window.addEventListener('resize', function () { sizeCanvas(); });

@@ -1,5 +1,5 @@
 /* AORA Journey Plan service worker: the form opens and makes PDFs with no signal. */
-var CACHE = 'aora-journey-plan-v1';
+var CACHE = 'aora-journey-plan-v2';
 var SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'vendor/jspdf.umd.min.js', 'manifest.webmanifest', '../../icons/apple-touch-icon.png', '../../icons/icon-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
