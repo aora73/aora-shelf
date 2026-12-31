@@ -41,10 +41,11 @@
 
 <section class="card">
   <h2><span>2</span> Vehicle</h2>
-  <div class="grid2">
+  <div class="regorow">
     <label class="field"><span>Registration</span><input type="text" name="rego" autocapitalize="characters" placeholder="Rego"></label>
-    <label class="field"><span>Vehicle</span><input type="text" name="vehicle" placeholder="Make and model"></label>
+    <label class="field"><span>State</span><select name="regoState"><option value="QLD" selected>QLD</option><option value="NSW">NSW</option><option value="VIC">VIC</option><option value="WA">WA</option><option value="SA">SA</option><option value="TAS">TAS</option><option value="ACT">ACT</option><option value="NT">NT</option></select></label>
   </div>
+  <label class="field"><span>Vehicle</span><input type="text" name="vehicle" placeholder="Make and model"></label>
   <p class="hint" id="regoHint" hidden></p>
   <div class="field"><span class="lbl">Recovery gear and communications on board</span>
     <div class="chips" data-group="gear" data-type="multi">

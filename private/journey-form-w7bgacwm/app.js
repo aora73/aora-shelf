@@ -23,17 +23,18 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
   function collectFields() {
-    var els = form.querySelectorAll('input[name], textarea[name]');
+    var els = form.querySelectorAll('input[name], textarea[name], select[name]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       state.fields[el.name] = el.type === 'checkbox' ? el.checked : el.value;
     }
   }
   function applyState() {
-    var els = form.querySelectorAll('input[name], textarea[name]');
+    var els = form.querySelectorAll('input[name], textarea[name], select[name]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], v = state.fields[el.name];
       if (el.type === 'checkbox') el.checked = v === true;
+      else if (el.name === 'regoState') el.value = REGO_STATES.indexOf(v) >= 0 ? v : 'QLD';
       else el.value = (v == null ? '' : v);
     }
     var groups = form.querySelectorAll('.chips');
@@ -118,13 +119,30 @@
   /* ---------- rego -> vehicle ---------- */
   // AORA fleet regos, same list as the fuel app (DEFAULT_REGOS).
   var FLEET = { '177JV6': 'Tundra', '629EQ6': 'GR Sport', '803IV4': 'Hilux GR', '348HOK': 'Fortuner' };
-  var REGO_CACHE_KEY = 'aora-journey-rego-cache-v1';
+  var REGO_CACHE_KEY = 'aora-journey-rego-cache-v2';
+  var REGO_LOOKUP_URL = 'https://vehicle-checklist.apps.grok.bot/api/public/rego-lookup';
+  var REGO_STATES = ['QLD', 'NSW', 'VIC', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
+  var NO_SIGNAL = 'No signal: enter vehicle manually.';
   var regoHint = document.getElementById('regoHint');
   var vehicleInput = form.querySelector('[name=vehicle]');
-  var regoTimer = null, lookupSeq = 0;
+  var regoInput = form.querySelector('[name=rego]');
+  var regoStateInput = form.querySelector('[name=regoState]');
+  var regoTimer = null, lookupSeq = 0, activeRegoKey = '';
+  var lookupInFlight = Object.create(null), memoryRegoCache = Object.create(null);
+  var failedRegoKey = '';
   function normRego(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function regoState() { return REGO_STATES.indexOf(regoStateInput.value) >= 0 ? regoStateInput.value : 'QLD'; }
+  function regoKey() { var r = normRego(regoInput.value); return r ? regoState() + ':' + r : ''; }
   function setHint(msg) { regoHint.textContent = msg || ''; regoHint.hidden = !msg; }
-  function readRegoCache() { try { return JSON.parse(localStorage.getItem(REGO_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function readRegoCache() {
+    try { var c = JSON.parse(localStorage.getItem(REGO_CACHE_KEY) || '{}'); return c && typeof c === 'object' && !Array.isArray(c) ? c : {}; } catch (e) { return {}; }
+  }
+  function cachedVehicle(key) {
+    var c = readRegoCache();
+    if (Object.prototype.hasOwnProperty.call(c, key) && typeof c[key] === 'string' && c[key]) return c[key];
+    return memoryRegoCache[key] || '';
+  }
+  function fleetVehicle(rego) { return Object.prototype.hasOwnProperty.call(FLEET, rego) ? FLEET[rego] : ''; }
   function vehicleIsFree() { return !vehicleInput.value.trim() || state.vehicleAuto === true; }
   function fillVehicle(v) {
     vehicleInput.value = v;
@@ -132,49 +150,124 @@
     state.vehicleAuto = true;
     save();
   }
+  function clearAutoVehicle() {
+    if (state.vehicleAuto) { vehicleInput.value = ''; state.fields.vehicle = ''; state.vehicleAuto = false; save(); }
+  }
+  function fillLocalVehicle() {
+    var rego = normRego(regoInput.value), key = regoKey();
+    if (!rego || !vehicleIsFree()) return false;
+    var fleet = fleetVehicle(rego);
+    if (fleet) { fillVehicle(fleet); setHint('Filled from the AORA fleet list.'); return true; }
+    var cached = cachedVehicle(key);
+    if (cached) { fillVehicle(cached); setHint('Filled from a saved rego lookup.'); return true; }
+    return false;
+  }
   function lookupRego() {
-    var rego = normRego(form.querySelector('[name=rego]').value);
+    var rego = normRego(regoInput.value), st = regoState(), key = regoKey();
     var seq = ++lookupSeq;
     if (!rego) { setHint(''); return; }
     if (!vehicleIsFree()) { setHint(''); return; }
-    if (FLEET[rego]) { fillVehicle(FLEET[rego]); setHint('Filled from the AORA fleet list.'); return; }
-    var cached = readRegoCache()[rego];
-    if (cached) { fillVehicle(cached); setHint('Filled from a saved rego lookup.'); return; }
-    if (state.vehicleAuto) { vehicleInput.value = ''; state.fields.vehicle = ''; state.vehicleAuto = false; save(); }
-    if (navigator.onLine === false) { setHint('No signal: enter vehicle manually.'); return; }
+    if (fillLocalVehicle()) return;
+    clearAutoVehicle();
+    if (!navigator.onLine) { setHint(NO_SIGNAL); return; }
+    if (failedRegoKey === key && !lookupInFlight[key]) { setHint(NO_SIGNAL); return; }
     setHint('Looking up vehicle\u2026');
-    onlineRegoLookup(rego).then(function (v) {
-      if (seq !== lookupSeq) return;
+    if (!lookupInFlight[key]) {
+      lookupInFlight[key] = onlineRegoLookup(rego, st).then(function (v) {
+        delete lookupInFlight[key];
+        return v;
+      }, function (e) {
+        delete lookupInFlight[key];
+        throw e;
+      });
+    }
+    lookupInFlight[key].then(function (v) {
+      if (seq !== lookupSeq || key !== regoKey()) return;
       if (v && vehicleIsFree()) { fillVehicle(v); setHint('Vehicle filled from the rego lookup.'); }
-      else setHint(v ? '' : 'Vehicle not found: enter vehicle manually.');
+      else if (v) setHint('');
+      else { failedRegoKey = key; setHint(vehicleIsFree() ? NO_SIGNAL : ''); }
     }, function () {
-      if (seq !== lookupSeq) return;
-      setHint(navigator.onLine === false ? 'No signal: enter vehicle manually.' : 'Lookup unavailable: enter vehicle manually.');
+      if (seq !== lookupSeq || key !== regoKey()) return;
+      failedRegoKey = key;
+      setHint(vehicleIsFree() ? NO_SIGNAL : '');
     });
   }
-  /* Online lookup: the same-origin endpoint used by the AORA Vehicle Checklist (prestart) app.
-     It only answers on that app's own site, so from this page the call fails and the
-     vehicle is left for manual entry. Kept so it works if the form is ever hosted there. */
-  function onlineRegoLookup(rego) {
+  function textOf(v) { return v == null ? '' : String(v).trim(); }
+  function onlineRegoLookup(rego, st) {
     return new Promise(function (resolve, reject) {
       var ctrl = window.AbortController ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error('timeout')); }, 6000);
-      fetch('/api/rego-lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ registrationNumber: rego, state: 'QLD' }), signal: ctrl ? ctrl.signal : undefined })
-        .then(function (r) { return r.json().then(function (d) { return { r: r, d: d }; }); })
-        .then(function (x) {
-          clearTimeout(timer);
-          if (!x.d || !x.d.ok || !x.d.vehicle) return resolve('');
-          var v = x.d.vehicle;
-          var text = [v.makeModel, v.year].filter(Boolean).join(' ') || v.description || v.bodyType || '';
-          if (text) { var c = readRegoCache(); c[rego] = text; try { localStorage.setItem(REGO_CACHE_KEY, JSON.stringify(c)); } catch (e) {} }
-          resolve(text);
-        }, function (e) { clearTimeout(timer); reject(e); });
+      var finished = false;
+      var timer = setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        if (ctrl) ctrl.abort();
+        reject(new Error('timeout'));
+      }, 6000);
+      function fail(e) {
+        if (finished) return;
+        finished = true; clearTimeout(timer); reject(e);
+      }
+      try {
+        fetch(REGO_LOOKUP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rego: rego, state: st }),
+          credentials: 'omit',
+          mode: 'cors',
+          signal: ctrl ? ctrl.signal : undefined
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error('lookup failed');
+            return r.json();
+          })
+          .then(function (d) {
+            if (finished) return;
+            finished = true; clearTimeout(timer);
+            if (!d || !d.ok || !d.vehicle) { resolve(''); return; }
+            var v = d.vehicle;
+            var makeModel = textOf(v.makeModel) || [textOf(v.make), textOf(v.model)].filter(Boolean).join(' ');
+            var text = textOf(v.description) || (makeModel ? [textOf(v.year), makeModel].filter(Boolean).join(' ') : '');
+            if (text) {
+              var key = st + ':' + rego;
+              memoryRegoCache[key] = text;
+              var c = readRegoCache(); c[key] = text;
+              try { localStorage.setItem(REGO_CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+            }
+            resolve(text);
+          }, fail);
+      } catch (e) { fail(e); }
     });
   }
-  form.querySelector('[name=rego]').addEventListener('input', function () { clearTimeout(regoTimer); regoTimer = setTimeout(lookupRego, 500); });
-  form.querySelector('[name=rego]').addEventListener('change', function () { clearTimeout(regoTimer); lookupRego(); });
+  function regoEdited() {
+    var key = regoKey();
+    if (key === activeRegoKey) return false;
+    activeRegoKey = key;
+    lookupSeq++;
+    clearTimeout(regoTimer); regoTimer = null;
+    failedRegoKey = '';
+    setHint('');
+    if (vehicleIsFree()) {
+      clearAutoVehicle();
+      fillLocalVehicle();
+    }
+    return true;
+  }
+  function scheduleRegoLookup() {
+    regoEdited();
+    clearTimeout(regoTimer);
+    regoTimer = setTimeout(function () { regoTimer = null; lookupRego(); }, 300);
+  }
+  // Typing only uses the fleet list and saved lookups. Online lookup waits for blur or change.
+  regoInput.addEventListener('input', function () {
+    regoEdited();
+    if (normRego(regoInput.value) && vehicleIsFree() && !vehicleInput.value.trim() && !navigator.onLine) setHint(NO_SIGNAL);
+  });
+  regoInput.addEventListener('change', scheduleRegoLookup);
+  regoInput.addEventListener('blur', scheduleRegoLookup);
+  regoStateInput.addEventListener('change', scheduleRegoLookup);
   vehicleInput.addEventListener('input', function () { state.vehicleAuto = false; setHint(''); });
-  window.addEventListener('offline', function () { if (normRego(form.querySelector('[name=rego]').value) && vehicleIsFree() && !vehicleInput.value.trim()) setHint('No signal: enter vehicle manually.'); });
+  window.addEventListener('offline', function () { if (normRego(regoInput.value) && vehicleIsFree() && !vehicleInput.value.trim()) setHint(NO_SIGNAL); });
+  window.addEventListener('online', function () { failedRegoKey = ''; });
 
   /* ---------- legs ---------- */
   var legsEl = document.getElementById('legs');
@@ -258,6 +351,10 @@
   document.getElementById('clearForm').addEventListener('click', function () {
     if (!window.confirm('Clear the whole form? Your driver and vehicle details will be cleared too.')) return;
     state = { fields: {}, groups: {}, sig: '', legs: [], drivers: [''], vehicleAuto: false };
+    lookupSeq++;
+    clearTimeout(regoTimer); regoTimer = null;
+    activeRegoKey = ''; failedRegoKey = '';
+    setHint('');
     save();
     applyState();
     renderLegs();
@@ -485,6 +582,7 @@
   /* ---------- start ---------- */
   load();
   applyState();
+  activeRegoKey = regoKey();
   renderLegs();
   renderDrivers();
   setDefaults();
