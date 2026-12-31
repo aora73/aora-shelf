@@ -4,288 +4,229 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>AORA Live Check-In</title>
 <style>
   :root {
     --navy: #001E3C;
     --orange: #D24628;
     --canvas: #F4F6F9;
-    --tile: #FFFFFF;
-    --ink: #001E3C;
-    --muted: #5B6B7C;
-    --green: #1E8E4E;
+    --muted: #526274;
     --line: #DDE3EA;
+    --green: #1E8E4E;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; height: 100%; }
+  html, body { width: 100%; height: 100%; margin: 0; padding: 0; }
   body {
-    background: var(--canvas);
-    color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
-    overflow-x: hidden;
+    overflow: hidden;
+    background: var(--canvas);
+    color: var(--navy);
+    font-family: -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-
-  /* Header */
   header {
-    background: var(--navy);
-    color: #fff;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: clamp(12px, 2.2vh, 22px) clamp(16px, 3vw, 32px);
+    padding: clamp(12px, 3.2vh, 30px) clamp(14px, 4vw, 38px);
+    background: var(--navy);
     border-bottom: 5px solid var(--orange);
-    flex: 0 0 auto;
+    color: #fff;
   }
-  .brand { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 18px); min-width: 0; }
-  .dot {
-    width: clamp(12px, 1.6vw, 18px);
-    height: clamp(12px, 1.6vw, 18px);
-    border-radius: 50%;
-    background: var(--orange);
-    flex: 0 0 auto;
-    box-shadow: 0 0 0 0 rgba(210, 70, 40, 0.55);
-    animation: pulse 2s ease-out infinite;
-  }
-  body.waiting .dot { background: #8A97A6; animation: none; box-shadow: none; }
-  @keyframes pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(210, 70, 40, 0.55); }
-    70%  { box-shadow: 0 0 0 12px rgba(210, 70, 40, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(210, 70, 40, 0); }
-  }
-  .titles { min-width: 0; }
   .kicker {
-    font-size: clamp(11px, 1.5vw, 15px);
-    letter-spacing: 0.12em;
+    font-size: clamp(11px, 1.8vw, 16px);
+    letter-spacing: .1em;
     text-transform: uppercase;
-    color: #B9C6D6;
     font-weight: 600;
-    white-space: nowrap;
+    color: #C9D5E2;
   }
   h1 {
-    margin: 2px 0 0;
-    font-size: clamp(22px, 3.6vw, 40px);
+    margin: 4px 0 0;
+    font-size: clamp(25px, min(5.5vw, 6.5vh), 52px);
     line-height: 1.05;
     font-weight: 800;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
+    letter-spacing: -.01em;
   }
-  .pill {
+  .count {
+    flex: 0 0 auto;
+    min-width: clamp(76px, 15vw, 128px);
+    padding: clamp(7px, 1.2vh, 13px) clamp(10px, 2vw, 20px);
+    border-radius: 14px;
     background: var(--orange);
     color: #fff;
-    font-weight: 800;
-    font-size: clamp(15px, 2.3vw, 26px);
-    padding: clamp(7px, 1.2vh, 12px) clamp(14px, 2vw, 24px);
-    border-radius: 999px;
-    white-space: nowrap;
-    flex: 0 0 auto;
+    text-align: center;
     font-variant-numeric: tabular-nums;
-    transition: transform 0.25s ease;
   }
-  .pill.bump { transform: scale(1.08); }
-
-  .head-right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: clamp(8px, 1.4vw, 16px);
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  .pin {
-    display: flex;
-    align-items: baseline;
-    gap: clamp(6px, 1vw, 12px);
-    background: #FFFFFF;
-    color: var(--navy);
-    border: 3px solid var(--orange);
-    border-radius: 14px;
-    padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.6vw, 20px);
-    white-space: nowrap;
-    flex: 0 0 auto;
-  }
-  .pin .pin-label {
-    font-size: clamp(11px, 1.6vw, 18px);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--orange);
-  }
-  .pin .pin-value {
-    font-size: clamp(24px, 4.2vw, 48px);
-    font-weight: 900;
+  .count strong {
+    display: block;
+    font-size: clamp(26px, min(5.5vw, 6vh), 50px);
     line-height: 1;
-    letter-spacing: 0.12em;
-    font-variant-numeric: tabular-nums;
-    color: var(--navy);
+    font-weight: 800;
   }
-  @media (max-width: 560px) {
-    header { flex-wrap: wrap; }
-    .head-right { width: 100%; justify-content: space-between; }
-  }
-
-  /* Main */
+  .count span { display: block; margin-top: 3px; font-size: clamp(11px, 1.8vw, 16px); font-weight: 600; white-space: nowrap; }
   main {
     flex: 1 1 auto;
-    padding: clamp(14px, 2.6vh, 28px) clamp(14px, 2.6vw, 30px);
+    min-height: 0;
     display: flex;
     flex-direction: column;
+    gap: clamp(10px, 2.4vh, 22px);
+    padding: clamp(12px, 3vh, 28px) clamp(12px, 4vw, 36px);
   }
-  .grid {
+  .courses {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(6px, 1.2vw, 12px);
+    max-height: 25%;
+    overflow-y: auto;
+  }
+  .course-label { font-size: clamp(13px, 2vw, 18px); font-weight: 700; color: var(--muted); margin-right: 2px; }
+  .course {
+    padding: .28em .7em;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--navy);
+    font-size: clamp(15px, min(2.7vw, 3.2vh), 26px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: .02em;
+    overflow-wrap: anywhere;
+  }
+  .no-course { color: var(--muted); font-size: clamp(14px, 2.3vw, 21px); font-weight: 600; }
+  ul {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 2px;
+    list-style: none;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(10px, 1.6vw, 18px);
-    align-content: start;
-  }
-  @media (max-width: 460px) {
-    .grid { grid-template-columns: 1fr; }
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    grid-auto-rows: minmax(min-content, 1fr);
+    gap: clamp(8px, 1.8vh, 18px);
+    overflow-y: auto;
+    overflow-x: hidden;
   }
   .tile {
-    background: var(--tile);
-    border: 1px solid var(--line);
-    border-left: 6px solid var(--navy);
-    border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(0, 30, 60, 0.07);
     display: flex;
     align-items: center;
-    gap: clamp(10px, 1.5vw, 16px);
-    padding: clamp(12px, 2vh, 20px) clamp(12px, 1.8vw, 20px);
+    gap: clamp(8px, 1.7vw, 18px);
     min-width: 0;
+    min-height: 52px;
+    padding: clamp(7px, 1.2vh, 14px) clamp(10px, 2vw, 22px);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--orange);
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 30, 60, .06);
   }
-  .tile.fresh { animation: arrive 0.6s ease-out both; }
-  @keyframes arrive {
-    0%   { opacity: 0; transform: translateY(10px) scale(0.98); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
+  .tile.fresh { animation: arrive .45s ease-out both; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .tick {
     flex: 0 0 auto;
-    width: clamp(28px, 3.6vw, 42px);
-    height: clamp(28px, 3.6vw, 42px);
-    border-radius: 50%;
-    background: #E6F4EC;
+    width: clamp(26px, min(4.6vw, 5.5vh), 46px);
+    height: clamp(26px, min(4.6vw, 5.5vh), 46px);
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 50%;
+    background: var(--navy);
   }
-  .tick svg { width: 62%; height: 62%; display: block; }
-  .tick svg path { stroke: var(--green); }
+  .tick svg { width: 60%; height: 60%; display: block; }
   .name {
-    font-size: clamp(22px, 3.4vw, 40px);
-    font-weight: 700;
-    color: var(--navy);
-    line-height: 1.1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     min-width: 0;
-  }
-  .num {
-    margin-left: auto;
-    color: #9AA7B5;
+    font-size: var(--name-size, clamp(20px, min(3.6vw, 4.5vh), 36px));
+    font-weight: 750;
     font-weight: 700;
-    font-size: clamp(13px, 1.7vw, 18px);
-    font-variant-numeric: tabular-nums;
-    flex: 0 0 auto;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
   }
-
-  /* Empty / waiting state */
+  ul.few { grid-auto-rows: minmax(min-content, 32%); align-content: start; }
   .empty {
     flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 24px 12px;
+    padding: clamp(10px, 3vh, 30px);
+    background: #fff;
+    border: 2px dashed #C5CFDA;
+    border-radius: 16px;
+    overflow: auto;
   }
-  .empty .ring {
-    width: clamp(64px, 10vw, 110px);
-    height: clamp(64px, 10vw, 110px);
-    border-radius: 50%;
-    border: 4px dashed #C5CFDA;
+  .icon {
+    width: clamp(52px, min(15vw, 16vh), 128px);
+    height: clamp(52px, min(15vw, 16vh), 128px);
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: clamp(16px, 3vh, 30px);
+    border-radius: 50%;
+    background: var(--navy);
+    border: 5px solid #F8E8E3;
+    margin-bottom: clamp(12px, 3vh, 28px);
   }
-  .empty .ring svg { width: 46%; height: 46%; }
-  .empty h2 {
-    margin: 0;
-    color: var(--navy);
-    font-size: clamp(22px, 3.4vw, 38px);
-    font-weight: 800;
-    line-height: 1.15;
-  }
-  .empty p {
-    margin: clamp(8px, 1.4vh, 14px) 0 0;
-    color: var(--muted);
-    font-size: clamp(16px, 2.3vw, 26px);
-    font-weight: 500;
-  }
-
-  /* Footer status */
+  .icon svg { width: 48%; height: 48%; }
+  h2 { margin: 0; font-size: clamp(21px, min(4.5vw, 5.2vh), 44px); line-height: 1.15; font-weight: 800; }
+  .empty p { margin: clamp(8px, 1.6vh, 16px) 0 0; color: var(--muted); font-size: clamp(15px, min(2.7vw, 3.3vh), 26px); line-height: 1.35; }
   footer {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 8px clamp(14px, 2.6vw, 30px) 10px;
+    gap: 10px;
+    padding: 0 clamp(14px, 4vw, 36px) clamp(8px, 1.6vh, 16px);
     color: var(--muted);
-    font-size: clamp(12px, 1.5vw, 15px);
+    font-size: clamp(11px, 1.8vw, 15px);
     font-weight: 500;
   }
   .status { display: flex; align-items: center; gap: 8px; }
-  .status .sdot {
-    width: 9px; height: 9px; border-radius: 50%;
-    background: var(--green);
-    flex: 0 0 auto;
-  }
-  body.waiting .status .sdot { background: #B8C2CD; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); flex: 0 0 auto; }
+  body:not(.online) .dot { background: var(--orange); }
   .hidden { display: none !important; }
-  @media (prefers-reduced-motion: reduce) {
-    .dot, .tile.fresh { animation: none; }
+  @media (max-height: 420px) {
+    .icon { display: none; }
+    .tile { min-height: 38px; }
+    .kicker { font-size: 11px; }
   }
+  @media (prefers-reduced-motion: reduce) { .tile.fresh { animation: none; } }
 </style>
 </head>
-<body class="waiting">
+<body>
   <header>
-    <div class="brand">
-      <span class="dot" aria-hidden="true"></span>
-      <div class="titles">
-        <div class="kicker">Australian Offroad Academy</div>
-        <h1>Live Check-In</h1>
-      </div>
+    <div>
+      <div class="kicker">Australian Offroad Academy</div>
+      <h1>Live Check-In</h1>
     </div>
-    <div class="head-right">
-      <div class="pin hidden" id="pin" aria-live="polite"><span class="pin-label">Check-in PIN:</span><span class="pin-value" id="pinValue"></span></div>
-      <div class="pill" id="pill" aria-live="polite">0 checked in</div>
-    </div>
+    <div class="count" aria-live="polite" aria-atomic="true"><strong id="count">0</strong><span>checked in</span></div>
   </header>
 
   <main>
-    <div class="grid hidden" id="grid" aria-live="polite"></div>
+    <div class="courses" id="courses"><span class="no-course">Connecting to your class…</span></div>
+    <ul id="grid" aria-label="Participants" aria-live="polite" class="hidden"></ul>
     <div class="empty" id="empty">
-      <div class="ring" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#8A97A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7" rx="1"></rect>
           <rect x="14" y="3" width="7" height="7" rx="1"></rect>
           <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-          <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"></path>
+          <path d="M14 14h3v3h-3zM20 14v.01M14 21h7v-3M20 18v-1"></path>
         </svg>
       </div>
-      <h2>Waiting for participants to check in&hellip;</h2>
-      <p>Scan the QR code to sign in on your phone</p>
+      <h2 id="emptyTitle">Welcome, everyone!</h2>
+      <p id="emptyText">Waiting for participants to check in.<br>Scan the QR code to join on your phone.</p>
     </div>
   </main>
 
   <footer>
-    <div class="status"><span class="sdot" aria-hidden="true"></span><span id="statusText">Connecting to check-in feed&hellip;</span></div>
+    <div class="status"><span class="dot" aria-hidden="true"></span><span id="status">Connecting…</span></div>
     <div id="updated"></div>
   </footer>
 
@@ -293,203 +234,213 @@
 (function () {
   "use strict";
 
-  var API = "https://training-attendance.apps.grok.bot/api/live-checkin";
-  var POLL_MS = 3000;
+  var feed = new URL("https://student-enrolment.apps.grok.bot/api/live-checkin");
   var params = new URLSearchParams(window.location.search);
-  var session = params.get("session");
-  var url = API + (session ? (API.indexOf("?") === -1 ? "?" : "&") + "session=" + encodeURIComponent(session) : "");
+  if (params.has("session")) {
+    feed.searchParams.set("session", params.get("session"));
+  }
 
+  var POLL_MS = 3000;
   var grid = document.getElementById("grid");
   var empty = document.getElementById("empty");
-  var pill = document.getElementById("pill");
-  var pin = document.getElementById("pin");
-  var pinValue = document.getElementById("pinValue");
-  var statusText = document.getElementById("statusText");
+  var count = document.getElementById("count");
+  var courses = document.getElementById("courses");
+  var status = document.getElementById("status");
   var updated = document.getElementById("updated");
+  var emptyTitle = document.getElementById("emptyTitle");
+  var emptyText = document.getElementById("emptyText");
 
-  var seen = {};          // key -> true, so only genuinely new names animate
-  var lastSignature = null;
-  var haveData = false;   // at least one successful read
-  var failures = 0;
-  var timer = null;
+  var inFlight = false;
+  var haveData = false;
+  var names = [];
+  var lastNames = null;
+  var lastCourses = null;
 
-  function clean(s) {
-    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  function clean(value) {
+    return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
   }
 
-  // Always reduce to "First Name + Last Initial" for the projector,
-  // even if a full surname ever arrives.
-  function toDisplayName(p) {
-    if (p == null) return "";
-    if (typeof p === "string") return shorten(p);
-    var first = clean(p.firstName || p.first_name || p.givenName);
-    var last = clean(p.lastInitial || p.last_initial || p.lastName || p.last_name || p.surname);
-    if (first) {
-      var li = last.replace(/\./g, "").charAt(0);
-      return li ? first + " " + li.toUpperCase() + "." : first;
-    }
-    var dn = clean(p.displayName || p.display_name || p.name || p.fullName || p.full_name);
-    return shorten(dn);
+  // Keep the projector display to first name and last initial.
+  function displayName(p) {
+    if (!p || typeof p !== "object") return "";
+    var parts = clean(p.displayName).split(" ").filter(Boolean);
+    if (parts.length < 2) return parts[0] || "";
+    var initial = Array.from(parts[parts.length - 1].replace(/\./g, ""))[0] || "";
+    return initial ? parts[0] + " " + initial.toUpperCase() + "." : parts[0];
   }
 
-  function shorten(full) {
-    var parts = clean(full).split(" ").filter(Boolean);
-    if (parts.length === 0) return "";
-    if (parts.length === 1) return parts[0];
-    var lastTok = parts[parts.length - 1].replace(/\./g, "");
-    var firstName = parts.slice(0, -1).join(" ");
-    if (!lastTok) return firstName;
-    return firstName + " " + lastTok.charAt(0).toUpperCase() + ".";
-  }
-
-  function extractList(data) {
-    if (Array.isArray(data)) return data;
-    if (!data || typeof data !== "object") return null;
-    var keys = ["participants", "attendees", "checkins", "checkIns", "checkedIn", "entries", "names", "people", "items", "list"];
-    for (var i = 0; i < keys.length; i++) {
-      if (Array.isArray(data[keys[i]])) return data[keys[i]];
-    }
-    if (data.data !== undefined) return extractList(data.data);
-    return null;
-  }
-
-  function keyFor(p, name, idx) {
-    if (p && typeof p === "object") {
-      var id = p.id || p.entryId || p.entry_id || p.key;
-      if (id != null && id !== "") return "id:" + id;
-    }
-    return "n:" + name.toLowerCase() + "#" + idx;
-  }
-
-  function tickSvg() {
-    return '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>';
-  }
-
-  // Show the room PIN badge when the feed supplies one; hide it otherwise.
-  function updatePin(data) {
-    var v = null;
-    if (data && typeof data === "object" && !Array.isArray(data)) {
-      v = data.roomPin;
-      if ((v === undefined || v === null) && data.data && typeof data.data === "object" && !Array.isArray(data.data)) {
-        v = data.data.roomPin;
-      }
-    }
-    var s = (v === undefined || v === null) ? "" : String(v).trim();
-    if (s) {
-      if (pinValue.textContent !== s) pinValue.textContent = s;
-      pin.classList.remove("hidden");
+  function setEmpty(title, connected) {
+    emptyTitle.textContent = title;
+    emptyText.textContent = "";
+    if (connected) {
+      emptyText.appendChild(document.createTextNode("Waiting for participants to check in."));
+      emptyText.appendChild(document.createElement("br"));
+      emptyText.appendChild(document.createTextNode("Scan the QR code to join on your phone."));
     } else {
-      pinValue.textContent = "";
-      pin.classList.add("hidden");
+      emptyText.textContent = "We'll keep trying automatically.";
     }
   }
 
-  function render(items) {
-    var names = [];
-    items.forEach(function (p) {
-      var n = toDisplayName(p);
-      if (n) names.push({ raw: p, name: n });
-    });
+  function layout() {
+    var n = names.length;
+    if (!n) return;
+    var w = window.innerWidth;
+    var cols;
+    if (w < 360) cols = 1;
+    else if (w >= 1200) cols = n > 12 ? 4 : 3;
+    else if (w >= 900 && w > window.innerHeight * 1.3) cols = n > 8 ? 3 : 2;
+    else cols = n >= 13 && w >= 620 ? 3 : 2;
+    cols = Math.min(cols, n);
+    var rows = Math.ceil(n / cols);
+    grid.style.setProperty("--cols", String(cols));
+    var available = grid.clientHeight || window.innerHeight * .6;
+    var tileHeight = available / rows;
+    var tileWidth = (grid.clientWidth || w) / cols;
+    var byLength = 1;
+    var longest = names.reduce(function (m, name) { return Math.max(m, name.length); }, 0);
+    var size = Math.min(40, tileWidth * .105, tileHeight * .34);
+    if (longest > 13) byLength = Math.max(.65, 13 / longest);
+    size = Math.max(cols === 1 ? 17 : 13, Math.floor(size * byLength));
+    // limit by length so common names remain on one line
+    size = Math.max(13, Math.min(size, Math.floor((tileWidth - 75) / (Math.max(longest, 8) * .58))));
+    grid.style.setProperty("--name-size", size + "px");
+    grid.classList.toggle("few", rows <= 2);
+  }
 
-    var sig = names.map(function (x, i) { return keyFor(x.raw, x.name, i) + "|" + x.name; }).join("\n");
-    var count = names.length;
-    pill.textContent = count + " checked in";
-
-    if (sig === lastSignature) return;
-    var firstRender = lastSignature === null;
-    lastSignature = sig;
-
-    if (count === 0) {
-      grid.innerHTML = "";
-      grid.classList.add("hidden");
-      empty.classList.remove("hidden");
-      seen = {};
+  function showCourses(session) {
+    var raw = session && typeof session === "object" ? session.course : "";
+    var list = Array.isArray(raw) ? raw : clean(raw).split(/[,;|·\n]+/);
+    list = list.map(clean).filter(Boolean);
+    if (list.length === 1) {
+      // Multiple course codes may also be separated by spaces.
+      var words = list[0].split(" ");
+      if (words.length > 1 && words.every(function (w) { return /^[A-Z]{2,}[A-Z0-9]*\d[A-Z0-9]*$/i.test(w); })) list = words;
+    }
+    var sig = JSON.stringify(list);
+    if (sig === lastCourses) return;
+    lastCourses = sig;
+    courses.textContent = "";
+    var label = document.createElement("span");
+    if (!list.length) {
+      label.className = "no-course";
+      label.textContent = "Waiting for the class to start";
+      courses.appendChild(label);
       return;
     }
-
-    empty.classList.add("hidden");
-    grid.classList.remove("hidden");
-
-    var frag = document.createDocumentFragment();
-    var nowSeen = {};
-    names.forEach(function (x, i) {
-      var k = keyFor(x.raw, x.name, i);
-      nowSeen[k] = true;
-      var tile = document.createElement("div");
-      tile.className = "tile" + (!seen[k] ? " fresh" : "");
-      tile.innerHTML = tickSvg();
-      var nm = document.createElement("span");
-      nm.className = "name";
-      nm.textContent = x.name;
-      tile.appendChild(nm);
-      var num = document.createElement("span");
-      num.className = "num";
-      num.textContent = String(i + 1);
-      tile.appendChild(num);
-      frag.appendChild(tile);
+    label.className = "course-label";
+    label.textContent = list.length === 1 ? "Course" : "Courses";
+    courses.appendChild(label);
+    list.forEach(function (code) {
+      var badge = document.createElement("span");
+      badge.className = "course";
+      badge.textContent = code;
+      courses.appendChild(badge);
     });
-    grid.innerHTML = "";
-    grid.appendChild(frag);
-    seen = nowSeen;
-
-    pill.classList.add("bump");
-    setTimeout(function () { pill.classList.remove("bump"); }, 260);
   }
 
-  function setStatus(ok) {
-    if (ok) {
-      document.body.classList.remove("waiting");
-      statusText.textContent = "Live";
-      var d = new Date();
-      updated.textContent = "Updated " + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
-    } else {
-      document.body.classList.add("waiting");
-      statusText.textContent = haveData ? "Reconnecting to check-in feed\u2026" : "Waiting for check-in feed\u2026";
-      if (!haveData) updated.textContent = "";
+  function makeTile(name, fresh) {
+    var tile = document.createElement("li");
+    tile.className = "tile" + (fresh ? " fresh" : "");
+    var tick = document.createElement("span");
+    tick.className = "tick";
+    tick.setAttribute("aria-hidden", "true");
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "#fff");
+    svg.setAttribute("stroke-width", "3");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5");
+    svg.appendChild(path);
+    tick.appendChild(svg);
+    var label = document.createElement("span");
+    label.className = "name";
+    label.textContent = name;
+    tile.appendChild(tick);
+    tile.appendChild(label);
+    return tile;
+  }
+
+  function render(data) {
+    var next = data.participants.map(displayName).filter(Boolean);
+    var total = typeof data.headcount === "number" && isFinite(data.headcount) && data.headcount >= 0
+      ? data.headcount : next.length;
+    if (count.textContent !== String(total)) count.textContent = String(total);
+    showCourses(data.session);
+
+    var sig = JSON.stringify(next);
+    if (sig !== lastNames) {
+      var remaining = names.slice();
+      var scroll = grid.scrollTop;
+      var frag = document.createDocumentFragment();
+      next.forEach(function (name) {
+        var i = remaining.indexOf(name);
+        if (i !== -1) remaining.splice(i, 1);
+        frag.appendChild(makeTile(name, i === -1));
+      });
+      grid.textContent = "";
+      grid.appendChild(frag);
+      grid.scrollTop = scroll;
+      names = next;
+      lastNames = sig;
     }
+    grid.classList.toggle("hidden", names.length === 0);
+    empty.classList.toggle("hidden", names.length !== 0);
+    if (!names.length) setEmpty("Welcome, everyone!", true);
+    layout();
   }
 
   function poll() {
-    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timeout = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
-    var opts = { cache: "no-store", headers: { "Accept": "application/json" } };
-    if (ctrl) opts.signal = ctrl.signal;
-
-    fetch(url, opts)
+    if (inFlight) return;
+    inFlight = true;
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 8000);
+    fetch(feed.href, {
+      cache: "no-store",
+      mode: "cors",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal
+    })
       .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.text();
+        if (!res.ok) throw new Error("Feed unavailable");
+        return res.json();
       })
-      .then(function (text) {
-        var data = JSON.parse(text);
-        var list = extractList(data);
-        if (!list) throw new Error("Unexpected response");
+      .then(function (data) {
+        if (!data || !Array.isArray(data.participants)) throw new Error("Unexpected response");
+        render(data);
         haveData = true;
-        failures = 0;
-        render(list);
-        updatePin(data);
-        setStatus(true);
+        document.body.classList.add("online");
+        status.textContent = "Live";
+        updated.textContent = "Updated " + new Date().toLocaleTimeString("en-AU", {
+          timeZone: "Australia/Brisbane", hour: "numeric", minute: "2-digit"
+        });
       })
       .catch(function () {
-        failures++;
-        setStatus(false);
+        document.body.classList.remove("online");
+        status.textContent = haveData ? "Connection lost. Reconnecting…" : "Connecting… retrying automatically";
+        if (!haveData) {
+          courses.textContent = "";
+          setEmpty("Connecting to check-in", false);
+        }
       })
       .then(function () {
-        if (timeout) clearTimeout(timeout);
-        schedule();
+        clearTimeout(timeout);
+        inFlight = false;
       });
   }
 
-  function schedule() {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(poll, POLL_MS);
-  }
-
+  window.addEventListener("resize", layout);
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) { if (timer) clearTimeout(timer); poll(); }
+    if (!document.hidden) poll();
   });
+  window.addEventListener("online", poll);
 
   poll();
+  setInterval(poll, POLL_MS);
 })();
 </script>
 </body>
