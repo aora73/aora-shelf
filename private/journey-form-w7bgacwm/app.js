@@ -3,7 +3,7 @@
   'use strict';
   var KEY = 'aora-journey-plan-v1';
   var form = document.getElementById('form');
-  var state = { fields: {}, groups: {}, sig: '', legs: [], drivers: [''] };
+  var state = { fields: {}, groups: {}, sig: '', legs: [], drivers: [''], vehicleAuto: false };
   var NAVS = ['Maps app', 'Local knowledge', 'Convoy', 'Topographic mapping'];
   function blankLeg() { return { start: '', dest: '', nav: [], navOther: '', etaDate: '', etaTime: '' }; }
 
@@ -17,7 +17,7 @@
 
   /* ---------- load / save ---------- */
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { state.fields = s.fields || {}; state.groups = s.groups || {}; state.sig = s.sig || ''; state.legs = Array.isArray(s.legs) ? s.legs : []; state.drivers = Array.isArray(s.drivers) && s.drivers.length ? s.drivers.slice(0, 4) : [state.fields.driver || '']; } } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { state.fields = s.fields || {}; state.groups = s.groups || {}; state.sig = s.sig || ''; state.legs = Array.isArray(s.legs) ? s.legs : []; state.vehicleAuto = s.vehicleAuto === true; state.drivers = Array.isArray(s.drivers) && s.drivers.length ? s.drivers.slice(0, 4) : [state.fields.driver || '']; } } catch (e) {}
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -114,6 +114,68 @@
   });
   function driverList() { return (state.drivers || []).map(function (d) { return String(d || '').trim(); }).filter(function (d) { return d; }); }
 
+
+  /* ---------- rego -> vehicle ---------- */
+  // AORA fleet regos, same list as the fuel app (DEFAULT_REGOS).
+  var FLEET = { '177JV6': 'Tundra', '629EQ6': 'GR Sport', '803IV4': 'Hilux GR', '348HOK': 'Fortuner' };
+  var REGO_CACHE_KEY = 'aora-journey-rego-cache-v1';
+  var regoHint = document.getElementById('regoHint');
+  var vehicleInput = form.querySelector('[name=vehicle]');
+  var regoTimer = null, lookupSeq = 0;
+  function normRego(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function setHint(msg) { regoHint.textContent = msg || ''; regoHint.hidden = !msg; }
+  function readRegoCache() { try { return JSON.parse(localStorage.getItem(REGO_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function vehicleIsFree() { return !vehicleInput.value.trim() || state.vehicleAuto === true; }
+  function fillVehicle(v) {
+    vehicleInput.value = v;
+    state.fields.vehicle = v;
+    state.vehicleAuto = true;
+    save();
+  }
+  function lookupRego() {
+    var rego = normRego(form.querySelector('[name=rego]').value);
+    var seq = ++lookupSeq;
+    if (!rego) { setHint(''); return; }
+    if (!vehicleIsFree()) { setHint(''); return; }
+    if (FLEET[rego]) { fillVehicle(FLEET[rego]); setHint('Filled from the AORA fleet list.'); return; }
+    var cached = readRegoCache()[rego];
+    if (cached) { fillVehicle(cached); setHint('Filled from a saved rego lookup.'); return; }
+    if (state.vehicleAuto) { vehicleInput.value = ''; state.fields.vehicle = ''; state.vehicleAuto = false; save(); }
+    if (navigator.onLine === false) { setHint('No signal: enter vehicle manually.'); return; }
+    setHint('Looking up vehicle\u2026');
+    onlineRegoLookup(rego).then(function (v) {
+      if (seq !== lookupSeq) return;
+      if (v && vehicleIsFree()) { fillVehicle(v); setHint('Vehicle filled from the rego lookup.'); }
+      else setHint(v ? '' : 'Vehicle not found: enter vehicle manually.');
+    }, function () {
+      if (seq !== lookupSeq) return;
+      setHint(navigator.onLine === false ? 'No signal: enter vehicle manually.' : 'Lookup unavailable: enter vehicle manually.');
+    });
+  }
+  /* Online lookup: the same-origin endpoint used by the AORA Vehicle Checklist (prestart) app.
+     It only answers on that app's own site, so from this page the call fails and the
+     vehicle is left for manual entry. Kept so it works if the form is ever hosted there. */
+  function onlineRegoLookup(rego) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error('timeout')); }, 6000);
+      fetch('/api/rego-lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ registrationNumber: rego, state: 'QLD' }), signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.json().then(function (d) { return { r: r, d: d }; }); })
+        .then(function (x) {
+          clearTimeout(timer);
+          if (!x.d || !x.d.ok || !x.d.vehicle) return resolve('');
+          var v = x.d.vehicle;
+          var text = [v.makeModel, v.year].filter(Boolean).join(' ') || v.description || v.bodyType || '';
+          if (text) { var c = readRegoCache(); c[rego] = text; try { localStorage.setItem(REGO_CACHE_KEY, JSON.stringify(c)); } catch (e) {} }
+          resolve(text);
+        }, function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+  form.querySelector('[name=rego]').addEventListener('input', function () { clearTimeout(regoTimer); regoTimer = setTimeout(lookupRego, 500); });
+  form.querySelector('[name=rego]').addEventListener('change', function () { clearTimeout(regoTimer); lookupRego(); });
+  vehicleInput.addEventListener('input', function () { state.vehicleAuto = false; setHint(''); });
+  window.addEventListener('offline', function () { if (normRego(form.querySelector('[name=rego]').value) && vehicleIsFree() && !vehicleInput.value.trim()) setHint('No signal: enter vehicle manually.'); });
+
   /* ---------- legs ---------- */
   var legsEl = document.getElementById('legs');
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -195,7 +257,7 @@
 
   document.getElementById('clearForm').addEventListener('click', function () {
     if (!window.confirm('Clear the whole form? Your driver and vehicle details will be cleared too.')) return;
-    state = { fields: {}, groups: {}, sig: '', legs: [], drivers: [''] };
+    state = { fields: {}, groups: {}, sig: '', legs: [], drivers: [''], vehicleAuto: false };
     save();
     applyState();
     renderLegs();

@@ -47,3 +47,4 @@ input:focus,textarea:focus{outline:3px solid rgba(210,70,40,.25);border-color:va
 .driverrow{display:flex;align-items:flex-end;gap:8px}
 .driverrow .field{flex:1}
 .rmdriver{margin-bottom:12px;min-height:50px}
+#regoHint{margin:-6px 0 10px;font-size:14px;color:var(--navy);font-weight:600}
