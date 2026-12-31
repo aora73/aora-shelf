@@ -1,0 +1,394 @@
+/* AORA Journey Plan: offline form with PDF output. Everything stays on this phone. */
+(function () {
+  'use strict';
+  var KEY = 'aora-journey-plan-v1';
+  var form = document.getElementById('form');
+  var state = { fields: {}, groups: {}, sig: '', legs: [] };
+  var NAVS = ['Maps app', 'Local knowledge', 'Convoy', 'Topographic mapping'];
+  function blankLeg() { return { start: '', dest: '', nav: [], navOther: '', etaDate: '', etaTime: '' }; }
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- load / save ---------- */
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { state.fields = s.fields || {}; state.groups = s.groups || {}; state.sig = s.sig || ''; state.legs = Array.isArray(s.legs) ? s.legs : []; } } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function collectFields() {
+    var els = form.querySelectorAll('input[name], textarea[name]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      state.fields[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+    }
+  }
+  function applyState() {
+    var els = form.querySelectorAll('input[name], textarea[name]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], v = state.fields[el.name];
+      if (el.type === 'checkbox') el.checked = v === true;
+      else el.value = (v == null ? '' : v);
+    }
+    var groups = form.querySelectorAll('.chips');
+    for (var g = 0; g < groups.length; g++) paintGroup(groups[g]);
+  }
+  function paintGroup(group) {
+    var name = group.getAttribute('data-group');
+    var val = state.groups[name];
+    var btns = group.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var v = btns[i].getAttribute('data-v');
+      var on = Array.isArray(val) ? val.indexOf(v) >= 0 : val === v;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  /* ---------- signature pad ---------- */
+  var canvas = document.getElementById('sig');
+  var ctx = canvas.getContext('2d');
+  var drawing = false, last = null, sigDirty = false;
+  function sizeCanvas() {
+    var r = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#001E3C';
+    if (state.sig) {
+      var img = new Image();
+      img.onload = function () { ctx.drawImage(img, 0, 0, r.width, r.height); };
+      img.src = state.sig;
+    }
+  }
+  function pos(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#001E3C'; ctx.fill(); sigDirty = true; });
+  canvas.addEventListener('pointermove', function (e) { if (!drawing) return; e.preventDefault(); var p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
+  function endStroke() { if (!drawing) return; drawing = false; if (sigDirty) { state.sig = canvas.toDataURL('image/png'); save(); } }
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+  canvas.addEventListener('pointerleave', endStroke);
+  document.getElementById('clearSig').addEventListener('click', function () { state.sig = ''; sigDirty = false; ctx.clearRect(0, 0, canvas.width, canvas.height); save(); });
+
+
+  /* ---------- legs ---------- */
+  var legsEl = document.getElementById('legs');
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function renderLegs() {
+    if (!state.legs.length) state.legs = [blankLeg(), blankLeg()];
+    var html = '';
+    state.legs.forEach(function (lg, i) {
+      html += '<div class="leg" data-i="' + i + '">' +
+        '<div class="leghead"><strong>Leg ' + (i + 1) + '</strong>' +
+        (state.legs.length > 1 ? '<button type="button" class="rmleg" data-rm="' + i + '" aria-label="Remove leg ' + (i + 1) + '">Remove</button>' : '') + '</div>' +
+        '<div class="grid2">' +
+        '<label class="field"><span>Start</span><input type="text" data-k="start" value="' + esc(lg.start) + '" placeholder="Start of leg"></label>' +
+        '<label class="field"><span>Destination</span><input type="text" data-k="dest" value="' + esc(lg.dest) + '" placeholder="End of leg"></label>' +
+        '</div>' +
+        '<div class="field"><span class="lbl">Nav type (tap all that apply)</span><div class="chips legnav">' +
+        NAVS.map(function (n) { var on = (lg.nav || []).indexOf(n) >= 0; return '<button type="button" data-nav="' + esc(n) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + esc(n) + '</button>'; }).join('') +
+        '</div></div>' +
+        '<div class="grid2">' +
+        '<label class="field"><span>Other nav (optional)</span><input type="text" data-k="navOther" value="' + esc(lg.navOther) + '" placeholder="Other"></label>' +
+        '<label class="field"><span>Anticipated ETA</span><input type="time" data-k="etaTime" value="' + esc(lg.etaTime) + '"></label>' +
+        '</div></div>';
+    });
+    legsEl.innerHTML = html;
+  }
+  function legOf(el) { var d = el.closest('.leg'); return d ? state.legs[+d.getAttribute('data-i')] : null; }
+  legsEl.addEventListener('input', function (e) {
+    var k = e.target.getAttribute('data-k'); if (!k) return;
+    var lg = legOf(e.target); if (lg) { lg[k] = e.target.value; save(); }
+  });
+  legsEl.addEventListener('click', function (e) {
+    var nb = e.target.closest('button[data-nav]');
+    if (nb) {
+      var lg = legOf(nb), n = nb.getAttribute('data-nav');
+      lg.nav = lg.nav || [];
+      var j = lg.nav.indexOf(n);
+      if (j >= 0) lg.nav.splice(j, 1); else lg.nav.push(n);
+      var on = j < 0;
+      nb.classList.toggle('on', on); nb.setAttribute('aria-pressed', on);
+      save(); return;
+    }
+    var rb = e.target.closest('button[data-rm]');
+    if (rb) {
+      var i = +rb.getAttribute('data-rm');
+      var lg2 = state.legs[i];
+      var filled = lg2.start || lg2.dest || (lg2.nav && lg2.nav.length) || lg2.navOther || lg2.etaTime;
+      if (filled && !window.confirm('Remove leg ' + (i + 1) + '?')) return;
+      state.legs.splice(i, 1); save(); renderLegs();
+    }
+  });
+  document.getElementById('addLeg').addEventListener('click', function () {
+    var prev = state.legs[state.legs.length - 1];
+    var lg = blankLeg();
+    if (prev && prev.dest) lg.start = prev.dest;
+    state.legs.push(lg); save(); renderLegs();
+    var cards = legsEl.querySelectorAll('.leg');
+    var last = cards[cards.length - 1];
+    if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); var f = last.querySelector('[data-k=start]'); if (f && !f.value) f.focus({ preventScroll: true }); }
+  });
+
+  /* ---------- events ---------- */
+  form.addEventListener('input', function () { collectFields(); save(); });
+  form.addEventListener('change', function () { collectFields(); save(); });
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chips button') : null;
+    if (!b) return;
+    var group = b.parentNode, name = group.getAttribute('data-group'), v = b.getAttribute('data-v');
+    if (group.getAttribute('data-type') === 'multi') {
+      var arr = Array.isArray(state.groups[name]) ? state.groups[name].slice() : [];
+      var i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1); else arr.push(v);
+      state.groups[name] = arr;
+    } else {
+      state.groups[name] = state.groups[name] === v ? '' : v;
+    }
+    paintGroup(group);
+    save();
+  });
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+
+  document.getElementById('clearForm').addEventListener('click', function () {
+    if (!window.confirm('Clear the whole form? Your driver and vehicle details will be cleared too.')) return;
+    state = { fields: {}, groups: {}, sig: '', legs: [] };
+    save();
+    applyState();
+    renderLegs();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setDefaults();
+    window.scrollTo(0, 0);
+    toast('Form cleared');
+  });
+
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function setDefaults() {
+    var dep = form.querySelector('[name=depDate]');
+    if (!dep.value) { dep.value = todayISO(); }
+    collectFields(); save();
+  }
+
+  /* ---------- PDF ---------- */
+  function fmtDate(iso) { if (!iso) return ''; var p = iso.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+  function fmtTime(t) { if (!t) return ''; var p = t.split(':'); var h = +p[0]; var ap = h >= 12 ? 'pm' : 'am'; var h12 = h % 12 || 12; return h12 + ':' + p[1] + ' ' + ap; }
+  function dt(d, t) { var s = (fmtDate(d) + '  ' + fmtTime(t)).trim(); return s; }
+  function val(n) { var v = state.fields[n]; return v == null ? '' : String(v).trim(); }
+  function grp(n) { var v = state.groups[n]; return Array.isArray(v) ? v.join(', ') : (v || ''); }
+  function safe(s) { return String(s || '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+
+  function buildPdf() {
+    collectFields();
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    var NAVY = [0, 30, 60], ORANGE = [210, 70, 40], GREY = [90, 100, 112], LINE = [213, 219, 227];
+    var W = 210, M = 14, y = 0;
+
+    // header
+    doc.setFillColor(255, 255, 255); doc.rect(0, 0, W, 30, 'F');
+    var logo = document.getElementById('logo');
+    try { doc.addImage(logo, 'PNG', M, 6, 52, 52 * logo.naturalHeight / logo.naturalWidth); } catch (e) {}
+    doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+    doc.text('Journey Plan', W - M, 15, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(GREY[0], GREY[1], GREY[2]);
+    var now = new Date();
+    doc.text('Created ' + fmtDate(todayISO()) + ' ' + fmtTime(String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')), W - M, 21, { align: 'right' });
+    doc.setFillColor(ORANGE[0], ORANGE[1], ORANGE[2]); doc.rect(0, 30, W, 2, 'F');
+    doc.text('Australian Offroad Academy  |  australianoffroadacademy.com.au', W - M, 26.5, { align: 'right' });
+    y = 40;
+
+    function section(num, title) {
+      doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]); doc.roundedRect(M, y - 5, W - 2 * M, 8, 1.5, 1.5, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      doc.text(num + '.  ' + title, M + 3, y + 0.6);
+      y += 9;
+    }
+    function tick(x, yy, on) {
+      doc.setDrawColor(NAVY[0], NAVY[1], NAVY[2]); doc.setLineWidth(0.35);
+      doc.rect(x, yy - 3.4, 4, 4);
+      if (on) { doc.setDrawColor(ORANGE[0], ORANGE[1], ORANGE[2]); doc.setLineWidth(0.8); doc.line(x + 0.8, yy - 1.4, x + 1.8, yy - 0.3); doc.line(x + 1.8, yy - 0.3, x + 3.4, yy - 2.9); }
+    }
+    // rows: array of [label, value] or [label, value, 'check', bool]; two columns
+    function rows(list) {
+      var colW = (W - 2 * M) / 2;
+      for (var i = 0; i < list.length; i += 2) {
+        var pair = [list[i], list[i + 1]];
+        var heights = [];
+        var cells = [];
+        for (var c = 0; c < 2; c++) {
+          var it = pair[c];
+          if (!it) { cells.push(null); heights.push(0); continue; }
+          var full = it[4] === 'full';
+          if (full && c === 1) {}
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+          var labelW = it[2] === 'check' ? 0 : 36;
+          var avail = (it.full ? (W - 2 * M) : colW) - labelW - 6;
+          var lines = it[2] === 'check' ? [''] : doc.splitTextToSize(it[1] || '-', avail);
+          cells.push({ it: it, lines: lines, labelW: labelW });
+          heights.push(Math.max(7.5, lines.length * 4.8 + 2.8));
+        }
+        var h = Math.max(heights[0], heights[1]);
+        for (var k = 0; k < 2; k++) {
+          var cell = cells[k]; if (!cell) continue;
+          var x = M + k * colW;
+          var it2 = cell.it;
+          if (it2[2] === 'check') {
+            tick(x + 1, y + 4.6, !!it2[3]);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(20, 32, 46);
+            doc.text(it2[0], x + 8, y + 4.6);
+          } else {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+            doc.text(it2[0], x + 1, y + 4.6);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(20, 32, 46);
+            for (var l = 0; l < cell.lines.length; l++) doc.text(cell.lines[l], x + 1 + cell.labelW, y + 4.6 + l * 4.8);
+          }
+        }
+        y += h;
+        doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y - 1.2, W - M, y - 1.2);
+      }
+      y += 5;
+    }
+    function fullRow(label, value) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+      var lines = doc.splitTextToSize(value || '-', W - 2 * M - 42);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+      doc.text(label, M + 1, y + 4.6);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(20, 32, 46);
+      for (var l = 0; l < lines.length; l++) doc.text(lines[l], M + 41, y + 4.6 + l * 4.8);
+      y += Math.max(7.5, lines.length * 4.8 + 2.8);
+      doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y - 1.2, W - M, y - 1.2);
+    }
+
+    section('1', 'Driver');
+    rows([['Name', val('driver')], ['Mobile', val('mobile')], ['Passengers', grp('passengers')], null,
+          ['Fit and rested to drive', '', 'check', state.fields.fit === true], ['No alcohol or drugs', '', 'check', state.fields.sober === true]]);
+
+    section('2', 'Vehicle');
+    rows([['Registration', val('rego').toUpperCase()], ['Vehicle', val('vehicle')]]);
+    fullRow('Gear on board', grp('gear'));
+    y += 5;
+
+    section('3', 'Trip');
+    rows([['Trip date', fmtDate(val('depDate'))], ['Leaving time', fmtTime(val('depTime'))], ['Purpose', grp('purpose')], null]);
+
+    section('4', 'Journey legs');
+    (function () {
+      var cols = [M, M + 14, M + 58, M + 102, M + 156, W - M]; // #, start, dest, nav, eta
+      var heads = ['Leg #', 'Start', 'Destination', 'Nav type', 'ETA'];
+      function header() {
+        doc.setFillColor(232, 236, 241); doc.rect(M, y - 4.5, W - 2 * M, 7.5, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+        for (var h = 0; h < heads.length; h++) doc.text(heads[h], cols[h] + 2, y + 0.5);
+        y += 4.5;
+      }
+      header();
+      var legs = state.legs.filter(function (l) { return l.start || l.dest || (l.nav && l.nav.length) || l.navOther || l.etaTime; });
+      if (!legs.length) legs = state.legs;
+      legs.forEach(function (lg, i) {
+        var nav = (lg.nav || []).slice();
+        if (lg.navOther) nav.push(lg.navOther);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+        var c1 = doc.splitTextToSize(lg.start || '-', cols[2] - cols[1] - 4);
+        var c2 = doc.splitTextToSize(lg.dest || '-', cols[3] - cols[2] - 4);
+        var c3 = doc.splitTextToSize(nav.join(', ') || '-', cols[4] - cols[3] - 4);
+        var eta = fmtTime(lg.etaTime) || '-';
+        var n = Math.max(c1.length, c2.length, c3.length);
+        var rh = n * 4.6 + 3.2;
+        if (y + rh > 262) { doc.addPage(); y = 20; header(); }
+        doc.setTextColor(20, 32, 46);
+        doc.setFont('helvetica', 'bold'); doc.text(String(i + 1), cols[0] + 2, y + 4.6);
+        doc.setFont('helvetica', 'normal');
+        for (var k = 0; k < c1.length; k++) doc.text(c1[k], cols[1] + 2, y + 4.6 + k * 4.6);
+        for (var k2 = 0; k2 < c2.length; k2++) doc.text(c2[k2], cols[2] + 2, y + 4.6 + k2 * 4.6);
+        for (var k3 = 0; k3 < c3.length; k3++) doc.text(c3[k3], cols[3] + 2, y + 4.6 + k3 * 4.6);
+        doc.text(eta, cols[4] + 2, y + 4.6);
+        y += rh;
+        doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y, W - M, y);
+      });
+      y += 9;
+    })();
+
+    section('5', 'Fatigue');
+    rows([['Rest breaks', grp('breaks')], ['Overnight stop', val('overnight')]]);
+    tick(M + 1, y + 4.6, state.fields.shared === true);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(20, 32, 46);
+    doc.text('Driving shared with another driver', M + 8, y + 4.6);
+    y += 12;
+
+    section('6', 'Contact and emergency');
+    rows([['Contact person', val('contact')], ['Contact mobile', val('contactMobile')]]);
+    fullRow('Check in', grp('checkin'));
+    fullRow('If overdue', grp('overdue'));
+    fullRow('Emergency notes', val('emergency'));
+    y += 7;
+
+    section('7', 'Sign');
+    var sigTop = y - 1;
+    var sigH = 17, sigW = sigH * canvas.width / canvas.height;
+    if (sigW > 80) { sigW = 80; sigH = sigW * canvas.height / canvas.width; }
+    var sigY = sigTop + 18;
+    if (state.sig) {
+      try { doc.addImage(state.sig, 'PNG', M + 2, sigY - sigH - 0.5, sigW, sigH); } catch (e) {}
+    }
+    doc.setDrawColor(NAVY[0], NAVY[1], NAVY[2]); doc.setLineWidth(0.3);
+    doc.line(M + 1, sigY, M + 80, sigY);
+    doc.line(M + 100, sigY, M + 150, sigY);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(GREY[0], GREY[1], GREY[2]);
+    doc.text('Driver signature', M + 1, sigY + 4.5);
+    doc.text('Date', M + 100, sigY + 4.5);
+    if (state.sig) { doc.setTextColor(20, 32, 46); doc.setFontSize(10.5); doc.text(fmtDate(todayISO()), M + 100, sigY - 2); }
+
+    doc.setFontSize(8); doc.setTextColor(GREY[0], GREY[1], GREY[2]);
+
+    var datePart = val('depDate') || todayISO();
+    var driver = safe(val('driver')) || 'Driver';
+    return { doc: doc, name: 'Journey_Plan_' + datePart + '_' + driver + '.pdf' };
+  }
+
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+  }
+
+  document.getElementById('savePdf').addEventListener('click', function () {
+    var out;
+    try { out = buildPdf(); } catch (e) { toast('Could not make the PDF'); return; }
+    var blob = out.doc.output('blob');
+    var file = null;
+    try { file = new File([blob], out.name, { type: 'application/pdf' }); } catch (e) {}
+    var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }) && (iOS || standalone)) {
+      navigator.share({ files: [file], title: out.name }).then(function () { toast('PDF ready: ' + out.name); }, function (err) {
+        if (err && err.name === 'AbortError') return;
+        download(blob, out.name);
+      });
+      return;
+    }
+    download(blob, out.name);
+    toast('PDF saved: ' + out.name);
+  });
+
+  /* ---------- start ---------- */
+  load();
+  applyState();
+  renderLegs();
+  setDefaults();
+  sizeCanvas();
+  window.addEventListener('resize', function () { sizeCanvas(); });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  window.AORAJourney = { buildPdf: buildPdf };
+})();
