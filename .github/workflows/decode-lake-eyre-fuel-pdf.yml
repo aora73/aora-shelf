@@ -1,0 +1,27 @@
+name: decode-lake-eyre-fuel-pdf
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/decode-lake-eyre-fuel-pdf.yml']
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify PDF
+        run: |
+          set -euo pipefail
+          test "$(git hash-object lake-eyre.html)" = "c84356f8176e525541d698e26b2cc9f13ce5bc4f"
+          test "$(git hash-object lake-eyre.pdf)" = "bc15e45375156f621cf2065bfc1cd0d9643bd768"
+          base64 -d _lake-eyre-upload/pdf.b64 > /tmp/lake-eyre.pdf
+          echo "a8643228ce269a72ba61f145cc2b013ff5f5dbf3377e57d6ef172430758091c7  /tmp/lake-eyre.pdf" | sha256sum -c -
+          head -c 5 /tmp/lake-eyre.pdf | grep -q '%PDF-'
+          mv /tmp/lake-eyre.pdf lake-eyre.pdf
+          git rm _lake-eyre-upload/pdf.b64 .github/workflows/decode-lake-eyre-fuel-pdf.yml
+          git config user.name "aora73"
+          git config user.email "aora73@users.noreply.github.com"
+          git add lake-eyre.pdf
+          git commit -m "Update Lake Eyre PDF with fuel prices for 01/01/2027"
+          git push origin HEAD:main
