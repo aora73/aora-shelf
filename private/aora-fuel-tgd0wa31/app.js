@@ -1,7 +1,7 @@
 /* AORA Fuel App — offline-first fuel and mileage log. No build step, no dependencies. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.2.0';
+  var APP_VERSION = '1.3.0';
   var CFG = window.AORA_FUEL_CONFIG || {};
   var BACKEND = String(CFG.BACKEND_URL || '').trim();
   var PHOTO_KEEP_DAYS = 120;
@@ -271,9 +271,10 @@
   }
   function renderHomeBanners() {
     $('linkBanner').classList.toggle('hidden', !BACKEND || !!S.token);
-    var rv = S.entries.concat(S.expenses).filter(function (e) { return e.needsReview && !e.deleted; }).length;
-    $('reviewBanner').classList.toggle('hidden', !rv);
-    $('reviewText').textContent = rv === 1 ? '1 fill-up was filled in from its receipt. Give it a quick check.' : rv + ' fill-ups were filled in from receipts. Give them a quick check.';
+    // 1.3.0: entries save without review. The banner appears only when a logic check fails.
+    var n = flaggedCount();
+    $('reviewBanner').classList.toggle('hidden', !n);
+    $('reviewText').textContent = n === 1 ? '1 saved entry needs a check. Tap to see why.' : n + ' saved entries need a check. Tap to see why.';
   }
 
   async function processPhoto(file) {
@@ -494,9 +495,9 @@
     var xsum = function (arr) { return arr.reduce(function (a, x) { return a + (x.amount || 0); }, 0); };
     var st = stats(sel), h = '', xTot = xsum(xsel);
     var allIn = st.km ? (st.cpk * st.km + xTot) / st.km : null;
-    var rv = S.entries.filter(function (e) { return e.needsReview && !e.deleted; }), rvx = S.expenses.filter(function (x) { return x.needsReview && !x.deleted; });
-    if (rv.length || rvx.length) {
-      h += '<div class="card" style="border-left:4px solid var(--gold)"><h3>Check these</h3><p class="sub" style="margin:0 0 6px">Filled in from the receipt photo. Tap to check and save.</p><div class="list" style="margin:0">' + rv.map(rowHtml).join('') + rvx.map(xRowHtml).join('') + '</div></div>';
+    var gaps = sel.filter(function (f) { return f.source === 'app' && fillChecks(f, all).length; }).concat(xsel.filter(function (x) { return expenseChecks(x, all).length; })).sort(function (a, b) { return b._d - a._d; });
+    if (gaps.length) {
+      h += '<div class="card" style="border-left:4px solid var(--orange)"><h3>Check these (' + gaps.length + ')</h3><p class="sub" style="margin:0 0 6px">These were saved, but something does not look right. Tap one to see why and fix it.</p><div class="list" style="margin:0">' + gaps.map(function (g) { return g._x ? xRowHtml(g) : rowHtml(g); }).join('') + '</div></div>';
     }
     h += '<div class="sumcard"><div class="lbl2">' + esc($('hRange').selectedOptions[0].text) + ' · ' + esc($('hVeh').selectedOptions[0].text) + '</div><div class="sumgrid">' +
       '<div><b>' + fmtN(st.km) + ' km</b><span>Distance</span></div><div><b>' + money(st.cost) + '</b><span>Fuel spend</span></div>' +
@@ -530,23 +531,137 @@
       h += '<div class="card"><h3>Vehicle expenses</h3><table class="tow"><tr><th>Category</th><th>Total</th></tr>' + XCATS.concat(['Not set']).filter(function (c) { return byCat[c] != null; }).map(function (c) { return '<tr><td>' + esc(c) + '</td><td><b>' + money(byCat[c]) + '</b></td></tr>'; }).join('') + '</table><p class="hint">Expenses count in total spend and cost per km, never in L/100 km.</p></div>';
     }
     // list
-    var list = (S.reviewOnly ? sel.filter(function (f) { return f.needsReview; }) : sel).slice().sort(function (a, b) { return b._d - a._d; });
-    var xlist = (S.reviewOnly ? xsel.filter(function (x) { return x.needsReview; }) : xsel).slice();
+    var list = sel.slice().sort(function (a, b) { return b._d - a._d; });
+    var xlist = xsel.slice();
     var mixed = list.concat(xlist).sort(function (a, b) { return b._d - a._d; });
     h += '<div class="rhead"><span class="lbl">Fill-ups (' + list.length + ') · Expenses (' + xlist.length + ')</span><span class="btnrow"><button type="button" class="mini acc" id="addExpBtn">+ Add expense</button><button type="button" class="mini" id="exportBtn">Export CSV</button></span></div>';
     h += '<div class="list">' + (mixed.length ? mixed.slice(0, S.histLimit).map(function (r) { return r._x ? xRowHtml(r) : rowHtml(r); }).join('') : '<p class="empty" style="padding:12px">No fill-ups in this range.</p>') +
       (mixed.length > S.histLimit ? '<button type="button" class="more" id="moreBtn">Show more (' + (mixed.length - S.histLimit) + ' more)</button>' : '') + '</div>';
-    S.reviewOnly = false;
     $('histBody').innerHTML = h;
     S._histList = list; S._allFills = all;
     var mb = $('moreBtn'); if (mb) mb.onclick = function () { S.histLimit += 60; renderHistory(); };
     $('exportBtn').onclick = function () { exportCsv(list, xlist); };
     $('addExpBtn').onclick = function () { openExpense(null, { vehicle: vByKey(vk) && !vByKey(vk).archived ? vk : '' }); };
   }
+
+  // ------------------------------------------------------------------ logic checks (1.3.0)
+  // Normal entries save with no review. An entry is flagged only when one of these checks fails, with the reason.
+  function pctile(a, p) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }); var i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, s.length - 1); return s[lo] + (s[hi] - s[lo]) * (i - lo); }
+  function fillChecks(f, all) {
+    var r = [], srv = f.server || {}, waiting = f.source === 'app' && f.sync !== 'synced' && f.hasPhoto;
+    var L = +f.litres || 0, P = +f.ppl || 0, T = +f.total || 0, O = +f.odometer || 0;
+    var container = f.kind === 'container';
+    if (f.source === 'app') {
+      if (!f.vehicle) r.push('vehicle is missing');
+      if (!container && !O) r.push('odometer is missing');
+    }
+    if (!waiting) {
+      if (!L && !T) r.push('litres and total are missing');
+      else if (!L) r.push('litres are missing');
+      else if (!T) r.push('total is missing');
+      if (L && T && P && Math.abs(L * P - T) > Math.max(0.10, T * 0.015)) r.push('litres x price per litre is ' + money(L * P) + ', but the total is ' + money(T));
+      var price = P || (L && T ? T / L : 0);
+      if (price && (price < 0.70 || price > 3.80)) r.push('price per litre $' + fmtN(price, 3) + ' is outside the usual range ($0.70 to $3.80)');
+      if (L && L < 3 && !f.partial && !container) r.push('only ' + fmtN(L, 1) + ' L, which is unusually small for a fill-up');
+      if (T && T > 450) r.push('total ' + money(T) + ' is unusually high for a fill-up');
+      if (T && T < 2) r.push('total ' + money(T) + ' is unusually low for a fill-up');
+      if (f.source === 'app' && f.hasPhoto && !f.servo) r.push('servo is missing');
+    }
+    if (L && f.vehicle && !container) {
+      var same = all.filter(function (x) { return x.vehicle === f.vehicle && x.id !== f.id && x.kind !== 'container' && +x.litres >= 5; }).map(function (x) { return +x.litres; });
+      var limit = same.length >= 8 ? pctile(same, 0.95) * 1.50 : 180;
+      if (L > limit) r.push(fmtN(L, 1) + ' L is more than this vehicle usually takes (about ' + fmtN(limit) + ' L at most)');
+    }
+    if (O > 1 && f.vehicle && !container) {
+      var seq = all.filter(function (x) { return x.vehicle === f.vehicle && x.kind !== 'container' && +x.odometer > 1; })
+        .sort(function (a, b) { return (a._d - b._d) || ((+a.odometer || 0) - (+b.odometer || 0)); });
+      var idx = -1;
+      for (var q = 0; q < seq.length; q++) if (seq[q].id === f.id) { idx = q; break; }
+      if (idx >= 0) {
+        var prev = idx > 0 ? seq[idx - 1] : null, next = idx < seq.length - 1 ? seq[idx + 1] : null;
+        if (prev && O < +prev.odometer) r.push('odometer ' + fmtN(O) + ' km is lower than the previous reading for this vehicle (' + fmtN(prev.odometer) + ' km on ' + fdate(prev._d) + ')');
+        if (next && O > +next.odometer) r.push('odometer ' + fmtN(O) + ' km is higher than a later reading for this vehicle (' + fmtN(next.odometer) + ' km on ' + fdate(next._d) + ')');
+        if (prev && O - +prev.odometer > 25000) r.push('odometer jumped ' + fmtN(O - prev.odometer) + ' km since the previous fill-up');
+        if (prev && +prev.odometer >= 1000 && O >= +prev.odometer * 5) r.push('odometer ' + fmtN(O) + ' km looks like an extra digit compared with the previous reading (' + fmtN(prev.odometer) + ' km)');
+      }
+    }
+    if (!f.partial && !container && f.l100) {
+      if (f.l100 > 40) r.push('fuel use works out to ' + fmtN(f.l100, 1) + ' L/100 km, which is implausibly high');
+      if (f.l100 < 1.0) r.push('fuel use works out to ' + fmtN(f.l100, 1) + ' L/100 km, which is implausibly low');
+    }
+    if (srv.ocrStatus === 'failed' && (!L || !T)) r.unshift('receipt could not be read');
+    return r;
+  }
+  function expenseChecks(x, all) {
+    if (x.deleted) return [];
+    var r = [], srv = x.server || {}, has = x.hasFile || srv.file, waiting = x.sync !== 'synced' && has;
+    if (!x.vehicle) r.push('vehicle is missing');
+    if (!waiting) {
+      if (!x.amount) r.push('amount is missing');
+      if (!x.category) r.push('category is missing');
+      if (!x.date) r.push('date is missing');
+    }
+    var A = +x.amount || 0;
+    if (A < 0) r.push('amount is negative');
+    if (A > 20000) r.push('amount ' + money(A) + ' is unusually high for an expense');
+    var d = x.date ? parseLocal(x.date) : null;
+    if (d && d.getTime() > Date.now() + 2 * 86400000) r.push('date ' + fdate(d) + ' is in the future');
+    if (d && d.getFullYear() < 2005) r.push('date ' + fdate(d) + ' is too far in the past');
+    var O = +x.odometer || 0;
+    if (O > 1 && x.vehicle && d) {
+      var seq = all.filter(function (f) { return f.vehicle === x.vehicle && f.kind !== 'container' && +f.odometer > 1; }).sort(function (a, b) { return a._d - b._d; });
+      var prev = null, next = null;
+      seq.forEach(function (f) { if (f._d <= d) prev = f; else if (!next) next = f; });
+      if (prev && O < +prev.odometer - 50) r.push('odometer ' + fmtN(O) + ' km is lower than the previous fill-up for this vehicle (' + fmtN(prev.odometer) + ' km)');
+      if (next && O > +next.odometer + 50) r.push('odometer ' + fmtN(O) + ' km is higher than a later fill-up for this vehicle (' + fmtN(next.odometer) + ' km)');
+    }
+    if (srv.ocrStatus === 'failed' && !A) r.unshift('invoice could not be read');
+    return r;
+  }
+  function checkedFill(e) {
+    var all = S._allFills || allFills();
+    for (var i = 0; i < all.length; i++) if (all[i].id === e.id) return all[i];
+    return Object.assign({ source: 'app', _d: parseLocal(e.date) || new Date(e.createdAt || 0) }, e);
+  }
+  function flaggedCount() {
+    var all = allFills();
+    var byId = {};
+    all.forEach(function (f) { byId[f.id] = f; });
+    return S.entries.filter(function (e) { return !e.deleted && fillChecks(byId[e.id] || Object.assign({ source: 'app' }, e), all).length; }).length +
+      S.expenses.filter(function (x) { return !x.deleted && expenseChecks(x, all).length; }).length;
+  }
+
+  // What is missing on a saved entry. Never blocks saving; shown on the entry so it can be tapped and fixed.
+  function fillGaps(f) {
+    if (f.source !== 'app' || f.deleted) return [];
+    var g = [], srv = f.server || {}, waiting = f.sync !== 'synced' && f.hasPhoto;
+    if (!f.vehicle) g.push('vehicle');
+    if (f.kind !== 'container' && !f.odometer) g.push('odometer');
+    if (!waiting) {
+      if (!f.litres && !f.total) g.push('litres or total');
+      else { if (!f.litres) g.push('litres'); if (!f.total) g.push('total');
+        if (f.litres && f.total && f.ppl && Math.abs(f.litres * f.ppl - f.total) > Math.max(1, f.total * 0.03)) g.push('litres x price does not match total'); }
+      if (f.hasPhoto && !f.servo) g.push('servo');
+    }
+    if (srv.ocrStatus === 'failed' && (!f.litres || !f.total)) g.unshift('receipt could not be read');
+    return g;
+  }
+  function expenseGaps(x) {
+    if (x.deleted) return [];
+    var g = [], srv = x.server || {}, has = x.hasFile || srv.file, waiting = x.sync !== 'synced' && has;
+    if (!x.vehicle) g.push('vehicle');
+    if (!waiting) {
+      if (!x.amount) g.push('amount');
+      if (!x.category) g.push('category');
+      if (!x.date) g.push('date');
+    }
+    if (srv.ocrStatus === 'failed' && !x.amount) g.unshift('invoice could not be read');
+    return g;
+  }
+  function gapHtml(g) { return g.length ? '<span class="gap">Check: ' + esc(g.join('; ')) + '. Tap to fix.</span>' : ''; }
   function rowHtml(f) {
     var tags = '';
     if (f.source === 'app' && f.sync !== 'synced') tags += '<span class="tag p">to sync</span>';
-    if (f.needsReview) tags += '<span class="tag rv">check</span>';
     if (f.partial) tags += '<span class="tag nfl">not filled</span>';
     if (f.towing === 'some' || f.towing === 'all') tags += '<span class="tag t">' + (f.towing === 'all' ? 'towing' : 'some towing') + '</span>';
     if (f.hasPhoto || (f.server && f.server.receipt)) tags += '<span class="tag">receipt</span>';
@@ -554,7 +669,7 @@
     var d = parseLocal(f.date) || new Date(f.createdAt || 0);
     return '<button type="button" class="row" data-open="' + esc(f.id) + '" style="--c:' + esc(vColor(f.vehicle)) + '"><span class="dot"></span><span class="m"><b>' + esc(fdate(d)) + ' · ' + esc(vLabel(f)) + tags + '</b><small>' +
       esc([f.servo, f.location].filter(Boolean).join(', ') || (f.date ? '' : 'Waiting for receipt details')) + (f.odometer ? ' · ' + fmtN(f.odometer) + ' km' : '') + '</small></span><span class="r"><b>' + (f.total ? money(f.total) : '–') + '</b>' +
-      (f.litres ? fmtN(f.litres, 1) + ' L' : '') + (f.l100 ? ' · ' + fmtN(f.l100, 1) : '') + '</span></button>';
+      (f.litres ? fmtN(f.litres, 1) + ' L' : '') + (f.l100 ? ' · ' + fmtN(f.l100, 1) : '') + '</span>' + gapHtml(f.source === 'app' ? fillChecks(f, S._allFills || allFills()) : []) + '</button>';
   }
   function csvCell(v) {
     var s = v == null ? '' : String(v);
@@ -595,8 +710,8 @@
       Object.keys(OTHER).map(function (k) { return '<option value="' + k + '"' + (k === e.vehicle ? ' selected' : '') + '>' + OTHER[k].label + '</option>'; }).join('');
     var srv = e.server || {};
     var hubTxt = srv.hubdocStatus === 'sent' ? 'Sent to Hubdoc' : srv.hubdocStatus && srv.hubdocStatus.indexOf('failed') === 0 ? 'Hubdoc send failed, will retry' : srv.hubdocStatus === 'sending' ? 'Hubdoc send not confirmed' : e.hubdoc ? (e.sync === 'synced' ? 'Hubdoc pending' : 'Goes to Hubdoc when it syncs') : 'Not sent to Hubdoc';
-    p.innerHTML = '<div class="ph"><h3>' + (e.needsReview ? 'Check fill-up' : 'Edit fill-up') + '</h3><button class="mini" id="shClose">Close</button></div>' +
-      (e.needsReview ? '<div class="banner warn">These details were read from the receipt. Check them, then tap Save.</div>' : '') +
+    p.innerHTML = '<div class="ph"><h3>Edit fill-up</h3><button class="mini" id="shClose">Close</button></div>' +
+      (fillChecks(checkedFill(e), S._allFills || allFills()).length ? '<div class="banner warn">Check: ' + esc(fillChecks(checkedFill(e), S._allFills || allFills()).join('; ')) + '. Correct it below, then tap Save.</div>' : '') +
       '<div id="shImgWrap"></div>' +
       '<div class="field"><label for="e_vehicle">Vehicle</label><select id="e_vehicle">' + vOpts + '</select></div>' +
       (isOther ? '<div class="field"><label for="e_vlabel">Label</label><input id="e_vlabel" maxlength="60" value="' + esc(e.vehicleLabel || '') + '"></div>' : '') +
@@ -819,7 +934,7 @@
     } else {
       var filled = false;
       FIELDS.forEach(function (k) { if (blank(cur[k]) && !blank(s[k])) { cur[k] = s[k]; filled = true; } });
-      if (filled && s.needsReview) cur.needsReview = true;
+      cur.needsReview = false; // 1.3.0: no review step
     }
     if (cur.rev === sentRev) { cur.sync = 'synced'; cur.syncedAt = Date.now(); }
     delete cur.syncError;
@@ -836,7 +951,7 @@
       var n = Object.assign(cur || { rev: 1, hasPhoto: !!s.receiptFileId, photoSynced: true }, {
         id: s.id, createdAt: Number(s.createdAt) || Date.now(), updatedAt: Number(s.updatedAt) || 0, deleted: !!s.deleted, kind: s.kind, vehicle: s.vehicle,
         vehicleLabel: s.vehicleLabel, date: s.date, odometer: s.odometer, litres: s.litres, ppl: s.ppl, total: s.total, servo: s.servo, location: s.location,
-        towing: s.towing, tag: s.tag, partial: !!s.partial, notes: s.notes, hubdoc: !!s.hubdoc, needsReview: !!s.needsReview, server: serverInfo(s), sync: 'synced'
+        towing: s.towing, tag: s.tag, partial: !!s.partial, notes: s.notes, hubdoc: !!s.hubdoc, needsReview: false, server: serverInfo(s), sync: 'synced'
       });
       if (s.receiptFileId) n.hasPhoto = true;
       await DB.put('entries', n);
@@ -932,11 +1047,10 @@
   function xRowHtml(x) {
     var tags = '<span class="tag x">' + esc(x.category || 'expense') + '</span>';
     if (x.sync !== 'synced') tags += '<span class="tag p">to sync</span>';
-    if (x.needsReview) tags += '<span class="tag rv">check</span>';
     if (x.hasFile || (x.server && x.server.file)) tags += '<span class="tag">' + (/pdf/.test(x.fileMime || '') ? 'PDF' : 'invoice') + '</span>';
     var d = parseLocal(x.date) || new Date(x.createdAt || 0);
     return '<button type="button" class="row xrow" data-openx="' + esc(x.id) + '" style="--c:' + esc(x.vehicle ? vColor(x.vehicle) : '#B0B8C1') + '"><span class="dot"></span><span class="m"><b>' + esc(fdate(d)) + ' · ' + esc(xLabel(x)) + tags + '</b><small>' +
-      esc(x.supplier || (x.sync === 'synced' ? 'Supplier not set' : 'Details read from the invoice when it syncs')) + (x.odometer ? ' · ' + fmtN(x.odometer) + ' km' : '') + '</small></span><span class="r"><b>' + (x.amount ? money(x.amount) : '–') + '</b>Expense</span></button>';
+      esc(x.supplier || (x.sync === 'synced' ? 'Supplier not set' : 'Details read from the invoice when it syncs')) + (x.odometer ? ' · ' + fmtN(x.odometer) + ' km' : '') + '</small></span><span class="r"><b>' + (x.amount ? money(x.amount) : '–') + '</b>Expense</span>' + gapHtml(expenseChecks(x, S._allFills || allFills())) + '</button>';
   }
 
   async function readXFile(file) {
@@ -968,8 +1082,8 @@
     var v = function (k) { return e[k] == null ? '' : esc(e[k]); };
     var active = vehicles().filter(function (q) { return !q.archived; }), old = vehicles().filter(function (q) { return q.archived; });
     var p = $('sheetPanel');
-    p.innerHTML = '<div class="ph"><h3>' + (isNew ? 'Add expense' : x.needsReview ? 'Check expense' : 'Edit expense') + '</h3><button class="mini" id="shClose">Close</button></div>' +
-      (x && x.needsReview ? '<div class="banner warn">' + (!x.vehicle ? 'Which vehicle is this for? Pick it below, check the details, then tap Save.' : 'These details were read from the invoice. Check them, then tap Save.') + '</div>' : '') +
+    p.innerHTML = '<div class="ph"><h3>' + (isNew ? 'Add expense' : 'Edit expense') + '</h3><button class="mini" id="shClose">Close</button></div>' +
+      (x && expenseChecks(x, S._allFills || allFills()).length ? '<div class="banner warn">Check: ' + esc(expenseChecks(x, S._allFills || allFills()).join('; ')) + '. ' + (!x.vehicle && x.vehicleMatch && x.vehicleMatch.indexOf('ambiguous:') === 0 ? 'The invoice mentions ' + x.vehicleMatch.slice(10).split(',').map(function (k) { return vByKey(k) ? vByKey(k).label : k; }).join(' and ') + '. ' : '') + 'Fill it in below, then tap Save.</div>' : '') +
       '<div class="card xfile" id="xFileBox"></div>' +
       '<p class="hint" id="xReadNote"></p>' +
       '<fieldset><legend>Vehicle</legend><div class="vchips" id="xVeh">' + active.map(function (q) { return '<button type="button" class="vchip" data-xv="' + esc(q.key) + '" style="--c:' + esc(q.color) + '"><span class="dot"></span>' + esc(q.label) + '</button>'; }).join('') + '</div>' +
@@ -1157,7 +1271,7 @@
     } else {
       var filled = false;
       XFIELDS.forEach(function (k) { if (blank(cur[k]) && !blank(s[k])) { cur[k] = s[k]; filled = true; } });
-      if ((filled || !cur.vehicle) && s.needsReview) cur.needsReview = true;
+      cur.needsReview = false; // 1.3.0: no review step
     }
     if (cur.rev === sentRev) { cur.sync = 'synced'; cur.syncedAt = Date.now(); }
     delete cur.syncError;
@@ -1173,7 +1287,7 @@
       if (cur && Number(cur.updatedAt) > Number(s.updatedAt)) continue;
       var n = Object.assign(cur || { rev: 1, hasFile: !!s.fileId, fileSynced: true }, {
         id: s.id, createdAt: Number(s.createdAt) || Date.now(), updatedAt: Number(s.updatedAt) || 0, deleted: !!s.deleted, vehicle: s.vehicle, vehicleLabel: s.vehicleLabel,
-        category: s.category, date: s.date, supplier: s.supplier, amount: s.amount, odometer: s.odometer, notes: s.notes, hubdoc: !!s.hubdoc, needsReview: !!s.needsReview,
+        category: s.category, date: s.date, supplier: s.supplier, amount: s.amount, odometer: s.odometer, notes: s.notes, hubdoc: !!s.hubdoc, needsReview: false,
         vehicleMatch: s.vehicleMatch || '', fileMime: s.fileMime || '', fileName: s.fileName || '', server: xServerInfo(s), sync: 'synced'
       });
       if (s.fileId) { n.hasFile = true; n.fileSynced = true; }
