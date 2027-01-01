@@ -1,10 +1,10 @@
 {
-  "id": "https://aora73.github.io/aora-shelf/private/aora-private-shelf-spjwkdbruzmt.html",
+  "id": "https://apps.australianoffroadacademy.com.au/private/aora-private-shelf-spjwkdbruzmt.html",
   "name": "AORA Private Shelf",
   "short_name": "AORA Private",
   "description": "Trip plans and weather reports shared only by link.",
-  "start_url": "https://aora73.github.io/aora-shelf/private/aora-private-shelf-spjwkdbruzmt.html",
-  "scope": "https://aora73.github.io/aora-shelf/private/aora-private-shelf-spjwkdbruzmt.html",
+  "start_url": "https://apps.australianoffroadacademy.com.au/private/aora-private-shelf-spjwkdbruzmt.html",
+  "scope": "https://apps.australianoffroadacademy.com.au/private/aora-private-shelf-spjwkdbruzmt.html",
   "display": "standalone",
   "background_color": "#f6f3ec",
   "theme_color": "#001e3c",

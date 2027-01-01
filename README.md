@@ -2,4 +2,4 @@
 
 Homescreen list of Academy apps, guides and fact sheets.
 
-Live: https://aora73.github.io/aora-shelf/
+Live: https://apps.australianoffroadacademy.com.au/

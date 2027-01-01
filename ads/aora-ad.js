@@ -8,7 +8,7 @@
    7. Do not stamp ads onto PDF fact sheets. */
 (function () {
   var SITE = "https://www.australianoffroadacademy.com.au/";
-  var BASE = "https://aora73.github.io/aora-shelf/ads/";
+  var BASE = "https://apps.australianoffroadacademy.com.au/ads/";
   var ADS = [
     ["dingo.jpg", "Learn it with me. Then go."],
     ["bush.jpg", "Learn how to cross a creek."],
