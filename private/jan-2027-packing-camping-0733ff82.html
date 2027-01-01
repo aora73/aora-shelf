@@ -88,9 +88,43 @@ ul.items li.checked .note{text-decoration:none}
   .cards{grid-template-columns:1fr 1fr}
   @page{size:A4;margin:12mm}
 }
+
+/* v2: remove, add, copy changes */
+ul.items li{display:flex;align-items:stretch}
+ul.items label{flex:1;min-width:0}
+.rm{flex:0 0 auto;align-self:center;width:44px;height:44px;margin-left:4px;border:0;background:transparent;color:#8A7A5C;font-size:26px;line-height:1;border-radius:50%;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.rm:hover,.rm:focus-visible{background:var(--no-bg);color:var(--no-fg)}
+ul.items li.gone{display:none}
+.grp.allgone{display:none}
+.mine{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:var(--terra-dark);background:var(--sand-deep);border-radius:3px;padding:1px 5px;vertical-align:1px}
+.addbox{background:var(--sand);border:1px solid var(--line);border-left:4px solid var(--terra);border-radius:4px;padding:12px 14px;margin:20px 0 8px}
+.addbox h2{font-size:18px;margin:0 0 4px;border:0;padding:0;display:block}
+.addbox p{font-size:13px;color:var(--grey);margin:0 0 8px}
+.addbox textarea{width:100%;min-height:74px;font-family:inherit;font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);resize:vertical}
+.addrow{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.addrow select{flex:1;min-width:0;font-family:inherit;font-size:15px;padding:8px;border:1.5px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.addrow button{flex:0 0 auto;min-width:84px;font-family:inherit;font-size:15px;font-weight:bold;padding:9px 16px;border-radius:4px;border:0;background:var(--terra);color:#fff;cursor:pointer}
+.changes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 4px;font-size:13.5px}
+.changes button.linkish,.changes a{background:none;border:0;padding:6px 0;font-family:inherit;font-size:13.5px;color:var(--terra-dark);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.changes button.copy{background:var(--navy);color:#fff;text-decoration:none;font-weight:bold;padding:8px 12px;border-radius:4px}
+.removed{border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:6px 0 10px;background:#fff}
+.removed h3{margin:4px 0 6px;color:var(--navy);font-size:15px}
+.removed ul{list-style:none;margin:0;padding:0}
+.removed li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #EFE6D6}
+.removed li:last-child{border-bottom:0}
+.removed .rg{display:block;font-size:12px;color:var(--grey)}
+.removed button{flex:0 0 auto;font-family:inherit;font-size:13px;font-weight:bold;padding:8px 12px;border-radius:4px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;min-height:40px}
+.toast2{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;display:none;align-items:center;gap:14px;z-index:20;max-width:calc(100% - 24px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.toast2.show{display:flex}
+.toast2 button{background:none;border:0;color:var(--gold);font-weight:bold;font-size:14px;font-family:inherit;cursor:pointer;padding:4px 2px}
+.copyfallback{width:100%;min-height:120px;font-family:inherit;font-size:14px;margin-top:8px}
+@media print{
+  .rm,.addbox,.changes,.removed,.toast2,.mine{display:none!important}
+  ul.items li.gone{display:none!important}
+}
 </style>
 </head>
-<body data-key="aora-jan-2027-packing-camping-0733ff82">
+<body data-key="aora-jan-2027-packing-camping-0733ff82" data-list="1. Camping gear">
 <div class="topbar">
   <div>
     <div class="lbl-gold">AUSTRALIAN OFFROAD ACADEMY &amp; DINGO DAVE</div>
@@ -116,10 +150,10 @@ ul.items li.checked .note{text-decoration:none}
     </div>
     <div class="bar"><i id="pfill"></i></div>
   </div>
-  <div class="jump noprint"><a href="#g0">Shelter</a><a href="#g1">Sleeping</a><a href="#g2">Kitchen and food</a><a href="#g3">Water</a><a href="#g4">Lighting</a><a href="#g5">Power</a><a href="#g6">Hygiene</a><a href="#g7">Rubbish</a><a href="#g8">Camp comfort</a></div>
-  <section class="grp" id="g0">
+  <div class="jump noprint"><a href="#g-g0">Shelter</a><a href="#g-g1">Sleeping</a><a href="#g-g2">Kitchen and food</a><a href="#g-g3">Water</a><a href="#g-g4">Lighting</a><a href="#g-g5">Power</a><a href="#g-g6">Hygiene</a><a href="#g-g7">Rubbish</a><a href="#g-g8">Camp comfort</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
+  <section class="grp" id="g-g0" data-g="g0" data-name="Shelter">
     <h2><span>Shelter</span><span class="cnt" data-count="g0">0 / 6</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g0">
       <li><label><input type="checkbox" data-id="g0i0" data-group="g0"><span class="t">Tent, swag or rooftop tent<span class="note">Check the poles, zips and fly before you leave</span></span></label></li>
       <li><label><input type="checkbox" data-id="g0i1" data-group="g0"><span class="t">Tent pegs and guy ropes, plus spares</span></label></li>
       <li><label><input type="checkbox" data-id="g0i2" data-group="g0"><span class="t">Ground sheet or tent footprint</span></label></li>
@@ -128,18 +162,18 @@ ul.items li.checked .note{text-decoration:none}
       <li><label><input type="checkbox" data-id="g0i5" data-group="g0"><span class="t">Awning, if you use one<span class="note">Pegs and guy ropes for it too</span></span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g1">
+  <section class="grp" id="g-g1" data-g="g1" data-name="Sleeping">
     <h2><span>Sleeping</span><span class="cnt" data-count="g1">0 / 4</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g1">
       <li><label><input type="checkbox" data-id="g1i0" data-group="g1"><span class="t">Sleeping bag rated for cold alpine nights<span class="note">Craig&#x27;s Hut sits at about 1,400 m and the forecast low there was 4°C</span></span></label></li>
       <li><label><input type="checkbox" data-id="g1i1" data-group="g1"><span class="t">Sleeping mat, stretcher or swag mattress</span></label></li>
       <li><label><input type="checkbox" data-id="g1i2" data-group="g1"><span class="t">Pillow</span></label></li>
       <li><label><input type="checkbox" data-id="g1i3" data-group="g1"><span class="t">Extra blanket or sleeping bag liner for the coldest nights</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g2">
+  <section class="grp" id="g-g2" data-g="g2" data-name="Kitchen and food">
     <h2><span>Kitchen and food</span><span class="cnt" data-count="g2">0 / 11</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g2">
       <li><label><input type="checkbox" data-id="g2i0" data-group="g2"><span class="t">Gas stove and spare gas canister</span></label></li>
       <li><label><input type="checkbox" data-id="g2i1" data-group="g2"><span class="t">Lighters and waterproof matches</span></label></li>
       <li><label><input type="checkbox" data-id="g2i2" data-group="g2"><span class="t">Billy, pot and frying pan</span></label></li>
@@ -153,26 +187,26 @@ ul.items li.checked .note{text-decoration:none}
       <li><label><input type="checkbox" data-id="g2i10" data-group="g2"><span class="t">Esky or cool bag for drinks in the cab</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g3">
+  <section class="grp" id="g-g3" data-g="g3" data-name="Water">
     <h2><span>Water</span><span class="cnt" data-count="g3">0 / 4</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g3">
       <li><label><input type="checkbox" data-id="g3i0" data-group="g3"><span class="t">Drinking water containers, filled before leaving Mansfield</span></label></li>
       <li><label><input type="checkbox" data-id="g3i1" data-group="g3"><span class="t">Extra water for cooking and washing up</span></label></li>
       <li><label><input type="checkbox" data-id="g3i2" data-group="g3"><span class="t">Water filter or purification tablets, if you plan to use river water</span></label></li>
       <li><label><input type="checkbox" data-id="g3i3" data-group="g3"><span class="t">Collapsible bucket</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g4">
+  <section class="grp" id="g-g4" data-g="g4" data-name="Lighting">
     <h2><span>Lighting</span><span class="cnt" data-count="g4">0 / 3</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g4">
       <li><label><input type="checkbox" data-id="g4i0" data-group="g4"><span class="t">Head torch</span></label></li>
       <li><label><input type="checkbox" data-id="g4i1" data-group="g4"><span class="t">Camp lantern</span></label></li>
       <li><label><input type="checkbox" data-id="g4i2" data-group="g4"><span class="t">Spare batteries or charging cables for both</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g5">
+  <section class="grp" id="g-g5" data-g="g5" data-name="Power">
     <h2><span>Power</span><span class="cnt" data-count="g5">0 / 5</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g5">
       <li><label><input type="checkbox" data-id="g5i0" data-group="g5"><span class="t">Dual battery or portable power station, charged</span></label></li>
       <li><label><input type="checkbox" data-id="g5i1" data-group="g5"><span class="t">12V fridge lead and anderson plug leads</span></label></li>
       <li><label><input type="checkbox" data-id="g5i2" data-group="g5"><span class="t">Solar panel or blanket, if you use one</span></label></li>
@@ -180,9 +214,9 @@ ul.items li.checked .note{text-decoration:none}
       <li><label><input type="checkbox" data-id="g5i4" data-group="g5"><span class="t">240V charger and lead for powered sites and motel nights</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g6">
+  <section class="grp" id="g-g6" data-g="g6" data-name="Hygiene">
     <h2><span>Hygiene</span><span class="cnt" data-count="g6">0 / 7</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g6">
       <li><label><input type="checkbox" data-id="g6i0" data-group="g6"><span class="t">Toiletries bag</span></label></li>
       <li><label><input type="checkbox" data-id="g6i1" data-group="g6"><span class="t">Quick-dry towel and face washer</span></label></li>
       <li><label><input type="checkbox" data-id="g6i2" data-group="g6"><span class="t">Toilet paper</span></label></li>
@@ -192,77 +226,306 @@ ul.items li.checked .note{text-decoration:none}
       <li><label><input type="checkbox" data-id="g6i6" data-group="g6"><span class="t">Insect repellent</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g7">
+  <section class="grp" id="g-g7" data-g="g7" data-name="Rubbish">
     <h2><span>Rubbish</span><span class="cnt" data-count="g7">0 / 3</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g7">
       <li><label><input type="checkbox" data-id="g7i0" data-group="g7"><span class="t">Heavy-duty rubbish bags</span></label></li>
       <li><label><input type="checkbox" data-id="g7i1" data-group="g7"><span class="t">Separate bag for recycling and cans</span></label></li>
       <li><label><input type="checkbox" data-id="g7i2" data-group="g7"><span class="t">Sealable bags for food scraps</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g8">
+  <section class="grp" id="g-g8" data-g="g8" data-name="Camp comfort">
     <h2><span>Camp comfort</span><span class="cnt" data-count="g8">0 / 3</span></h2>
-    <ul class="items">
+    <ul class="items" data-list="g8">
       <li><label><input type="checkbox" data-id="g8i0" data-group="g8"><span class="t">Camp chair</span></label></li>
       <li><label><input type="checkbox" data-id="g8i1" data-group="g8"><span class="t">Small camp table</span></label></li>
       <li><label><input type="checkbox" data-id="g8i2" data-group="g8"><span class="t">Clothes line and pegs</span></label></li>
     </ul>
   </section>
-  <p class="saved">Your ticks stay saved on this phone or computer, even after you close the page. Reset clears this list only.</p>
+  <section class="grp allgone" id="g-mine" data-g="mine" data-name="Added by me">
+    <h2><span>Added by me</span><span class="cnt" data-count="mine">0 / 0</span></h2>
+    <ul class="items" data-list="mine">
+    </ul>
+  </section>
+  <div class="addbox noprint" id="addbox">
+    <h2>Add items</h2>
+    <p>Type one or more items, separated by commas or new lines, then tap Add.</p>
+    <textarea id="addtext" rows="2" placeholder="e.g. Camp oven, spare head torch" aria-label="Items to add" enterkeyhint="done"></textarea>
+    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Shelter</option><option value="g1">Sleeping</option><option value="g2">Kitchen and food</option><option value="g3">Water</option><option value="g4">Lighting</option><option value="g5">Power</option><option value="g6">Hygiene</option><option value="g7">Rubbish</option><option value="g8">Camp comfort</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
+  </div>
+  <div class="changes noprint">
+    <a href="#removedpanel" id="showremoved">Show removed items (<span id="removedn">0</span>)</a>
+    <button type="button" class="copy" id="copychanges">Copy my changes</button>
+  </div>
+  <div class="removed noprint" id="removedpanel" hidden>
+    <h3>Removed items</h3>
+    <ul id="removedlist"></ul>
+    <div class="changes"><button type="button" class="linkish" id="restoreall">Restore all removed</button></div>
+  </div>
+  <textarea class="copyfallback noprint" id="copyfallback" hidden readonly aria-label="My changes"></textarea>
+  <p class="saved">Your ticks, added items and removed items stay saved on this phone or computer, even after you close the page. Reset clears the ticks on this list only.</p>
   <nav class="nav noprint" aria-label="Other packing lists"><a class="idx" href="jan-2027-packing-index-2d550f17.html">All packing lists</a><a href="jan-2027-packing-tools-d859af3f.html">2. Tools &amp; Spares</a><a href="jan-2027-packing-4wd-recovery-fd3406c1.html">3. 4WD &amp; Recovery</a><a href="jan-2027-packing-personal-mullumbimby-8108a2fc.html">4. Personal · Mullumbimby</a><a href="jan-2027-packing-personal-high-country-9d6463a0.html">5. Personal · High Country</a><a href="jan-2027-packing-travel-9e3f3ef7.html">6. Travel &amp; Road Trip</a></nav>
 </main>
 <div class="bottombar">
   <div>Australian Offroad Academy &amp; Dingo Dave · 0417 761 610</div>
   <div class="noprint"><a href="https://aora73.github.io/aora-shelf/private/aora-private-shelf-spjwkdbruzmt.html">Private shelf</a></div>
 </div>
+<div class="toast2 noprint" id="toast2" role="status" aria-live="polite"><span id="toastmsg"></span><button type="button" id="toastundo">Undo</button></div>
 <script>
 (function(){
   var KEY = document.body.dataset.key;
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('ul.items input[type=checkbox]'));
+  var EKEY = KEY + '-edits';
+  var LIST = document.body.dataset.list || document.title;
+  var MINE = 'mine';
   var state = {};
-  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var edits = { removed: {}, added: [] };
+  function loadTicks(){ try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; } }
+  function loadEdits(){
+    var x = {};
+    try { x = JSON.parse(localStorage.getItem(EKEY) || '{}') || {}; } catch (e) { x = {}; }
+    edits = { removed: (x && x.removed) || {}, added: (x && Array.isArray(x.added)) ? x.added : [] };
+  }
+  function saveTicks(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function saveEdits(){ try { localStorage.setItem(EKEY, JSON.stringify(edits)); } catch (e) {} }
+  loadTicks(); loadEdits();
+
+  var groupNames = {};
+  document.querySelectorAll('section.grp[data-g]').forEach(function(s){ groupNames[s.dataset.g] = s.dataset.name; });
+  groupNames[MINE] = 'Added by me';
+
+  function makeAddedLi(a){
+    var li = document.createElement('li');
+    li.dataset.added = a.id;
+    var label = document.createElement('label');
+    var input = document.createElement('input');
+    input.type = 'checkbox'; input.dataset.id = a.id; input.dataset.group = a.group;
+    var t = document.createElement('span'); t.className = 't';
+    t.appendChild(document.createTextNode(a.text));
+    var m = document.createElement('span'); m.className = 'mine'; m.textContent = 'Added';
+    t.appendChild(m);
+    label.appendChild(input); label.appendChild(t);
+    li.appendChild(label);
+    return li;
+  }
+  function renderAdded(){
+    document.querySelectorAll('li[data-added]').forEach(function(li){ li.remove(); });
+    edits.added.forEach(function(a){
+      var ul = document.querySelector('ul.items[data-list="' + a.group + '"]');
+      if (!ul) { a.group = MINE; ul = document.querySelector('ul.items[data-list="' + MINE + '"]'); }
+      ul.appendChild(makeAddedLi(a));
+    });
+  }
+  function boxes(){ return Array.prototype.slice.call(document.querySelectorAll('ul.items input[type=checkbox]')); }
+  function bindBoxes(){
+    boxes().forEach(function(b){
+      b.checked = !!state[b.dataset.id];
+      if (b.dataset.bound) return;
+      b.dataset.bound = '1';
+      b.addEventListener('change', function(){
+        if (b.checked) state[b.dataset.id] = 1; else delete state[b.dataset.id];
+        saveTicks(); paint();
+      });
+    });
+  }
+  function itemId(li){ var b = li.querySelector('input[type=checkbox]'); return b ? b.dataset.id : null; }
+  function itemText(li){ var t = li.querySelector('.t'); if (!t) return ''; var c = t.cloneNode(true); var m = c.querySelector('.mine'); if (m) m.remove(); return c.childNodes[0] ? c.childNodes[0].textContent.trim() : c.textContent.trim(); }
+  function groupOf(li){ var b = li.querySelector('input[type=checkbox]'); return b ? b.dataset.group : ''; }
+
+  function addRemoveButtons(){
+    document.querySelectorAll('ul.items li').forEach(function(li){
+      if (li.querySelector('button.rm')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'rm'; btn.innerHTML = '&times;';
+      btn.setAttribute('aria-label', 'Remove ' + itemText(li));
+      btn.title = 'Remove';
+      btn.addEventListener('click', function(){ removeItem(li); });
+      li.appendChild(btn);
+    });
+  }
+
+  var toast = document.getElementById('toast2');
+  var toastMsg = document.getElementById('toastmsg');
+  var toastUndo = document.getElementById('toastundo');
+  var toastTimer = null;
+  var undoFn = null;
+  function showToast(msg, undo){
+    toastMsg.textContent = msg;
+    undoFn = undo || null;
+    toastUndo.style.display = undo ? '' : 'none';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, undo ? 6000 : 2500);
+  }
+  toastUndo.addEventListener('click', function(){
+    if (undoFn) undoFn();
+    undoFn = null;
+    toast.classList.remove('show');
+  });
+
+  function removeItem(li){
+    var id = itemId(li);
+    var text = itemText(li);
+    if (li.dataset.added) {
+      var idx = -1, rec = null;
+      edits.added.forEach(function(a, i){ if (a.id === li.dataset.added) { idx = i; rec = a; } });
+      if (idx < 0) return;
+      edits.added.splice(idx, 1);
+      var wasTicked = !!state[id];
+      delete state[id];
+      saveEdits(); saveTicks();
+      refresh();
+      showToast('Removed "' + text + '"', function(){
+        edits.added.splice(Math.min(idx, edits.added.length), 0, rec);
+        if (wasTicked) state[id] = 1;
+        saveEdits(); saveTicks(); refresh();
+      });
+    } else {
+      edits.removed[id] = 1;
+      saveEdits();
+      refresh();
+      showToast('Removed "' + text + '"', function(){ delete edits.removed[id]; saveEdits(); refresh(); });
+    }
+  }
+
+  function restore(id){ delete edits.removed[id]; saveEdits(); refresh(); }
+
+  function renderRemoved(){
+    var list = document.getElementById('removedlist');
+    var ids = Object.keys(edits.removed);
+    var lis = {};
+    document.querySelectorAll('ul.items li:not([data-added])').forEach(function(li){ lis[itemId(li)] = li; });
+    ids = ids.filter(function(id){ return lis[id]; });
+    document.getElementById('removedn').textContent = ids.length;
+    document.getElementById('showremoved').hidden = ids.length === 0;
+    if (ids.length === 0) document.getElementById('removedpanel').hidden = true;
+    list.innerHTML = '';
+    ids.forEach(function(id){
+      var li = lis[id];
+      var row = document.createElement('li');
+      var s = document.createElement('span');
+      s.textContent = itemText(li);
+      var g = document.createElement('span'); g.className = 'rg'; g.textContent = groupNames[groupOf(li)] || '';
+      s.appendChild(g);
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Restore';
+      b.addEventListener('click', function(){ restore(id); });
+      row.appendChild(s); row.appendChild(b);
+      list.appendChild(row);
+    });
+  }
+
   function paint(){
-    var total = boxes.length, done = 0;
+    var total = 0, done = 0;
     var groups = {};
-    boxes.forEach(function(b){
-      var li = b.closest('li');
+    document.querySelectorAll('section.grp[data-g]').forEach(function(s){ groups[s.dataset.g] = [0, 0, 0]; });
+    document.querySelectorAll('ul.items li').forEach(function(li){
+      var id = itemId(li);
+      var gone = !li.dataset.added && !!edits.removed[id];
+      li.classList.toggle('gone', gone);
+      var b = li.querySelector('input[type=checkbox]');
       li.classList.toggle('checked', b.checked);
+      if (gone) return;
       var g = b.dataset.group;
-      groups[g] = groups[g] || [0,0];
-      groups[g][1]++;
+      groups[g] = groups[g] || [0, 0, 0];
+      groups[g][1]++; groups[g][2]++;
+      total++;
       if (b.checked) { done++; groups[g][0]++; }
     });
     Object.keys(groups).forEach(function(g){
       var el = document.querySelector('[data-count="' + g + '"]');
-      if (!el) return;
-      el.textContent = groups[g][0] + ' / ' + groups[g][1];
-      el.classList.toggle('done', groups[g][0] === groups[g][1]);
+      if (el) {
+        el.textContent = groups[g][0] + ' / ' + groups[g][1];
+        el.classList.toggle('done', groups[g][1] > 0 && groups[g][0] === groups[g][1]);
+      }
+      var sec = document.querySelector('section.grp[data-g="' + g + '"]');
+      if (sec) sec.classList.toggle('allgone', groups[g][2] === 0);
+      var chip = document.querySelector('.jump a[href="#g-' + g + '"]');
+      if (chip) chip.hidden = groups[g][2] === 0;
     });
     document.getElementById('pdone').textContent = done;
     document.getElementById('ptotal').textContent = total;
     document.getElementById('pfill').style.width = (total ? Math.round(done * 100 / total) : 0) + '%';
+    renderRemoved();
   }
-  boxes.forEach(function(b){
-    b.checked = !!state[b.dataset.id];
-    b.addEventListener('change', function(){
-      if (b.checked) state[b.dataset.id] = 1; else delete state[b.dataset.id];
-      save(); paint();
-    });
-  });
+
+  function refresh(){ renderAdded(); addRemoveButtons(); bindBoxes(); paint(); }
+
   document.getElementById('reset').addEventListener('click', function(){
-    if (!confirm('Clear all ticks on this list?')) return;
-    state = {}; save();
-    boxes.forEach(function(b){ b.checked = false; });
+    if (!confirm('Clear all ticks on this list? Removed and added items stay as they are.')) return;
+    state = {}; saveTicks();
+    boxes().forEach(function(b){ b.checked = false; });
     paint();
   });
   document.getElementById('print').addEventListener('click', function(){ window.print(); });
-  window.addEventListener('pageshow', function(){
-    try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
-    boxes.forEach(function(b){ b.checked = !!state[b.dataset.id]; });
-    paint();
+
+  document.getElementById('showremoved').addEventListener('click', function(ev){
+    ev.preventDefault();
+    var p = document.getElementById('removedpanel');
+    p.hidden = !p.hidden;
   });
-  paint();
+  document.getElementById('restoreall').addEventListener('click', function(){
+    edits.removed = {}; saveEdits(); refresh();
+    showToast('All removed items restored');
+  });
+
+  // Add items
+  var addText = document.getElementById('addtext');
+  var addGroup = document.getElementById('addgroup');
+  function splitItems(v){
+    return v.split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length; });
+  }
+  function addItems(){
+    var items = splitItems(addText.value);
+    if (!items.length) { addText.focus(); return; }
+    var g = addGroup.value || 'g0';
+    items.forEach(function(t){
+      edits.added.push({ id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), group: g, text: t });
+    });
+    saveEdits();
+    addText.value = '';
+    refresh();
+    showToast(items.length === 1 ? 'Added "' + items[0] + '"' : 'Added ' + items.length + ' items');
+  }
+  document.getElementById('addbtn').addEventListener('click', addItems);
+  addText.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); addItems(); }
+  });
+
+  // Copy my changes
+  function changesText(){
+    var lines = [LIST + ' - my changes'];
+    var added = edits.added;
+    var removedIds = Object.keys(edits.removed);
+    var lis = {};
+    document.querySelectorAll('ul.items li:not([data-added])').forEach(function(li){ lis[itemId(li)] = li; });
+    removedIds = removedIds.filter(function(id){ return lis[id]; });
+    if (!added.length && !removedIds.length) return lines.concat(['No items added or removed.']).join('\n');
+    if (added.length) {
+      lines.push('Added:');
+      added.forEach(function(a){ lines.push('- ' + a.text + ' (' + (groupNames[a.group] || 'Added by me') + ')'); });
+    }
+    if (removedIds.length) {
+      lines.push('Removed:');
+      removedIds.forEach(function(id){ var li = lis[id]; lines.push('- ' + itemText(li) + ' (' + (groupNames[groupOf(li)] || '') + ')'); });
+    }
+    return lines.join('\n');
+  }
+  function fallbackCopy(text){
+    var ta = document.getElementById('copyfallback');
+    ta.hidden = false; ta.value = text; ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (ok) { ta.hidden = true; showToast('Changes copied'); }
+    else showToast('Select the text and copy it');
+  }
+  document.getElementById('copychanges').addEventListener('click', function(){
+    var text = changesText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ showToast('Changes copied'); }, function(){ fallbackCopy(text); });
+    } else fallbackCopy(text);
+  });
+
+  window.addEventListener('pageshow', function(){ loadTicks(); loadEdits(); refresh(); });
+  refresh();
 })();
 </script>
 </body>
