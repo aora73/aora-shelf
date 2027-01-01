@@ -504,8 +504,8 @@ ul.items li.gone{display:none}
   document.getElementById('addbtn').addEventListener('click', addItems);
 
 
-  // Submit to Grok Bot: background send through FormSubmit, no email app
-  var ENDPOINT = 'https://formsubmit.co/ajax/info@australianoffroadacademy.com.au';
+  // Submit to Grok Bot: background send through the Apps Script receiver, no email app
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbx8sLHvW1FdUBohOzZt0kL__HPqh5HKbgwwO-JqA0qxxIDOt1UE-lScUVLJL3uqiAcIgA/exec';
   var SKEY = KEY + '-submitted';
   var submitBtn = document.getElementById('submitgrok');
   var sendMsg = document.getElementById('sendmsg');
@@ -571,15 +571,13 @@ ul.items li.gone{display:none}
     var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 20000);
     fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
       signal: ctrl ? ctrl.signal : undefined
-    }).then(function(r){
-      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; });
-    }).then(function(res){
+    }).then(function(){
+      // Apps Script answers with an opaque redirect response; a resolved fetch means it was sent.
       clearTimeout(timer);
-      var success = res.ok && res.j && (res.j.success === true || res.j.success === 'true');
-      if (!success) throw new Error('send failed');
       var sub = loadSubmitted();
       pc.adds.forEach(function(a){ sub.adds[a.id] = 1; });
       var nowRemoved = {};
