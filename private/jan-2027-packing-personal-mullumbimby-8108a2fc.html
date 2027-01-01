@@ -119,9 +119,14 @@ ul.items li.gone{display:none}
 .toast2 button{background:none;border:0;color:var(--gold);font-weight:bold;font-size:14px;font-family:inherit;cursor:pointer;padding:4px 2px}
 .submitgrok{display:block;width:100%;margin-top:8px;font-family:inherit;font-size:15px;font-weight:bold;padding:11px 16px;border-radius:4px;border:0;background:var(--navy);color:#fff;cursor:pointer}
 .addbox textarea{min-height:104px}
+.sendmsg{margin:10px 0 0;padding:9px 12px;border-radius:4px;font-size:14.5px;font-weight:bold}
+.sendmsg.ok{background:var(--ok-bg);color:var(--ok-fg);border:1px solid #B7D9AE}
+.sendmsg.bad{background:var(--no-bg);color:var(--no-fg);border:1px solid #E8B4A6}
+.sendmsg.info{background:#fff;color:var(--navy);border:1px solid var(--line);font-weight:normal}
+.submitgrok[disabled]{opacity:.7}
 .copyfallback{width:100%;min-height:120px;font-family:inherit;font-size:14px;margin-top:8px}
 @media print{
-  .rm,.addbox,.changes,.removed,.toast2,.mine{display:none!important}
+  .rm,.addbox,.changes,.removed,.toast2,.mine,.sendmsg{display:none!important}
   ul.items li.gone{display:none!important}
 }
 </style>
@@ -201,10 +206,11 @@ ul.items li.gone{display:none}
   </section>
   <div class="addbox noprint" id="addbox">
     <h2>Add items</h2>
-    <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot also opens an email listing them, plus anything you removed, so they can be made permanent.</p>
+    <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot sends them, plus anything you removed, straight to Grok Bot so they can be made permanent.</p>
     <textarea id="addtext" rows="4" placeholder="Camp oven&#10;Spare head torch" aria-label="Items to add, one per line" enterkeyhint="enter"></textarea>
     <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Clothes</option><option value="g1">Swim and footwear</option><option value="g2">Sun and insects</option><option value="g3">Toiletries and personal</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
     <button type="button" class="submitgrok" id="submitgrok">Submit to Grok Bot</button>
+    <p class="sendmsg noprint" id="sendmsg" role="status" aria-live="polite" hidden></p>
   </div>
   <div class="changes noprint">
     <a href="#removedpanel" id="showremoved">Show removed items (<span id="removedn">0</span>)</a>
@@ -441,41 +447,97 @@ ul.items li.gone{display:none}
   document.getElementById('addbtn').addEventListener('click', addItems);
 
 
-  // Submit to Grok Bot: prefilled email, then add locally
-  function removedEntries(){
+  // Submit to Grok Bot: background send through FormSubmit, no email app
+  var ENDPOINT = 'https://formsubmit.co/ajax/info@australianoffroadacademy.com.au';
+  var SKEY = KEY + '-submitted';
+  var submitBtn = document.getElementById('submitgrok');
+  var sendMsg = document.getElementById('sendmsg');
+  function loadSubmitted(){
+    var x = null;
+    try { x = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { x = null; }
+    if (!x || typeof x !== 'object') return { adds: {}, removed: {} };
+    return { adds: x.adds || {}, removed: x.removed || {} };
+  }
+  function saveSubmitted(x){ try { localStorage.setItem(SKEY, JSON.stringify(x)); } catch (e) {} }
+  function originalItems(){
     var lis = {};
     document.querySelectorAll('ul.items li:not([data-added])').forEach(function(li){ lis[itemId(li)] = li; });
-    return Object.keys(edits.removed).filter(function(id){ return lis[id]; }).map(function(id){
-      var li = lis[id];
-      return itemText(li) + ' (' + (groupNames[groupOf(li)] || '') + ')';
-    });
+    return lis;
+  }
+  function pendingChanges(){
+    var sub = loadSubmitted();
+    var adds = edits.added.filter(function(a){ return !sub.adds[a.id]; });
+    var lis = originalItems();
+    var removedNow = Object.keys(edits.removed).filter(function(id){ return lis[id] && edits.removed[id]; });
+    var newRem = removedNow.filter(function(id){ return !sub.removed[id]; });
+    var restored = Object.keys(sub.removed).filter(function(id){ return lis[id] && !edits.removed[id]; });
+    return { sub: sub, adds: adds, lis: lis, removedNow: removedNow, newRem: newRem, restored: restored };
+  }
+  function setMsg(text, kind){
+    sendMsg.textContent = text || '';
+    sendMsg.className = 'sendmsg noprint' + (kind ? ' ' + kind : '');
+    sendMsg.hidden = !text;
   }
   function submitToGrok(){
-    var items = splitItems(addText.value);
+    var typed = splitItems(addText.value);
     var g = addGroup.value || 'g0';
-    var gname = groupNames[g] || '';
-    var removed = removedEntries();
-    if (!items.length && !removed.length) { showToast('Type an item or remove one first'); addText.focus(); return; }
-    var name = document.body.dataset.name || LIST;
-    var lines = ['ADD:'];
-    if (items.length) items.forEach(function(t){ lines.push(t + ' (' + gname + ')'); });
-    else lines.push('(none)');
-    lines.push('');
-    lines.push('REMOVE:');
-    if (removed.length) removed.forEach(function(t){ lines.push(t); });
-    else lines.push('(none)');
-    lines.push('');
-    lines.push('List: ' + (document.body.dataset.url || location.href.split('#')[0].split('?')[0]));
-    var href = 'mailto:info@australianoffroadacademy.com.au?subject=' + encodeURIComponent('Packing list update: ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
-    if (items.length) {
-      items.forEach(function(t){
+    if (typed.length) {
+      typed.forEach(function(t){
         edits.added.push({ id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), group: g, text: t });
       });
       saveEdits();
       addText.value = '';
       refresh();
     }
-    window.location.href = href;
+    var pc = pendingChanges();
+    if (!pc.adds.length && !pc.newRem.length && !pc.restored.length) {
+      setMsg('Nothing new to send. Your changes have already been sent to Grok Bot.', 'info');
+      return;
+    }
+    var name = document.body.dataset.name || LIST;
+    var addLines = pc.adds.map(function(a){ return a.text + ' (' + (groupNames[a.group] || 'Added by me') + ')'; });
+    var remLines = pc.newRem.map(function(id){ var li = pc.lis[id]; return itemText(li) + ' (' + (groupNames[groupOf(li)] || '') + ')'; });
+    pc.restored.forEach(function(id){ var li = pc.lis[id]; remLines.push('Restored (keep this item): ' + itemText(li) + ' (' + (groupNames[groupOf(li)] || '') + ')'); });
+    var payload = {
+      _subject: 'Packing list update: ' + name,
+      _template: 'table',
+      _captcha: 'false',
+      list: name,
+      page: document.body.dataset.url || location.href.split('#')[0].split('?')[0],
+      add: addLines.length ? addLines.join('\n') : '(none)',
+      remove: remLines.length ? remLines.join('\n') : '(none)'
+    };
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+    setMsg('', '');
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 20000);
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; });
+    }).then(function(res){
+      clearTimeout(timer);
+      var success = res.ok && res.j && (res.j.success === true || res.j.success === 'true');
+      if (!success) throw new Error('send failed');
+      var sub = loadSubmitted();
+      pc.adds.forEach(function(a){ sub.adds[a.id] = 1; });
+      var nowRemoved = {};
+      pc.removedNow.forEach(function(id){ nowRemoved[id] = 1; });
+      sub.removed = nowRemoved;
+      saveSubmitted(sub);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit to Grok Bot';
+      setMsg('Sent to Grok Bot ✓', 'ok');
+    }).catch(function(){
+      clearTimeout(timer);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit to Grok Bot';
+      setMsg('Couldn’t send — tap Copy and paste it to Grok Bot', 'bad');
+    });
   }
   document.getElementById('submitgrok').addEventListener('click', submitToGrok);
 
