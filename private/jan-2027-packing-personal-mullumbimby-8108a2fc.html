@@ -117,6 +117,8 @@ ul.items li.gone{display:none}
 .toast2{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;display:none;align-items:center;gap:14px;z-index:20;max-width:calc(100% - 24px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .toast2.show{display:flex}
 .toast2 button{background:none;border:0;color:var(--gold);font-weight:bold;font-size:14px;font-family:inherit;cursor:pointer;padding:4px 2px}
+.submitgrok{display:block;width:100%;margin-top:8px;font-family:inherit;font-size:15px;font-weight:bold;padding:11px 16px;border-radius:4px;border:0;background:var(--navy);color:#fff;cursor:pointer}
+.addbox textarea{min-height:104px}
 .copyfallback{width:100%;min-height:120px;font-family:inherit;font-size:14px;margin-top:8px}
 @media print{
   .rm,.addbox,.changes,.removed,.toast2,.mine{display:none!important}
@@ -124,7 +126,7 @@ ul.items li.gone{display:none}
 }
 </style>
 </head>
-<body data-key="aora-jan-2027-packing-personal-mullumbimby-8108a2fc" data-list="4. Personal packing: Mullumbimby">
+<body data-key="aora-jan-2027-packing-personal-mullumbimby-8108a2fc" data-list="4. Personal packing: Mullumbimby" data-name="Personal packing: Mullumbimby" data-url="https://apps.australianoffroadacademy.com.au/private/jan-2027-packing-personal-mullumbimby-8108a2fc.html">
 <div class="topbar">
   <div>
     <div class="lbl-gold">AUSTRALIAN OFFROAD ACADEMY &amp; DINGO DAVE</div>
@@ -199,13 +201,14 @@ ul.items li.gone{display:none}
   </section>
   <div class="addbox noprint" id="addbox">
     <h2>Add items</h2>
-    <p>Type one or more items, separated by commas or new lines, then tap Add.</p>
-    <textarea id="addtext" rows="2" placeholder="e.g. Camp oven, spare head torch" aria-label="Items to add" enterkeyhint="done"></textarea>
+    <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot also opens an email listing them, plus anything you removed, so they can be made permanent.</p>
+    <textarea id="addtext" rows="4" placeholder="Camp oven&#10;Spare head torch" aria-label="Items to add, one per line" enterkeyhint="enter"></textarea>
     <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Clothes</option><option value="g1">Swim and footwear</option><option value="g2">Sun and insects</option><option value="g3">Toiletries and personal</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
+    <button type="button" class="submitgrok" id="submitgrok">Submit to Grok Bot</button>
   </div>
   <div class="changes noprint">
     <a href="#removedpanel" id="showremoved">Show removed items (<span id="removedn">0</span>)</a>
-    <button type="button" class="copy" id="copychanges">Copy my changes</button>
+    <button type="button" class="linkish" id="copychanges">Copy my changes</button>
   </div>
   <div class="removed noprint" id="removedpanel" hidden>
     <h3>Removed items</h3>
@@ -213,7 +216,7 @@ ul.items li.gone{display:none}
     <div class="changes"><button type="button" class="linkish" id="restoreall">Restore all removed</button></div>
   </div>
   <textarea class="copyfallback noprint" id="copyfallback" hidden readonly aria-label="My changes"></textarea>
-  <p class="saved">Your ticks, added items and removed items stay saved on this phone or computer, even after you close the page. Reset clears the ticks on this list only.</p>
+  <p class="saved">Ticks save on this phone, even if you close the browser. Added and removed items are saved too. Reset clears the ticks on this list only.</p>
   <nav class="nav noprint" aria-label="Other packing lists"><a class="idx" href="jan-2027-packing-index-2d550f17.html">All packing lists</a><a href="jan-2027-packing-camping-0733ff82.html">1. Camping Gear</a><a href="jan-2027-packing-tools-d859af3f.html">2. Tools &amp; Spares</a><a href="jan-2027-packing-4wd-recovery-fd3406c1.html">3. 4WD &amp; Recovery</a><a href="jan-2027-packing-personal-high-country-9d6463a0.html">5. Personal · High Country</a><a href="jan-2027-packing-travel-9e3f3ef7.html">6. Travel &amp; Road Trip</a></nav>
 </main>
 <div class="bottombar">
@@ -436,9 +439,45 @@ ul.items li.gone{display:none}
     showToast(items.length === 1 ? 'Added "' + items[0] + '"' : 'Added ' + items.length + ' items');
   }
   document.getElementById('addbtn').addEventListener('click', addItems);
-  addText.addEventListener('keydown', function(ev){
-    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); addItems(); }
-  });
+
+
+  // Submit to Grok Bot: prefilled email, then add locally
+  function removedEntries(){
+    var lis = {};
+    document.querySelectorAll('ul.items li:not([data-added])').forEach(function(li){ lis[itemId(li)] = li; });
+    return Object.keys(edits.removed).filter(function(id){ return lis[id]; }).map(function(id){
+      var li = lis[id];
+      return itemText(li) + ' (' + (groupNames[groupOf(li)] || '') + ')';
+    });
+  }
+  function submitToGrok(){
+    var items = splitItems(addText.value);
+    var g = addGroup.value || 'g0';
+    var gname = groupNames[g] || '';
+    var removed = removedEntries();
+    if (!items.length && !removed.length) { showToast('Type an item or remove one first'); addText.focus(); return; }
+    var name = document.body.dataset.name || LIST;
+    var lines = ['ADD:'];
+    if (items.length) items.forEach(function(t){ lines.push(t + ' (' + gname + ')'); });
+    else lines.push('(none)');
+    lines.push('');
+    lines.push('REMOVE:');
+    if (removed.length) removed.forEach(function(t){ lines.push(t); });
+    else lines.push('(none)');
+    lines.push('');
+    lines.push('List: ' + (document.body.dataset.url || location.href.split('#')[0].split('?')[0]));
+    var href = 'mailto:info@australianoffroadacademy.com.au?subject=' + encodeURIComponent('Packing list update: ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
+    if (items.length) {
+      items.forEach(function(t){
+        edits.added.push({ id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), group: g, text: t });
+      });
+      saveEdits();
+      addText.value = '';
+      refresh();
+    }
+    window.location.href = href;
+  }
+  document.getElementById('submitgrok').addEventListener('click', submitToGrok);
 
   // Copy my changes
   function changesText(){
