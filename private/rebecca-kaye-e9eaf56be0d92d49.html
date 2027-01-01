@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign – Rebecca Kaye – Australian Offroad Academy</title>
+<style>
+  :root { --navy:#0b1f3a; --orange:#e4572e; --ink:#1c2430; --line:#d5dbe3; --bg:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#000; padding:14px 16px 10px; text-align:center; }
+  header img { width:min(320px, 86vw); height:auto; }
+  main { max-width:720px; margin:0 auto; padding:16px 14px 40px; }
+  h1 { font-size:1.35rem; margin:8px 0 4px; color:var(--navy); }
+  .course { margin:0 0 14px; color:#334155; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
+  .doclabel { font-weight:700; margin:0 0 8px; }
+  .pageimg { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .statement { font-size:1.05rem; font-weight:650; margin:0; }
+  label { display:block; font-weight:650; margin:0 0 6px; }
+  canvas { width:100%; height:180px; touch-action:none; background:#fff; border:2px dashed #94a3b8; border-radius:10px; display:block; }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  button { appearance:none; border:0; border-radius:10px; padding:12px 14px; font-size:1rem; font-weight:700; }
+  .secondary { background:#e8edf3; color:var(--navy); }
+  .primary { background:var(--orange); color:#fff; width:100%; margin-top:12px; font-size:1.1rem; }
+  .primary:disabled { opacity:.55; }
+  input[type=text] { width:100%; font-size:1.05rem; padding:12px; border:1px solid #94a3b8; border-radius:10px; }
+  .hint { color:#475569; font-size:.92rem; margin:6px 0 0; }
+  .err { color:#9f1239; font-weight:650; display:none; margin-top:8px; }
+  .thanks { display:none; text-align:center; padding:28px 8px; }
+  .hp { position:absolute; left:-9999px; }
+</style>
+</head>
+<body>
+<header><img src="course-sign-assets/aora-logo.png" alt="Australian Offroad Academy"></header>
+<main id="app">
+  <h1>Rebecca Kaye</h1>
+  <p class="course">Oct 2026 ACT Suburban 4WD course<br>Australian Offroad Academy</p>
+  <section class="card">
+    <p class="doclabel">Training Attendance Record</p>
+    <img class="pageimg" src="course-sign-assets/attendance.jpg" alt="Training Attendance Record">
+  </section>
+  <section class="card">
+    <p class="statement">I confirm I attended this course.</p>
+  </section>
+  <form class="card" id="signform" name="sign-rebecca-kaye">
+    <input type="hidden" name="subject" value="Signature from Rebecca Kaye - Oct 2026 ACT Suburban">
+    <p class="hp"><label>Don't fill this in <input name="bot-field"></label></p>
+    <input type="hidden" name="participant" value="Rebecca Kaye">
+    <input type="hidden" name="document" value="Training Attendance Record">
+    <input type="hidden" name="course" value="Oct 2026 ACT Suburban 4WD course, Australian Offroad Academy">
+    <input type="hidden" name="confirmation" value="I confirm I attended this course.">
+    <input type="hidden" name="signed_at" id="signed_at">
+    <input type="hidden" name="browser" id="user_agent">
+    <input type="file" name="signature" id="signature" accept="image/png" hidden>
+    <label for="pad">Sign here with your finger</label>
+    <canvas id="pad"></canvas>
+    <div class="row">
+      <button type="button" class="secondary" id="clear">Clear / redo</button>
+    </div>
+    <p class="hint">Use your finger to sign in the box. Tap Clear / redo to start again.</p>
+    <div style="margin-top:14px">
+      <label for="typed_name">Type your full name</label>
+      <input id="typed_name" name="typed_name" type="text" autocomplete="name" required>
+    </div>
+    <p class="err" id="err"></p>
+    <button class="primary" id="submit" type="submit">Submit</button>
+  </form>
+</main>
+<main class="thanks" id="thanks">
+  <h2>Thank you</h2>
+  <p>Your signature has been submitted.</p>
+</main>
+<script>
+(function () {
+  var canvas = document.getElementById("pad");
+  var ctx = canvas.getContext("2d");
+  var drawing = false;
+  var ink = false;
+  function sizeCanvas() {
+    var ratio = Math.max(window.devicePixelRatio || 1, 1);
+    var rect = canvas.getBoundingClientRect();
+    canvas.width = Math.round(rect.width * ratio);
+    canvas.height = Math.round(rect.height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#0b1f3a";
+    ink = false;
+  }
+  function pos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function start(e) {
+    e.preventDefault();
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    var p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    var p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    ink = true;
+  }
+  function end(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    drawing = false;
+  }
+  canvas.addEventListener("pointerdown", start);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+  window.addEventListener("resize", sizeCanvas);
+  sizeCanvas();
+  document.getElementById("clear").addEventListener("click", function () {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ink = false;
+  });
+  var form = document.getElementById("signform");
+  var err = document.getElementById("err");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    err.style.display = "none";
+    var typed = document.getElementById("typed_name").value.trim();
+    if (!ink) {
+      err.textContent = "Please sign in the box before submitting.";
+      err.style.display = "block";
+      return;
+    }
+    if (!typed) {
+      err.textContent = "Please type your full name.";
+      err.style.display = "block";
+      return;
+    }
+    document.getElementById("signed_at").value = new Date().toISOString();
+    document.getElementById("user_agent").value = navigator.userAgent;
+    var btn = document.getElementById("submit");
+    btn.disabled = true;
+    btn.textContent = "Submitting…";
+    canvas.toBlob(function (blob) {
+      var fd = new FormData(form);
+      fd.set("signature", blob, "signature-rebecca-kaye.png");
+      blob.arrayBuffer().then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            var bin = "";
+            for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            var b64 = btoa(bin);
+            var participant = document.querySelector('input[name="participant"]').value;
+            var docName = document.querySelector('input[name="document"]').value;
+            var sigFile = fd.get("signature");
+            var payload = {
+              kind: "course-signature",
+              participant: participant,
+              document: docName,
+              typed_name: typed,
+              course: "Oct 2026 ACT Suburban 4WD course, Australian Offroad Academy",
+              confirmation: document.querySelector('input[name="confirmation"]').value,
+              signed_at: document.getElementById("signed_at").value,
+              browser: navigator.userAgent,
+              signature_filename: (sigFile && sigFile.name) ? sigFile.name : "signature.png",
+              signature_png_base64: b64,
+              list: "COURSE SIGNATURE - " + participant + " - " + docName,
+              page: location.href,
+              add: [
+                "Participant: " + participant,
+                "Document: " + docName,
+                "Course: Oct 2026 ACT Suburban 4WD course, Australian Offroad Academy",
+                "Confirmation: " + document.querySelector('input[name="confirmation"]').value,
+                "Typed name: " + typed,
+                "Signed at: " + document.getElementById("signed_at").value,
+                "Browser: " + navigator.userAgent,
+                "Signature PNG (base64):",
+                b64
+              ].join("\n"),
+              remove: ""
+            };
+            return fetch("https://script.google.com/macros/s/AKfycbx8sLHvW1FdUBohOzZt0kL__HPqh5HKbgwwO-JqA0qxxIDOt1UE-lScUVLJL3uqiAcIgA/exec", {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+          }).then(function () {
+            document.getElementById("app").style.display = "none";
+            document.getElementById("thanks").style.display = "block";
+            window.scrollTo(0, 0);
+          })
+        .catch(function () {
+          btn.disabled = false;
+          btn.textContent = "Submit";
+          err.textContent = "The signature could not be sent. Please try again.";
+          err.style.display = "block";
+        });
+    }, "image/png");
+  });
+})();
+</script>
+</body>
+</html>
