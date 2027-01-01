@@ -319,6 +319,11 @@ ul.items li.gone{display:none}
     return li;
   }
   function renderAdded(){
+    var permTexts = {};
+    document.querySelectorAll('ul.items li:not([data-added]) .t').forEach(function(el){ permTexts[(el.childNodes[0] && el.childNodes[0].textContent || el.textContent).trim().toLowerCase().replace(/\?+$/,'')] = 1; });
+    var before = edits.added.length;
+    edits.added = edits.added.filter(function(a){ return !permTexts[String(a.text||'').trim().toLowerCase().replace(/\?+$/,'')]; });
+    if (edits.added.length !== before) { try { saveEdits(); } catch(e){} }
     document.querySelectorAll('li[data-added]').forEach(function(li){ li.remove(); });
     edits.added.forEach(function(a){
       var ul = document.querySelector('ul.items[data-list="' + a.group + '"]');
