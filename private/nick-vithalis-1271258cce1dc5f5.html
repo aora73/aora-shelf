@@ -74,6 +74,10 @@
   <p>Your signature has been submitted.</p>
 </main>
 <script>
+  // Leave NEW_ENDPOINT empty to keep using the packing-list relay.
+  var PACKING_RELAY = "https://script.google.com/macros/s/AKfycbx8sLHvW1FdUBohOzZt0kL__HPqh5HKbgwwO-JqA0qxxIDOt1UE-lScUVLJL3uqiAcIgA/exec";
+  var NEW_ENDPOINT = "";
+  var ENDPOINT = NEW_ENDPOINT || PACKING_RELAY;
 (function () {
   var canvas = document.getElementById("pad");
   var ctx = canvas.getContext("2d");
@@ -184,7 +188,7 @@
               ].join("\n"),
               remove: ""
             };
-            return fetch("https://script.google.com/macros/s/AKfycbx8sLHvW1FdUBohOzZt0kL__HPqh5HKbgwwO-JqA0qxxIDOt1UE-lScUVLJL3uqiAcIgA/exec", {
+            return fetch(ENDPOINT, {
               method: "POST",
               mode: "no-cors",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
