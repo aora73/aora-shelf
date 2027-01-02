@@ -157,7 +157,7 @@ ul.items li.gone{display:none}
     </div>
     <div class="bar"><i id="pfill"></i></div>
   </div>
-  <div class="jump noprint"><a href="#g-g0">Shelter</a><a href="#g-g1">Sleeping</a><a href="#g-g2">Kitchen and food</a><a href="#g-g3">Water</a><a href="#g-g4">Lighting</a><a href="#g-g5">Power</a><a href="#g-g6">Hygiene</a><a href="#g-g7">Rubbish</a><a href="#g-g8">Camp comfort</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
+  <div class="jump noprint"><a href="#g-g0">Shelter</a><a href="#g-g1">Sleeping</a><a href="#g-g2">Kitchen and food</a><a href="#g-g3">Water</a><a href="#g-g4">Lighting</a><a href="#g-g5">Power</a><a href="#g-g6">Personal Hygiene &amp; Medication</a><a href="#g-g7">Rubbish</a><a href="#g-g8">Camp comfort</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
   <section class="grp" id="g-g0" data-g="g0" data-name="Shelter">
     <h2><span>Shelter</span><span class="cnt" data-count="g0">0 / 6</span></h2>
     <ul class="items" data-list="g0">
@@ -226,8 +226,8 @@ ul.items li.gone{display:none}
       <li><label><input type="checkbox" data-id="g5i4" data-group="g5"><span class="t">240V charger and lead for powered sites and motel nights</span></label></li>
     </ul>
   </section>
-  <section class="grp" id="g-g6" data-g="g6" data-name="Hygiene">
-    <h2><span>Hygiene</span><span class="cnt" data-count="g6">0 / 7</span></h2>
+  <section class="grp" id="g-g6" data-g="g6" data-name="Personal Hygiene &amp; Medication">
+    <h2><span>Personal Hygiene &amp; Medication</span><span class="cnt" data-count="g6">0 / 7</span></h2>
     <ul class="items" data-list="g6">
       <li><label><input type="checkbox" data-id="g6i0" data-group="g6"><span class="t">Toiletries bag</span></label></li>
       <li><label><input type="checkbox" data-id="g6i1" data-group="g6"><span class="t">Quick-dry towel and face washer</span></label></li>
@@ -263,7 +263,7 @@ ul.items li.gone{display:none}
     <h2>Add items</h2>
     <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot sends them, plus anything you removed, straight to Grok Bot so they can be made permanent.</p>
     <textarea id="addtext" rows="4" placeholder="Camp oven&#10;Spare head torch" aria-label="Items to add, one per line" enterkeyhint="enter"></textarea>
-    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Shelter</option><option value="g1">Sleeping</option><option value="g2">Kitchen and food</option><option value="g3">Water</option><option value="g4">Lighting</option><option value="g5">Power</option><option value="g6">Hygiene</option><option value="g7">Rubbish</option><option value="g8">Camp comfort</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
+    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Shelter</option><option value="g1">Sleeping</option><option value="g2">Kitchen and food</option><option value="g3">Water</option><option value="g4">Lighting</option><option value="g5">Power</option><option value="g6">Personal Hygiene &amp; Medication</option><option value="g7">Rubbish</option><option value="g8">Camp comfort</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
     <button type="button" class="submitgrok" id="submitgrok">Submit to Grok Bot</button>
     <p class="sendmsg noprint" id="sendmsg" role="status" aria-live="polite" hidden></p>
   </div>

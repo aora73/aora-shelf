@@ -157,7 +157,7 @@ ul.items li.gone{display:none}
     </div>
     <div class="bar"><i id="pfill"></i></div>
   </div>
-  <div class="jump noprint"><a href="#g-g0">Layers for cold nights</a><a href="#g-g1">Wet weather</a><a href="#g-g2">Hot days</a><a href="#g-g3">Footwear</a><a href="#g-g4">Sun, dust and insects</a><a href="#g-g5">Personal</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
+  <div class="jump noprint"><a href="#g-g0">Layers for cold nights</a><a href="#g-g1">Wet weather</a><a href="#g-g2">Hot days</a><a href="#g-g3">Footwear</a><a href="#g-g4">Sun, dust and insects</a><a href="#g-g5">Personal</a><a href="#g-ghyg">Personal Hygiene &amp; Medication</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
   <section class="grp" id="g-g0" data-g="g0" data-name="Layers for cold nights">
     <h2><span>Layers for cold nights</span><span class="cnt" data-count="g0">0 / 7</span></h2>
     <ul class="items" data-list="g0">
@@ -199,27 +199,32 @@ ul.items li.gone{display:none}
     </ul>
   </section>
   <section class="grp" id="g-g4" data-g="g4" data-name="Sun, dust and insects">
-    <h2><span>Sun, dust and insects</span><span class="cnt" data-count="g4">0 / 6</span></h2>
+    <h2><span>Sun, dust and insects</span><span class="cnt" data-count="g4">0 / 3</span></h2>
     <ul class="items" data-list="g4">
       <li><label><input type="checkbox" data-id="g4i0" data-group="g4"><span class="t">Wide-brim hat</span></label></li>
       <li><label><input type="checkbox" data-id="g4i1" data-group="g4"><span class="t">Sunglasses</span></label></li>
-      <li><label><input type="checkbox" data-id="g4i2" data-group="g4"><span class="t">Sunscreen</span></label></li>
-      <li><label><input type="checkbox" data-id="g4i3" data-group="g4"><span class="t">Lip balm with SPF</span></label></li>
-      <li><label><input type="checkbox" data-id="g4i4" data-group="g4"><span class="t">Insect repellent</span></label></li>
       <li><label><input type="checkbox" data-id="g4i5" data-group="g4"><span class="t">Fly net for your hat, optional</span></label></li>
     </ul>
   </section>
   <section class="grp" id="g-g5" data-g="g5" data-name="Personal">
-    <h2><span>Personal</span><span class="cnt" data-count="g5">0 / 8</span></h2>
+    <h2><span>Personal</span><span class="cnt" data-count="g5">0 / 6</span></h2>
     <ul class="items" data-list="g5">
-      <li><label><input type="checkbox" data-id="g5i0" data-group="g5"><span class="t">Toiletries</span></label></li>
-      <li><label><input type="checkbox" data-id="g5i1" data-group="g5"><span class="t">Medications</span></label></li>
       <li><label><input type="checkbox" data-id="g5i2" data-group="g5"><span class="t">Sleepwear or thermals for sleeping</span></label></li>
       <li><label><input type="checkbox" data-id="g5i3" data-group="g5"><span class="t">Small day pack</span></label></li>
       <li><label><input type="checkbox" data-id="g5i4" data-group="g5"><span class="t">5.11 radio harness</span></label></li>
       <li><label><input type="checkbox" data-id="g5i5" data-group="g5"><span class="t">Garmin device and charger</span></label></li>
       <li><label><input type="checkbox" data-id="g5i6" data-group="g5"><span class="t">Casual clothes for the pub dinner in Dargo</span></label></li>
       <li><label><input type="checkbox" data-id="g5i7" data-group="g5"><span class="t">Clothes for motel nights on the road trip</span></label></li>
+    </ul>
+  </section>
+  <section class="grp" id="g-ghyg" data-g="ghyg" data-name="Personal Hygiene &amp; Medication">
+    <h2><span>Personal Hygiene &amp; Medication</span><span class="cnt" data-count="ghyg">0 / 5</span></h2>
+    <ul class="items" data-list="ghyg">
+      <li><label><input type="checkbox" data-id="g5i0" data-group="ghyg"><span class="t">Toiletries</span></label></li>
+      <li><label><input type="checkbox" data-id="g5i1" data-group="ghyg"><span class="t">Medications</span></label></li>
+      <li><label><input type="checkbox" data-id="g4i2" data-group="ghyg"><span class="t">Sunscreen</span></label></li>
+      <li><label><input type="checkbox" data-id="g4i3" data-group="ghyg"><span class="t">Lip balm with SPF</span></label></li>
+      <li><label><input type="checkbox" data-id="g4i4" data-group="ghyg"><span class="t">Insect repellent</span></label></li>
     </ul>
   </section>
   <section class="grp allgone" id="g-mine" data-g="mine" data-name="Added by me">
@@ -231,7 +236,7 @@ ul.items li.gone{display:none}
     <h2>Add items</h2>
     <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot sends them, plus anything you removed, straight to Grok Bot so they can be made permanent.</p>
     <textarea id="addtext" rows="4" placeholder="Camp oven&#10;Spare head torch" aria-label="Items to add, one per line" enterkeyhint="enter"></textarea>
-    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Layers for cold nights</option><option value="g1">Wet weather</option><option value="g2">Hot days</option><option value="g3">Footwear</option><option value="g4">Sun, dust and insects</option><option value="g5">Personal</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
+    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Layers for cold nights</option><option value="g1">Wet weather</option><option value="g2">Hot days</option><option value="g3">Footwear</option><option value="g4">Sun, dust and insects</option><option value="g5">Personal</option><option value="ghyg">Personal Hygiene &amp; Medication</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
     <button type="button" class="submitgrok" id="submitgrok">Submit to Grok Bot</button>
     <p class="sendmsg noprint" id="sendmsg" role="status" aria-live="polite" hidden></p>
   </div>

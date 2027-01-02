@@ -157,7 +157,7 @@ ul.items li.gone{display:none}
     </div>
     <div class="bar"><i id="pfill"></i></div>
   </div>
-  <div class="jump noprint"><a href="#g-g0">Clothes</a><a href="#g-g1">Swim and footwear</a><a href="#g-g2">Sun and insects</a><a href="#g-g3">Toiletries and personal</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
+  <div class="jump noprint"><a href="#g-g0">Clothes</a><a href="#g-g1">Swim and footwear</a><a href="#g-g2">Sun and insects</a><a href="#g-g3">Toiletries and personal</a><a href="#g-ghyg">Personal Hygiene &amp; Medication</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
   <section class="grp" id="g-g0" data-g="g0" data-name="Clothes">
     <h2><span>Clothes</span><span class="cnt" data-count="g0">0 / 7</span></h2>
     <ul class="items" data-list="g0">
@@ -181,22 +181,27 @@ ul.items li.gone{display:none}
     </ul>
   </section>
   <section class="grp" id="g-g2" data-g="g2" data-name="Sun and insects">
-    <h2><span>Sun and insects</span><span class="cnt" data-count="g2">0 / 5</span></h2>
+    <h2><span>Sun and insects</span><span class="cnt" data-count="g2">0 / 2</span></h2>
     <ul class="items" data-list="g2">
       <li><label><input type="checkbox" data-id="g2i0" data-group="g2"><span class="t">Hat</span></label></li>
       <li><label><input type="checkbox" data-id="g2i1" data-group="g2"><span class="t">Sunglasses</span></label></li>
-      <li><label><input type="checkbox" data-id="g2i2" data-group="g2"><span class="t">Sunscreen</span></label></li>
-      <li><label><input type="checkbox" data-id="g2i3" data-group="g2"><span class="t">Insect repellent</span></label></li>
-      <li><label><input type="checkbox" data-id="g2i4" data-group="g2"><span class="t">Lip balm with SPF</span></label></li>
     </ul>
   </section>
   <section class="grp" id="g-g3" data-g="g3" data-name="Toiletries and personal">
-    <h2><span>Toiletries and personal</span><span class="cnt" data-count="g3">0 / 4</span></h2>
+    <h2><span>Toiletries and personal</span><span class="cnt" data-count="g3">0 / 2</span></h2>
     <ul class="items" data-list="g3">
-      <li><label><input type="checkbox" data-id="g3i0" data-group="g3"><span class="t">Toiletries bag</span></label></li>
-      <li><label><input type="checkbox" data-id="g3i1" data-group="g3"><span class="t">Medications</span></label></li>
       <li><label><input type="checkbox" data-id="g3i2" data-group="g3"><span class="t">Phone charger</span></label></li>
       <li><label><input type="checkbox" data-id="g3i3" data-group="g3"><span class="t">Reusable water bottle</span></label></li>
+    </ul>
+  </section>
+  <section class="grp" id="g-ghyg" data-g="ghyg" data-name="Personal Hygiene &amp; Medication">
+    <h2><span>Personal Hygiene &amp; Medication</span><span class="cnt" data-count="ghyg">0 / 5</span></h2>
+    <ul class="items" data-list="ghyg">
+      <li><label><input type="checkbox" data-id="g3i0" data-group="ghyg"><span class="t">Toiletries bag</span></label></li>
+      <li><label><input type="checkbox" data-id="g3i1" data-group="ghyg"><span class="t">Medications</span></label></li>
+      <li><label><input type="checkbox" data-id="g2i2" data-group="ghyg"><span class="t">Sunscreen</span></label></li>
+      <li><label><input type="checkbox" data-id="g2i4" data-group="ghyg"><span class="t">Lip balm with SPF</span></label></li>
+      <li><label><input type="checkbox" data-id="g2i3" data-group="ghyg"><span class="t">Insect repellent</span></label></li>
     </ul>
   </section>
   <section class="grp allgone" id="g-mine" data-g="mine" data-name="Added by me">
@@ -208,7 +213,7 @@ ul.items li.gone{display:none}
     <h2>Add items</h2>
     <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot sends them, plus anything you removed, straight to Grok Bot so they can be made permanent.</p>
     <textarea id="addtext" rows="4" placeholder="Camp oven&#10;Spare head torch" aria-label="Items to add, one per line" enterkeyhint="enter"></textarea>
-    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Clothes</option><option value="g1">Swim and footwear</option><option value="g2">Sun and insects</option><option value="g3">Toiletries and personal</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
+    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Clothes</option><option value="g1">Swim and footwear</option><option value="g2">Sun and insects</option><option value="g3">Toiletries and personal</option><option value="ghyg">Personal Hygiene &amp; Medication</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
     <button type="button" class="submitgrok" id="submitgrok">Submit to Grok Bot</button>
     <p class="sendmsg noprint" id="sendmsg" role="status" aria-live="polite" hidden></p>
   </div>

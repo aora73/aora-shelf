@@ -157,7 +157,7 @@ ul.items li.gone{display:none}
     </div>
     <div class="bar"><i id="pfill"></i></div>
   </div>
-  <div class="jump noprint"><a href="#g-g0">Documents and money</a><a href="#g-g1">Bookings</a><a href="#g-g2">Tolls and navigation</a><a href="#g-g3">Chargers and electronics</a><a href="#g-g4">In the cab</a><a href="#g-g5">Overnight bag</a><a href="#g-g6">Mansfield shop, Sunday 10 January</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
+  <div class="jump noprint"><a href="#g-g0">Documents and money</a><a href="#g-g1">Bookings</a><a href="#g-g2">Tolls and navigation</a><a href="#g-g3">Chargers and electronics</a><a href="#g-g4">In the cab</a><a href="#g-g5">Overnight bag</a><a href="#g-g6">Mansfield shop, Sunday 10 January</a><a href="#g-ghyg">Personal Hygiene &amp; Medication</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
   <section class="grp" id="g-g0" data-g="g0" data-name="Documents and money">
     <h2><span>Documents and money</span><span class="cnt" data-count="g0">0 / 6</span></h2>
     <ul class="items" data-list="g0">
@@ -199,23 +199,20 @@ ul.items li.gone{display:none}
     </ul>
   </section>
   <section class="grp" id="g-g4" data-g="g4" data-name="In the cab">
-    <h2><span>In the cab</span><span class="cnt" data-count="g4">0 / 8</span></h2>
+    <h2><span>In the cab</span><span class="cnt" data-count="g4">0 / 6</span></h2>
     <ul class="items" data-list="g4">
       <li><label><input type="checkbox" data-id="g4i0" data-group="g4"><span class="t">Water bottles, refilled at stops</span></label></li>
       <li><label><input type="checkbox" data-id="g4i1" data-group="g4"><span class="t">Snacks for the drive</span></label></li>
       <li><label><input type="checkbox" data-id="g4i2" data-group="g4"><span class="t">Esky or cool bag with cold drinks</span></label></li>
       <li><label><input type="checkbox" data-id="g4i3" data-group="g4"><span class="t">Sunglasses</span></label></li>
-      <li><label><input type="checkbox" data-id="g4i4" data-group="g4"><span class="t">Sunscreen</span></label></li>
       <li><label><input type="checkbox" data-id="g4i5" data-group="g4"><span class="t">Tissues and rubbish bag</span></label></li>
-      <li><label><input type="checkbox" data-id="g4i6" data-group="g4"><span class="t">Medications</span></label></li>
       <li><label><input type="checkbox" data-id="g4i7" data-group="g4"><span class="t">Light jumper for air-conditioned stops and cool evenings</span></label></li>
     </ul>
   </section>
   <section class="grp" id="g-g5" data-g="g5" data-name="Overnight bag">
-    <h2><span>Overnight bag</span><span class="cnt" data-count="g5">0 / 4</span></h2>
+    <h2><span>Overnight bag</span><span class="cnt" data-count="g5">0 / 3</span></h2>
     <ul class="items" data-list="g5">
       <li><label><input type="checkbox" data-id="g5i0" data-group="g5"><span class="t">Small overnight bag for the motel nights, packed separately from the camping gear</span></label></li>
-      <li><label><input type="checkbox" data-id="g5i1" data-group="g5"><span class="t">Toiletries</span></label></li>
       <li><label><input type="checkbox" data-id="g5i2" data-group="g5"><span class="t">Change of clothes</span></label></li>
       <li><label><input type="checkbox" data-id="g5i3" data-group="g5"><span class="t">Phone charger</span></label></li>
     </ul>
@@ -230,6 +227,14 @@ ul.items li.gone{display:none}
       <li><label><input type="checkbox" data-id="g6i4" data-group="g6"><span class="t">Gas refill or spare canister, if needed</span></label></li>
     </ul>
   </section>
+  <section class="grp" id="g-ghyg" data-g="ghyg" data-name="Personal Hygiene &amp; Medication">
+    <h2><span>Personal Hygiene &amp; Medication</span><span class="cnt" data-count="ghyg">0 / 3</span></h2>
+    <ul class="items" data-list="ghyg">
+      <li><label><input type="checkbox" data-id="g5i1" data-group="ghyg"><span class="t">Toiletries</span></label></li>
+      <li><label><input type="checkbox" data-id="g4i6" data-group="ghyg"><span class="t">Medications</span></label></li>
+      <li><label><input type="checkbox" data-id="g4i4" data-group="ghyg"><span class="t">Sunscreen</span></label></li>
+    </ul>
+  </section>
   <section class="grp allgone" id="g-mine" data-g="mine" data-name="Added by me">
     <h2><span>Added by me</span><span class="cnt" data-count="mine">0 / 0</span></h2>
     <ul class="items" data-list="mine">
@@ -239,7 +244,7 @@ ul.items li.gone{display:none}
     <h2>Add items</h2>
     <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot sends them, plus anything you removed, straight to Grok Bot so they can be made permanent.</p>
     <textarea id="addtext" rows="4" placeholder="Camp oven&#10;Spare head torch" aria-label="Items to add, one per line" enterkeyhint="enter"></textarea>
-    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Documents and money</option><option value="g1">Bookings</option><option value="g2">Tolls and navigation</option><option value="g3">Chargers and electronics</option><option value="g4">In the cab</option><option value="g5">Overnight bag</option><option value="g6">Mansfield shop, Sunday 10 January</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
+    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Documents and money</option><option value="g1">Bookings</option><option value="g2">Tolls and navigation</option><option value="g3">Chargers and electronics</option><option value="g4">In the cab</option><option value="g5">Overnight bag</option><option value="g6">Mansfield shop, Sunday 10 January</option><option value="ghyg">Personal Hygiene &amp; Medication</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
     <button type="button" class="submitgrok" id="submitgrok">Submit to Grok Bot</button>
     <p class="sendmsg noprint" id="sendmsg" role="status" aria-live="polite" hidden></p>
   </div>

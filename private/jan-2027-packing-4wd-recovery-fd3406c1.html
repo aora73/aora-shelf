@@ -157,7 +157,7 @@ ul.items li.gone{display:none}
     </div>
     <div class="bar"><i id="pfill"></i></div>
   </div>
-  <div class="jump noprint"><a href="#g-g0">Recovery kit</a><a href="#g-g1">Tyres and air</a><a href="#g-g2">Communications</a><a href="#g-g3">First aid and safety</a><a href="#g-g4">Maps and navigation</a><a href="#g-g5">Pre-trip vehicle checks</a><a href="#g-g6">Fuel and water capacity</a><a href="#g-g7">Load and paperwork</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
+  <div class="jump noprint"><a href="#g-g0">Recovery kit</a><a href="#g-g1">Tyres and air</a><a href="#g-g2">Communications</a><a href="#g-g3">First aid and safety</a><a href="#g-g4">Maps and navigation</a><a href="#g-g5">Pre-trip vehicle checks</a><a href="#g-g6">Fuel and water capacity</a><a href="#g-g7">Load and paperwork</a><a href="#g-ghyg">Personal Hygiene &amp; Medication</a><a href="#g-mine" id="jumpmine">Added by me</a></div>
   <section class="grp" id="g-g0" data-g="g0" data-name="Recovery kit">
     <h2><span>Recovery kit</span><span class="cnt" data-count="g0">0 / 11</span></h2>
     <ul class="items" data-list="g0">
@@ -195,11 +195,10 @@ ul.items li.gone{display:none}
     </ul>
   </section>
   <section class="grp" id="g-g3" data-g="g3" data-name="First aid and safety">
-    <h2><span>First aid and safety</span><span class="cnt" data-count="g3">0 / 7</span></h2>
+    <h2><span>First aid and safety</span><span class="cnt" data-count="g3">0 / 6</span></h2>
     <ul class="items" data-list="g3">
       <li><label><input type="checkbox" data-id="g3i0" data-group="g3"><span class="t">Comprehensive first aid kit, checked and in date</span></label></li>
       <li><label><input type="checkbox" data-id="g3i1" data-group="g3"><span class="t">Snake bite bandages</span></label></li>
-      <li><label><input type="checkbox" data-id="g3i2" data-group="g3"><span class="t">Personal medications</span></label></li>
       <li><label><input type="checkbox" data-id="g3i3" data-group="g3"><span class="t">Fire extinguisher, in date and mounted</span></label></li>
       <li><label><input type="checkbox" data-id="g3i4" data-group="g3"><span class="t">Fire blanket</span></label></li>
       <li><label><input type="checkbox" data-id="g3i5" data-group="g3"><span class="t">Emergency blanket and whistle</span></label></li>
@@ -245,6 +244,12 @@ ul.items li.gone{display:none}
       <li><label><input type="checkbox" data-id="g7i4" data-group="g7"><span class="t">Tour booking confirmation</span></label></li>
     </ul>
   </section>
+  <section class="grp" id="g-ghyg" data-g="ghyg" data-name="Personal Hygiene &amp; Medication">
+    <h2><span>Personal Hygiene &amp; Medication</span><span class="cnt" data-count="ghyg">0 / 1</span></h2>
+    <ul class="items" data-list="ghyg">
+      <li><label><input type="checkbox" data-id="g3i2" data-group="ghyg"><span class="t">Personal medications</span></label></li>
+    </ul>
+  </section>
   <section class="grp allgone" id="g-mine" data-g="mine" data-name="Added by me">
     <h2><span>Added by me</span><span class="cnt" data-count="mine">0 / 0</span></h2>
     <ul class="items" data-list="mine">
@@ -254,7 +259,7 @@ ul.items li.gone{display:none}
     <h2>Add items</h2>
     <p>Type one item per line. Add puts them on this list now. Submit to Grok Bot sends them, plus anything you removed, straight to Grok Bot so they can be made permanent.</p>
     <textarea id="addtext" rows="4" placeholder="Camp oven&#10;Spare head torch" aria-label="Items to add, one per line" enterkeyhint="enter"></textarea>
-    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Recovery kit</option><option value="g1">Tyres and air</option><option value="g2">Communications</option><option value="g3">First aid and safety</option><option value="g4">Maps and navigation</option><option value="g5">Pre-trip vehicle checks</option><option value="g6">Fuel and water capacity</option><option value="g7">Load and paperwork</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
+    <div class="addrow"><select id="addgroup" aria-label="Group to add to"><option value="g0" selected>Recovery kit</option><option value="g1">Tyres and air</option><option value="g2">Communications</option><option value="g3">First aid and safety</option><option value="g4">Maps and navigation</option><option value="g5">Pre-trip vehicle checks</option><option value="g6">Fuel and water capacity</option><option value="g7">Load and paperwork</option><option value="ghyg">Personal Hygiene &amp; Medication</option><option value="mine">Added by me</option></select><button type="button" id="addbtn">Add</button></div>
     <button type="button" class="submitgrok" id="submitgrok">Submit to Grok Bot</button>
     <p class="sendmsg noprint" id="sendmsg" role="status" aria-live="polite" hidden></p>
   </div>
